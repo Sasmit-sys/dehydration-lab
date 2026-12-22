@@ -4,125 +4,142 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Universal Dehydration Science Engine</title>
-    <meta name="description" content="Scientific dehydration calculator using exponential kinetics, safe moisture thresholds, and sensory texture models.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    <script src="theme.js"></script>
+    <meta name="description" content="Scientific dehydration planner using exponential kinetics, safe moisture thresholds, and sensory texture models.">
     
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    
+    <!-- Standalone CSS for Testing (Inherits from style.css if present) -->
     <style>
-        /* TOOL-SPECIFIC CSS */
-        .tool-container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --border: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --accent-glow: rgba(245, 158, 11, 0.2);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --border: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent: #f59e0b;
+            --accent-hover: #fbbf24;
+            --accent-glow: rgba(245, 158, 11, 0.2);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg-secondary); color: var(--text-primary); line-height: 1.6; padding: 2rem 1rem; }
+        
+        .tool-container { max-width: 1200px; margin: 0 auto; }
         .page-header { text-align: center; margin-bottom: 2rem; }
         .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
         .page-header p { color: var(--text-secondary); font-size: 1.1rem; max-width: 800px; margin: 0 auto; }
-        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; text-decoration: none; margin-bottom: 1.5rem; }
-        .back-link:hover { color: var(--accent); }
         
-        .privacy-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(34, 197, 94, 0.1); color: #16a34a; padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600; margin-bottom: 1.5rem; border: 1px solid rgba(34, 197, 94, 0.2); }
-        [data-theme="dark"] .privacy-badge { background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(34, 197, 94, 0.3); }
+        .privacy-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(34, 197, 94, 0.1); color: #16a34a; padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600; margin-top: 1rem; border: 1px solid rgba(34, 197, 94, 0.2); }
 
-        .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; background: var(--bg-secondary); padding: 0.5rem; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap; }
-        .tool-tab { flex: 1; min-width: 140px; padding: 0.75rem; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; font-family: inherit; }
-        .tool-tab:hover { background: var(--bg-primary); color: var(--text-primary); }
+        .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; background: var(--bg-primary); padding: 0.5rem; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap; box-shadow: var(--shadow); }
+        .tool-tab { flex: 1; min-width: 140px; padding: 0.75rem; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; }
+        .tool-tab:hover { background: var(--bg-secondary); color: var(--text-primary); }
         .tool-tab.active { background: var(--accent); color: #fff; box-shadow: var(--shadow); }
+        
         .tab-panel { display: none; animation: fadeIn 0.3s ease; }
         .tab-panel.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        .card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; }
-        .card h3 { margin-top: 0; color: var(--accent); font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem; }
+        .card { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow); }
+        .card h3 { margin-top: 0; color: var(--accent); font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border); padding-bottom: 0.75rem; }
 
         .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
         @media (max-width: 768px) { .calc-grid { grid-template-columns: 1fr; } }
 
-        .form-group { margin-bottom: 1rem; }
+        .form-group { margin-bottom: 1.25rem; }
         .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.4rem; }
-        .form-group select, .form-group input { width: 100%; padding: 0.7rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; box-sizing: border-box; }
+        .form-group select, .form-group input { width: 100%; padding: 0.7rem; background: var(--bg-secondary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; transition: border-color 0.2s; }
         .form-group select:focus, .form-group input:focus { outline: none; border-color: var(--accent); }
         .form-group .hint { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem; }
 
-        .toggle-group { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-primary); border-radius: 8px; border: 1px solid var(--border); }
-        .toggle-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+        .toggle-group { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border); }
+        .toggle-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+        .toggle-group label { margin: 0; cursor: pointer; font-weight: 500; }
 
-        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
-        .result-card { background: var(--bg-primary); padding: 1rem; border-radius: 10px; border-left: 4px solid var(--accent); text-align: center; }
+        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+        .result-card { background: var(--bg-secondary); padding: 1rem; border-radius: 10px; border-left: 4px solid var(--accent); text-align: center; }
         .result-card .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 0.3rem; }
-        .result-card .value { font-size: 1.3rem; font-weight: 800; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+        .result-card .value { font-size: 1.4rem; font-weight: 800; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
         .result-card .unit { font-size: 0.8rem; color: var(--text-secondary); font-weight: 500; }
-        .result-card.success { border-left-color: #10b981; } .result-card.success .value { color: #10b981; }
-        .result-card.warning { border-left-color: #f59e0b; } .result-card.warning .value { color: #f59e0b; }
-        .result-card.danger { border-left-color: #ef4444; } .result-card.danger .value { color: #ef4444; }
+        .result-card.success { border-left-color: var(--success); } .result-card.success .value { color: var(--success); }
+        .result-card.warning { border-left-color: var(--warning); } .result-card.warning .value { color: var(--warning); }
+        .result-card.danger { border-left-color: var(--danger); } .result-card.danger .value { color: var(--danger); }
 
-        .recommendation-box { background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 10px; padding: 1rem; margin-top: 1rem; }
+        .recommendation-box { background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 10px; padding: 1rem; margin-top: 1.5rem; }
         .recommendation-box h4 { color: #3b82f6; margin: 0 0 0.5rem 0; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; }
         .recommendation-box ul { margin: 0; padding-left: 1.5rem; color: var(--text-primary); font-size: 0.9rem; line-height: 1.6; }
+        .recommendation-box li { margin-bottom: 0.5rem; }
 
-        .chart-container { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-top: 1.5rem; }
+        .chart-container { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-top: 1.5rem; }
         .chart-container h4 { margin: 0 0 0.75rem 0; color: var(--text-primary); font-size: 0.95rem; }
         .chart-container svg { width: 100%; height: auto; }
 
-        .btn { padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s; border: none; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; font-family: inherit; }
+        .btn { padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s; border: none; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; }
         .btn-primary { background: var(--accent); color: #fff; }
         .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
+        .btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--text-primary); }
+        .btn-secondary:hover { background: var(--bg-secondary); border-color: var(--accent); color: var(--accent); }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:hover { background: #dc2626; }
 
-        .db-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-        .db-table th { background: var(--bg-primary); color: var(--accent); padding: 0.75rem; text-align: left; font-weight: 700; border-bottom: 2px solid var(--border); }
+        .db-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 1rem; }
+        .db-table th { background: var(--bg-secondary); color: var(--accent); padding: 0.75rem; text-align: left; font-weight: 700; border-bottom: 2px solid var(--border); }
         .db-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); color: var(--text-primary); }
         .db-table tr:hover { background: rgba(245, 158, 11, 0.05); }
-        .db-search { width: 100%; padding: 0.75rem 1rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 1rem; margin-bottom: 1rem; font-family: inherit; box-sizing: border-box; }
+
+        .batch-item { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; }
+        .batch-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .batch-title { font-weight: 700; color: var(--accent); }
+        .batch-date { font-size: 0.75rem; color: var(--text-secondary); }
 
         .info-note { margin-top: 1.5rem; padding: 1rem; background: rgba(245, 158, 11, 0.05); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
         .info-note strong { color: var(--text-primary); }
 
-        @media (max-width: 768px) {
-            .page-header h1 { font-size: 1.75rem; }
-            .card { padding: 1.25rem; }
-            .result-grid { grid-template-columns: 1fr 1fr; }
-        }
+        .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--accent); color: #fff; padding: 0.85rem 1.5rem; border-radius: 50px; font-weight: 700; z-index: 10000; box-shadow: 0 10px 30px rgba(0,0,0,0.2); opacity: 0; transition: all 0.3s ease; pointer-events: none; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.error { background: var(--danger); }
+
+        .sensory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .sensory-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+        .sensory-card h5 { margin: 0 0 0.5rem 0; color: var(--text-primary); font-size: 0.95rem; }
+        .sensory-card p { margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
     </style>
 </head>
 <body>
-    <header class="site-header">
-        <div class="brand">
-            <span class="logo">Sasmit Adhikari</span>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link active">Tools</a>
-        </nav>
-    </header>
 
     <div class="tool-container">
-        <a href="tools.html" class="back-link">← Back to Tools</a>
         <div class="page-header">
             <h1>🔬 Universal Dehydration Science Engine</h1>
             <p>Calculate drying kinetics, predict yields, verify safety thresholds, and determine sensory profiles using industry-standard food science models.</p>
-            <div style="margin-top: 1rem;"><span class="privacy-badge">🔒 100% Client-Side · Works Offline</span></div>
+            <div><span class="privacy-badge">🔒 100% Client-Side · Works Offline</span></div>
         </div>
 
         <div class="tool-tabs" role="tablist">
-            <button class="tool-tab active" data-tab="calculator" role="tab" aria-selected="true" aria-controls="panel-calculator" id="tab-calculator">🧮 Kinetics Engine</button>
-            <button class="tool-tab" data-tab="environment" role="tab" aria-selected="false" aria-controls="panel-environment" id="tab-environment">🌡️ Environment & Airflow</button>
-            <button class="tool-tab" data-tab="database" role="tab" aria-selected="false" aria-controls="panel-database" id="tab-database">📚 Crop Database</button>
+            <button class="tool-tab active" data-tab="planner" role="tab" aria-selected="true">🧭 Process Planner</button>
+            <button class="tool-tab" data-tab="environment" role="tab" aria-selected="false">🌡️ Environment & Machine</button>
+            <button class="tool-tab" data-tab="quality" role="tab" aria-selected="false">🔍 Quality & Sensory</button>
+            <button class="tool-tab" data-tab="costing" role="tab" aria-selected="false">💰 Commercial Costing</button>
+            <button class="tool-tab" data-tab="batchlog" role="tab" aria-selected="false">📋 Batch Log & QA</button>
         </div>
 
-        <!-- ============ TAB 1: KINETICS ENGINE ============ -->
-        <div class="tab-panel active" id="panel-calculator" role="tabpanel" aria-labelledby="tab-calculator">
+        <!-- ============ TAB 1: PROCESS PLANNER ============ -->
+        <div class="tab-panel active" id="panel-planner" role="tabpanel">
             <div class="calc-grid">
-                <!-- INPUTS -->
                 <div class="card">
-                    <h3>📥 Batch Parameters</h3>
+                    <h3>📥 Input Parameters</h3>
                     
                     <div class="form-group">
                         <label for="enzymeGate">🛑 Enzyme Gate (Pre-treatment)</label>
@@ -130,13 +147,18 @@
                             <option value="yes">Yes - Applied (Blanching, Citric Acid, Sulfite, etc.)</option>
                             <option value="no">No - Skipping Pre-treatment</option>
                         </select>
-                        <div class="hint">Skipping pre-treatment on high-phenol fruits will cause browning and require lower temps/longer times.</div>
+                        <div class="hint">Skipping pre-treatment on high-phenol crops will cause browning and require lower temps/longer times.</div>
                     </div>
 
                     <div class="form-group">
-                        <label for="productName">Select Crop</label>
-                        <select id="productName"></select>
-                        <div class="hint" id="fruitHint">Auto-fills scientific defaults.</div>
+                        <label for="cropCategory">Crop Category</label>
+                        <select id="cropCategory">
+                            <option value="fruit">Fleshy Fruit (High Sugar)</option>
+                            <option value="vegetable">Vegetable (High Water)</option>
+                            <option value="root">Root / Tuber / Spice</option>
+                            <option value="herb">Leafy Herb / Flower</option>
+                            <option value="fungi">Mushroom / Fungi</option>
+                        </select>
                     </div>
 
                     <div class="form-group">
@@ -145,12 +167,12 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Initial Moisture Content - Wet Basis: <span id="mcInitVal" class="range-value" style="font-weight:bold; color:var(--accent);">85%</span></label>
+                        <label>Initial Moisture Content (Wet Basis %): <span id="mcInitVal" style="font-weight:bold; color:var(--accent);">85%</span></label>
                         <input type="range" id="mcInit" min="30" max="98" value="85" step="0.5" style="width:100%; accent-color: var(--accent);">
                     </div>
 
                     <div class="form-group">
-                        <label>Target Final Moisture - Wet Basis: <span id="mcFinalVal" class="range-value" style="font-weight:bold; color:var(--accent);">15%</span></label>
+                        <label>Target Final Moisture (Wet Basis %): <span id="mcFinalVal" style="font-weight:bold; color:var(--accent);">15%</span></label>
                         <input type="range" id="mcFinal" min="5" max="30" value="15" step="0.5" style="width:100%; accent-color: var(--accent);">
                         <div class="hint">Safe storage usually requires &lt; 20% WB (a_w &lt; 0.65).</div>
                     </div>
@@ -168,7 +190,6 @@
                     <button class="btn btn-primary" id="calcKineticsBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">🧮 Calculate Kinetics</button>
                 </div>
 
-                <!-- RESULTS -->
                 <div class="card">
                     <h3>📊 Scientific Results</h3>
                     <div class="result-grid">
@@ -195,10 +216,10 @@
                         <div class="result-card">
                             <div class="label">Moisture (Dry Basis)</div>
                             <div class="value" id="resDB">—</div>
-                            <div class="unit">g water / g solids</div>
+                            <div class="unit">g/g solids</div>
                         </div>
                         <div class="result-card success">
-                            <div class="label">Est. Water Activity (a_w)</div>
+                            <div class="label">Est. Water Activity</div>
                             <div class="value" id="resAw">—</div>
                             <div class="unit">a_w</div>
                         </div>
@@ -212,7 +233,7 @@
                     </div>
 
                     <div class="chart-container">
-                        <h4>📈 Moisture Removal Curve (Exponential Decay)</h4>
+                        <h4>📈 Moisture Removal Curve (Page Model)</h4>
                         <svg id="dryingCurve" viewBox="0 0 600 250" preserveAspectRatio="xMidYMid meet"></svg>
                     </div>
                 </div>
@@ -220,7 +241,7 @@
         </div>
 
         <!-- ============ TAB 2: ENVIRONMENT ============ -->
-        <div class="tab-panel" id="panel-environment" role="tabpanel" aria-labelledby="tab-environment">
+        <div class="tab-panel" id="panel-environment" role="tabpanel">
             <div class="calc-grid">
                 <div class="card">
                     <h3>🌡️ Room & Machine Environment</h3>
@@ -234,7 +255,7 @@
                     </div>
                     <div class="toggle-group">
                         <input type="checkbox" id="hasDamper" checked>
-                        <label for="hasDamper" style="margin:0; cursor:pointer;">My dehydrator has adjustable air intake/exhaust (Damper)</label>
+                        <label for="hasDamper">My dehydrator has adjustable air intake/exhaust (Damper)</label>
                     </div>
                     <button class="btn btn-primary" id="calcEnvBtn" style="width: 100%; justify-content: center;">🌡️ Calculate Dew Point & Air Thirst</button>
                     <div class="result-grid" style="margin-top: 1.5rem;">
@@ -265,84 +286,179 @@
             </div>
         </div>
 
-        <!-- ============ TAB 3: DATABASE ============ -->
-        <div class="tab-panel" id="panel-database" role="tabpanel" aria-labelledby="tab-database">
+        <!-- ============ TAB 3: QUALITY & SENSORY ============ -->
+        <div class="tab-panel" id="panel-quality" role="tabpanel">
             <div class="card">
-                <h3>📚 Crop Database (30+ Varieties)</h3>
-                <input type="text" class="db-search" id="dbSearch" placeholder="🔍 Search by name...">
-                <div style="overflow-x: auto; max-height: 600px;">
-                    <table class="db-table" id="dbTable">
-                        <thead>
-                            <tr>
-                                <th scope="col">Crop</th>
-                                <th scope="col">Category</th>
-                                <th scope="col">Initial MC (%)</th>
-                                <th scope="col">Target MC (%)</th>
-                                <th scope="col">Temp (°C)</th>
-                                <th scope="col">Time (hrs)</th>
-                                <th scope="col">Yield %</th>
-                                <th scope="col">Texture / Mouthfeel</th>
-                            </tr>
-                        </thead>
-                        <tbody id="dbBody"></tbody>
-                    </table>
+                <h3>🔍 Safety & Sensory Verification (No Analyzer Needed)</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">If you do not have a laboratory moisture analyzer or water activity meter, use these scientific physical and sensory tests to verify your product is safe for storage.</p>
+                <div class="sensory-grid" id="sensoryTestsGrid"></div>
+            </div>
+
+            <div class="card">
+                <h3>👅 Predicted Mouthfeel Profile (Klosse Model)</h3>
+                <div class="calc-grid">
+                    <div class="form-group">
+                        <label style="font-size: 0.85rem; font-weight: 600;">Sugar Content of Fresh Crop:</label>
+                        <select id="sugarLevel">
+                            <option value="low">Low (Berries, Citrus, Veg)</option>
+                            <option value="medium" selected>Medium (Apples, Pears, Mango)</option>
+                            <option value="high">High (Dates, Figs, Grapes)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size: 0.85rem; font-weight: 600;">Fiber/Starch Content:</label>
+                        <select id="fiberLevel">
+                            <option value="low">Low (Peeled fruits)</option>
+                            <option value="medium" selected>Medium (Roots, Flesh)</option>
+                            <option value="high">High (Skins, Seeds, Leaves)</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="info-note">
-                    <strong>📖 Data Sources:</strong> Compiled from international agricultural extension guidelines, peer-reviewed drying kinetics studies, and commercial field trials. Values represent typical ranges; actual values vary by cultivar, ripeness, and growing conditions.
+                <button class="btn btn-secondary" id="calcMouthfeelBtn" style="margin-top: 1rem;">Predict Mouthfeel</button>
+                <div class="recommendation-box" id="mouthfeelResult" style="display:none; margin-top: 1rem;">
+                    <h4>🧠 Predicted Sensory Experience</h4>
+                    <p id="mouthfeelText"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ TAB 4: COMMERCIAL COSTING ============ -->
+        <div class="tab-panel" id="panel-costing" role="tabpanel">
+            <div class="calc-grid">
+                <div class="card">
+                    <h3>💰 Input Your Local Costs</h3>
+                    <div class="form-group">
+                        <label for="rawCost">Raw Material Cost (per kg)</label>
+                        <input type="number" id="rawCost" value="100" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="elecRate">Electricity Rate (per kWh)</label>
+                        <input type="number" id="elecRate" value="15" min="0" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="machineKw">Machine Power Consumption (kW)</label>
+                        <input type="number" id="machineKw" value="2.3" min="0.1" step="0.1">
+                        <div class="hint">Check your machine's rating plate. (e.g., Small Cabinet = 2.3kW, Large = 13.9kW)</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="packCost">Packaging Cost (per unit)</label>
+                        <input type="number" id="packCost" value="60" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="packWeight">Packet Weight (grams)</label>
+                        <input type="number" id="packWeight" value="100" min="1">
+                    </div>
+                    <button class="btn btn-primary" id="calcCostBtn" style="width: 100%; justify-content: center;">🧮 Calculate Unit Economics</button>
+                </div>
+
+                <div class="card">
+                    <h3>📊 Profitability Matrix</h3>
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <div class="label">Energy Cost per Batch</div>
+                            <div class="value" id="resEnergyCost">—</div>
+                            <div class="unit">Currency</div>
+                        </div>
+                        <div class="result-card warning">
+                            <div class="label">Total Cost per Packet</div>
+                            <div class="value" id="resPacketCost">—</div>
+                            <div class="unit">Currency</div>
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / -1; margin-top: 1rem;">
+                            <label for="targetMRP">Target MRP (Maximum Retail Price)</label>
+                            <input type="number" id="targetMRP" value="500" min="0">
+                        </div>
+                        <div class="result-card success">
+                            <div class="label">Net Profit per Packet</div>
+                            <div class="value" id="resProfit">—</div>
+                            <div class="unit">Currency</div>
+                        </div>
+                        <div class="result-card success">
+                            <div class="label">Profit Margin</div>
+                            <div class="value" id="resMargin">—</div>
+                            <div class="unit">%</div>
+                        </div>
+                    </div>
+                    <div class="info-note">
+                        <strong>💡 Pricing Logic:</strong> MRP is calculated backwards from your desired markup. Retailer Commission (30%) and VAT (13%) are deducted from the MRP to ensure your target profit margin is met.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ TAB 5: BATCH LOG & QA ============ -->
+        <div class="tab-panel" id="panel-batchlog" role="tabpanel">
+            <div class="card">
+                <h3>📋 Batch Processing Log & Post-Mortem</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">Record your actual results to compare against the scientific predictions. This helps you calibrate your specific machine.</p>
+                
+                <div class="calc-grid">
+                    <div class="form-group">
+                        <label for="logCropName">Crop Name</label>
+                        <input type="text" id="logCropName" placeholder="e.g., Mango Slices">
+                    </div>
+                    <div class="form-group">
+                        <label for="logActualTime">Actual Drying Time (Hours)</label>
+                        <input type="number" id="logActualTime" placeholder="e.g., 14">
+                    </div>
+                    <div class="form-group">
+                        <label for="logActualYield">Actual Final Weight (kg)</label>
+                        <input type="number" id="logActualYield" placeholder="e.g., 1.2">
+                    </div>
+                    <div class="form-group">
+                        <label for="logFinalTexture">Final Texture / Mouthfeel</label>
+                        <select id="logFinalTexture">
+                            <option value="perfect">Perfect (Pliable/Crisp as desired)</option>
+                            <option value="sticky">Sticky / Soggy</option>
+                            <option value="brittle">Too Brittle / Burnt</option>
+                            <option value="moldy">Moldy / Spoiled</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="saveBatchBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">💾 Save Batch & Analyze</button>
+                
+                <div id="troubleshootResult" class="recommendation-box" style="display:none; margin-top: 1.5rem;">
+                    <h4>🔍 Post-Mortem Diagnosis</h4>
+                    <p id="troubleshootText"></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📚 Saved Batches</h3>
+                <div id="batchLogList">
+                    <div class="empty-state" style="text-align:center; color:var(--text-secondary); padding:2rem;">No batches saved yet.</div>
+                </div>
+                <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                    <button class="btn btn-secondary" id="exportBatchLog">📥 Export All Batches (CSV)</button>
+                    <button class="btn btn-danger" id="clearBatchLog">🗑️ Clear All</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <footer class="site-footer">
-        <div class="footer-social" id="footerSocial"></div>
-        <div class="footer-links" id="footerLinks"></div>
-        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
+    <div id="toast" class="toast"></div>
 
     <script>
     'use strict';
 
     // ========================================
-    // DATA LAYER: CROP DATABASE
+    // SCIENTIFIC DATA LAYER
     // ========================================
-    const CROP_DB = [
-        { id: 'apple', name: 'Apple', category: 'Fruit', mcInit: 85, mcFinal: 18, temp: 55, time: 10, yield: 12, texture: 'Leathery, pliable', k: 0.396, sugar: 'med', fiber: 'med' },
-        { id: 'mango', name: 'Mango', category: 'Fruit', mcInit: 85, mcFinal: 18, temp: 55, time: 18, yield: 11, texture: 'Pliable, leathery, sticky', k: 0.338, sugar: 'high', fiber: 'low' },
-        { id: 'banana', name: 'Banana', category: 'Fruit', mcInit: 75, mcFinal: 14, temp: 55, time: 10, yield: 13, texture: 'Chewy, leathery', k: 0.318, sugar: 'high', fiber: 'med' },
-        { id: 'tomato', name: 'Tomato', category: 'Vegetable', mcInit: 94, mcFinal: 12, temp: 60, time: 12, yield: 7, texture: 'Leathery, tough', k: 0.287, sugar: 'low', fiber: 'med' },
-        { id: 'ginger', name: 'Ginger Root', category: 'Root/Spice', mcInit: 89, mcFinal: 10, temp: 65, time: 6, yield: 16, texture: 'Rigid, powdery when crushed', k: 0.610, sugar: 'low', fiber: 'high' },
-        { id: 'turmeric', name: 'Turmeric', category: 'Root/Spice', mcInit: 80, mcFinal: 10, temp: 55, time: 12, yield: 16, texture: 'Rigid, powdery', k: 0.500, sugar: 'low', fiber: 'high' },
-        { id: 'chili', name: 'Chili / Pepper', category: 'Vegetable', mcInit: 90, mcFinal: 10, temp: 60, time: 20, yield: 18, texture: 'Crisp, brittle', k: 0.250, sugar: 'low', fiber: 'med' },
-        { id: 'mushroom', name: 'Shiitake Mushroom', category: 'Fungi', mcInit: 90, mcFinal: 9, temp: 50, time: 24, yield: 7, texture: 'Leathery, firm', k: 0.450, sugar: 'low', fiber: 'high' },
-        { id: 'lychee', name: 'Lychee', category: 'Fruit', mcInit: 82, mcFinal: 18, temp: 55, time: 25, yield: 7.5, texture: 'Pliable, sticky', k: 0.280, sugar: 'high', fiber: 'low' },
-        { id: 'lapsi', name: 'Hog Plum (Lapsi)', category: 'Fruit', mcInit: 88, mcFinal: 18, temp: 50, time: 30, yield: 27, texture: 'Chewy, tangy, non-sticky', k: 0.300, sugar: 'high', fiber: 'med' },
-        { id: 'carrot', name: 'Carrot', category: 'Vegetable', mcInit: 89, mcFinal: 10, temp: 55, time: 10, yield: 12, texture: 'Tough to brittle', k: 0.409, sugar: 'med', fiber: 'high' },
-        { id: 'strawberry', name: 'Strawberry', category: 'Fruit', mcInit: 91, mcFinal: 15, temp: 52, time: 12, yield: 12, texture: 'Leathery, pliable', k: 0.350, sugar: 'high', fiber: 'low' },
-        { id: 'pineapple', name: 'Pineapple', category: 'Fruit', mcInit: 86, mcFinal: 16, temp: 58, time: 17, yield: 10, texture: 'Leathery, not sticky', k: 0.224, sugar: 'high', fiber: 'med' },
-        { id: 'papaya', name: 'Papaya', category: 'Fruit', mcInit: 89, mcFinal: 14, temp: 58, time: 16, yield: 11, texture: 'Leathery, flexible', k: 0.259, sugar: 'high', fiber: 'low' },
-        { id: 'kiwi', name: 'Kiwi', category: 'Fruit', mcInit: 83, mcFinal: 15, temp: 52, time: 18, yield: 13, texture: 'Pliable, firm', k: 0.320, sugar: 'med', fiber: 'med' },
-        { id: 'grapes', name: 'Grapes (Raisins)', category: 'Fruit', mcInit: 81, mcFinal: 16, temp: 65, time: 25, yield: 20, texture: 'Chewy, wrinkled', k: 0.150, sugar: 'high', fiber: 'low' },
-        { id: 'orange', name: 'Orange / Citrus', category: 'Fruit', mcInit: 87, mcFinal: 12, temp: 55, time: 24, yield: 10, texture: 'Fully dry, snaps when bent', k: 0.200, sugar: 'high', fiber: 'med' },
-        { id: 'cardamom', name: 'Cardamom', category: 'Spice', mcInit: 85, mcFinal: 10, temp: 55, time: 26, yield: 20, texture: 'Hard, brittle shell', k: 0.180, sugar: 'low', fiber: 'high' },
-        { id: 'dalle', name: 'Dalle Khursani', category: 'Vegetable', mcInit: 92, mcFinal: 10, temp: 60, time: 24, yield: 18, texture: 'Crisp, brittle', k: 0.220, sugar: 'low', fiber: 'med' },
-        { id: 'masaura', name: 'Masaura (Fermented)', category: 'Legume', mcInit: 60, mcFinal: 10, temp: 50, time: 20, yield: 25, texture: 'Firm, powdery when crushed', k: 0.400, sugar: 'low', fiber: 'high' },
-        { id: 'blackturmeric', name: 'Black Turmeric', category: 'Root/Spice', mcInit: 80, mcFinal: 10, temp: 50, time: 12, yield: 35, texture: 'Dry, firm, powdery', k: 0.550, sugar: 'low', fiber: 'high' },
-        { id: 'pear', name: 'Pear', category: 'Fruit', mcInit: 84, mcFinal: 18, temp: 45, time: 20, yield: 14, texture: 'Dry, pliable', k: 0.380, sugar: 'med', fiber: 'med' },
-        { id: 'apricot', name: 'Apricot', category: 'Fruit', mcInit: 85, mcFinal: 18, temp: 50, time: 20, yield: 15, texture: 'Leathery, chewy', k: 0.310, sugar: 'high', fiber: 'med' },
-        { id: 'plum', name: 'Plum (Prunes)', category: 'Fruit', mcInit: 85, mcFinal: 20, temp: 50, time: 29, yield: 22, texture: 'Leathery, sticky', k: 0.210, sugar: 'high', fiber: 'med' },
-        { id: 'potato', name: 'Potato', category: 'Vegetable', mcInit: 78, mcFinal: 8, temp: 60, time: 8, yield: 20, texture: 'Brittle, glassy', k: 0.450, sugar: 'low', fiber: 'med' },
-        { id: 'cassava', name: 'Cassava / Tapioca', category: 'Root', mcInit: 65, mcFinal: 10, temp: 55, time: 10, yield: 35, texture: 'Brittle, hard', k: 0.417, sugar: 'low', fiber: 'high' },
-        { id: 'yam', name: 'Yam / Taro', category: 'Root', mcInit: 70, mcFinal: 10, temp: 55, time: 12, yield: 30, texture: 'Brittle, starchy', k: 0.321, sugar: 'low', fiber: 'high' },
-        { id: 'herbs', name: 'Herbs (Oregano, Mint)', category: 'Leaf', mcInit: 85, mcFinal: 8, temp: 40, time: 5, yield: 20, texture: 'Brittle, crumbles easily', k: 0.819, sugar: 'low', fiber: 'high' },
-        { id: 'rose', name: 'Rose (Petals)', category: 'Flower', mcInit: 80, mcFinal: 6, temp: 35, time: 6, yield: 15, texture: 'Brittle, fragile', k: 0.700, sugar: 'low', fiber: 'med' },
-        { id: 'timbur', name: 'Timbur (Zanthoxylum)', category: 'Spice', mcInit: 75, mcFinal: 10, temp: 45, time: 10, yield: 49, texture: 'Rigid, powdery when crushed', k: 0.500, sugar: 'low', fiber: 'high' }
-    ];
-
-    // Safe Moisture Content Thresholds by Category
-    const SMC_THRESHOLDS = {
-        'Fruit': 22, 'Vegetable': 22, 'Root/Spice': 12, 'Root': 10, 'Fungi': 10, 
-        'Leaf': 10, 'Flower': 8, 'Legume': 12, 'Spice': 12
+    const SCIENCE_DB = {
+        categories: {
+            'fruit': { defaultMC: 85, smc_max: 20, sugar: 'high', fiber: 'med', k_base: 0.338 },
+            'vegetable': { defaultMC: 92, smc_max: 15, sugar: 'low', fiber: 'med', k_base: 0.287 },
+            'root': { defaultMC: 75, smc_max: 12, sugar: 'low', fiber: 'high', k_base: 0.500 },
+            'herb': { defaultMC: 85, smc_max: 10, sugar: 'low', fiber: 'high', k_base: 0.819 },
+            'fungi': { defaultMC: 90, smc_max: 10, sugar: 'low', fiber: 'high', k_base: 0.450 }
+        },
+        sensoryTests: [
+            { title: '👁️ Visual Test', desc: 'No visible mold, uniform color. No dark spots indicating enzymatic browning.' },
+            { title: '✋ Tactile Test', desc: 'Squeeze a piece. It should spring back slowly. If it feels wet or sticky, it needs more time.' },
+            { title: '🔪 Cut Test', desc: 'Cut the thickest piece in half. The center must be as dry as the edges. No moisture beads.' },
+            { title: '🧊 Cool Test', desc: 'Let the product cool to room temperature before testing. Warm product feels moister than it is.' },
+            { title: '📦 Jar Test', desc: 'Place dried product in a sealed glass jar for 24 hours. If condensation forms on the glass, it is NOT dry enough.' }
+        ]
     };
 
     // ========================================
@@ -369,7 +485,6 @@
         },
 
         getTempFactor: (tempC) => {
-            // Arrhenius approximation: rate doubles roughly every 10C above 50C baseline
             const baseTemp = 50;
             return Math.pow(1.08, tempC - baseTemp);
         },
@@ -407,43 +522,59 @@
     // ========================================
     // UI CONTROLLER
     // ========================================
-    let currentCrop = CROP_DB[0];
-
-    function initCropSelect() {
-        const select = document.getElementById('productName');
-        select.innerHTML = CROP_DB.map(c => `<option value="${c.id}">${c.name} (${c.category})</option>`).join('');
-        select.addEventListener('change', (e) => {
-            currentCrop = CROP_DB.find(c => c.id === e.target.value);
-            document.getElementById('mcInit').value = currentCrop.mcInit;
-            document.getElementById('mcInitVal').textContent = currentCrop.mcInit + '%';
-            document.getElementById('mcFinal').value = currentCrop.mcFinal;
-            document.getElementById('mcFinalVal').textContent = currentCrop.mcFinal + '%';
-            document.getElementById('dryingTemp').value = currentCrop.temp;
-            document.getElementById('fruitHint').textContent = `Default: ${currentCrop.mcInit}% → ${currentCrop.mcFinal}% at ${currentCrop.temp}°C`;
+    document.addEventListener('DOMContentLoaded', () => {
+        // Tab switching
+        document.querySelectorAll('.tool-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tool-tab').forEach(t => {
+                    t.classList.remove('active');
+                    t.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+                document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+            });
         });
-    }
 
-    function renderDatabase(filter = '') {
-        const tbody = document.getElementById('dbBody');
-        const filtered = CROP_DB.filter(c => 
-            c.name.toLowerCase().includes(filter.toLowerCase()) || 
-            c.category.toLowerCase().includes(filter.toLowerCase())
-        );
-        tbody.innerHTML = filtered.map(c => `
-            <tr>
-                <td><strong>${c.name}</strong></td>
-                <td>${c.category}</td>
-                <td>${c.mcInit}%</td>
-                <td>${c.mcFinal}%</td>
-                <td>${c.temp}°C</td>
-                <td>${c.time}</td>
-                <td>${c.yield}%</td>
-                <td style="font-size: 0.8rem;">${c.texture}</td>
-            </tr>
-        `).join('');
+        // Range slider updates
+        document.getElementById('mcInit').addEventListener('input', (e) => document.getElementById('mcInitVal').textContent = e.target.value + '%');
+        document.getElementById('mcFinal').addEventListener('input', (e) => document.getElementById('mcFinalVal').textContent = e.target.value + '%');
+
+        // Category change updates defaults
+        document.getElementById('cropCategory').addEventListener('change', (e) => {
+            const cat = SCIENCE_DB.categories[e.target.value];
+            document.getElementById('mcInit').value = cat.defaultMC;
+            document.getElementById('mcInitVal').textContent = cat.defaultMC + '%';
+            document.getElementById('sugarLevel').value = cat.sugar;
+            document.getElementById('fiberLevel').value = cat.fiber;
+        });
+
+        // Button Listeners
+        document.getElementById('calcKineticsBtn').addEventListener('click', runKineticsEngine);
+        document.getElementById('calcEnvBtn').addEventListener('click', runEnvironmentEngine);
+        document.getElementById('calcMouthfeelBtn').addEventListener('click', runMouthfeelEngine);
+        document.getElementById('calcCostBtn').addEventListener('click', runCostingEngine);
+        document.getElementById('saveBatchBtn').addEventListener('click', saveBatch);
+        document.getElementById('exportBatchLog').addEventListener('click', exportBatchLog);
+        document.getElementById('clearBatchLog').addEventListener('click', clearBatchLog);
+
+        // Init
+        renderSensoryTests();
+        renderBatchLog();
+        runKineticsEngine(); // Initial run
+    });
+
+    function showToast(msg, type = 'info') {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.className = 'toast show ' + (type === 'error' ? 'error' : '');
+        setTimeout(() => toast.classList.remove('show'), 3000);
     }
 
     function runKineticsEngine() {
+        const category = document.getElementById('cropCategory').value;
+        const catData = SCIENCE_DB.categories[category];
         const initialWeight = parseFloat(document.getElementById('initialWeight').value) || 0;
         const mcInit = parseFloat(document.getElementById('mcInit').value);
         const mcFinal = parseFloat(document.getElementById('mcFinal').value);
@@ -454,7 +585,7 @@
         const yieldData = Physics.calculateYield(initialWeight, mcInit, mcFinal);
         const thicknessFactor = Physics.getThicknessFactor(thickness);
         const tempFactor = Physics.getTempFactor(temp);
-        const timeHours = Physics.calculateTime(mcInit, mcFinal, currentCrop.k, thicknessFactor, tempFactor);
+        const timeHours = Physics.calculateTime(mcInit, mcFinal, catData.k_base, thicknessFactor, tempFactor);
         const aw = Physics.estimateAw(mcFinal);
         const db = Physics.wbToDb(mcFinal);
 
@@ -471,16 +602,16 @@
         else if (aw < 0.85) awEl.classList.add('warning');
         else awEl.classList.add('danger');
 
-        generateRecommendations(currentCrop, mcFinal, aw, timeHours, temp, thickness, enzymeTreated);
-        drawDryingCurve(mcInit, mcFinal, timeHours, currentCrop.k * tempFactor);
+        generateRecommendations(category, catData, mcFinal, aw, timeHours, temp, thickness, enzymeTreated);
+        drawDryingCurve(mcInit, mcFinal, timeHours, catData.k_base * tempFactor);
     }
 
-    function generateRecommendations(crop, targetMC, aw, time, temp, thickness, enzymeTreated) {
+    function generateRecommendations(category, catData, targetMC, aw, time, temp, thickness, enzymeTreated) {
         const recs = [];
-        const smcLimit = SMC_THRESHOLDS[crop.category] || 20;
+        const smcLimit = catData.smc_max;
 
         if (targetMC > smcLimit) {
-            recs.push(`⚠️ <strong>Safety Warning:</strong> Target moisture (${targetMC}%) exceeds the Safe Moisture Content limit (${smcLimit}%) for ${crop.category}. High risk of mold growth.`);
+            recs.push(`⚠️ <strong>Safety Warning:</strong> Target moisture (${targetMC}%) exceeds the Safe Moisture Content limit (${smcLimit}%) for ${category}. High risk of mold growth.`);
         }
         if (aw > 0.65) {
             recs.push(`🦠 <strong>Water Activity:</strong> Estimated a_w is ${aw.toFixed(2)}. For shelf stability without refrigeration, a_w must be < 0.65. Consider drying longer or using oxygen absorbers.`);
@@ -488,17 +619,17 @@
         if (temp > 65) {
             recs.push(`🔥 <strong>Case Hardening Risk:</strong> Temperatures above 65°C can harden the outer surface, trapping moisture inside. Lower the temperature in the final phase.`);
         }
-        if (!enzymeTreated && (crop.sugar === 'high' || crop.category === 'Fruit')) {
+        if (!enzymeTreated && (catData.sugar === 'high' || category === 'fruit')) {
             recs.push(`🍎 <strong>Enzymatic Browning:</strong> High-sugar fruits without pre-treatment will brown. Recommend blanching at 60-65°C for 2 mins or dipping in 1% citric acid.`);
         }
-        if (crop.sugar === 'high' && temp > 55) {
+        if (catData.sugar === 'high' && temp > 55) {
             recs.push(`🍬 <strong>Sugar Degradation:</strong> High sugar content risks Maillard reaction (burnt taste). Drop temperature to 45-50°C in the final 20% of drying time.`);
         }
         if (thickness > 10) {
             recs.push(`📏 <strong>Thickness:</strong> Slices thicker than 10mm will take exponentially longer. Consider slicing thinner for uniform results.`);
         }
         if (recs.length === 0) {
-            recs.push(`✅ <strong>Optimal Parameters:</strong> Your settings are within safe scientific limits for ${crop.name}.`);
+            recs.push(`✅ <strong>Optimal Parameters:</strong> Your settings are within safe scientific limits for this crop category.`);
         }
 
         document.getElementById('recList').innerHTML = recs.map(r => `<li>${r}</li>`).join('');
@@ -573,38 +704,168 @@
         }
     }
 
-    // ========================================
-    // INITIALIZATION
-    // ========================================
-    document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('.tool-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.tool-tab').forEach(t => {
-                    t.classList.remove('active');
-                    t.setAttribute('aria-selected', 'false');
-                });
-                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-                tab.classList.add('active');
-                tab.setAttribute('aria-selected', 'true');
-                document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
-            });
-        });
+    function renderSensoryTests() {
+        const grid = document.getElementById('sensoryTestsGrid');
+        grid.innerHTML = SCIENCE_DB.sensoryTests.map(t => `
+            <div class="sensory-card">
+                <h5>${t.title}</h5>
+                <p>${t.desc}</p>
+            </div>
+        `).join('');
+    }
 
-        initCropSelect();
-        renderDatabase();
+    function runMouthfeelEngine() {
+        const sugar = document.getElementById('sugarLevel').value;
+        const fiber = document.getElementById('fiberLevel').value;
         
-        document.getElementById('mcInit').addEventListener('input', (e) => document.getElementById('mcInitVal').textContent = e.target.value + '%');
-        document.getElementById('mcFinal').addEventListener('input', (e) => document.getElementById('mcFinalVal').textContent = e.target.value + '%');
+        let texture = '';
+        if (sugar === 'high' && fiber === 'low') texture = '<strong>Coating / Sticky</strong> (e.g., Dried Mango, Dates). Leaves a sweet film on the palate.';
+        else if (sugar === 'low' && fiber === 'high') texture = '<strong>Drying / Crisp</strong> (e.g., Dried Ginger, Turmeric). Absorbs saliva, powdery finish.';
+        else if (sugar === 'medium' && fiber === 'medium') texture = '<strong>Pliable / Leathery</strong> (e.g., Dried Apple, Peach). Chewy, requires mechanical breakdown.';
+        else texture = '<strong>Complex / Chewy</strong>. A balance of sugar coating and fibrous resistance.';
+
+        document.getElementById('mouthfeelText').innerHTML = `Based on your inputs, the predicted mouthfeel is: ${texture} This aligns with the Klosse Mouthfeel Model for dried botanicals.`;
+        document.getElementById('mouthfeelResult').style.display = 'block';
+    }
+
+    function runCostingEngine() {
+        const timeHours = parseFloat(document.getElementById('resTime').textContent) || 10;
+        const yieldData = { finalWeight: parseFloat(document.getElementById('resFinalWeight').textContent) || 1 };
         
-        document.getElementById('calcKineticsBtn').addEventListener('click', runKineticsEngine);
-        document.getElementById('calcEnvBtn').addEventListener('click', runEnvironmentEngine);
-        document.getElementById('dbSearch').addEventListener('input', (e) => renderDatabase(e.target.value));
+        const rawCost = parseFloat(document.getElementById('rawCost').value) || 0;
+        const elecRate = parseFloat(document.getElementById('elecRate').value) || 0;
+        const machineKw = parseFloat(document.getElementById('machineKw').value) || 0;
+        const packCost = parseFloat(document.getElementById('packCost').value) || 0;
+        const packWeight = parseFloat(document.getElementById('packWeight').value) || 100;
+        const targetMRP = parseFloat(document.getElementById('targetMRP').value) || 0;
+        const initialWeight = parseFloat(document.getElementById('initialWeight').value) || 10;
+
+        const energyUsed = machineKw * timeHours;
+        const energyCost = energyUsed * elecRate;
         
-        document.getElementById('currentYear').textContent = new Date().getFullYear();
+        const totalRawCost = initialWeight * rawCost;
+        const totalBatchCost = totalRawCost + energyCost;
         
-        // Initial run
-        runKineticsEngine();
-    });
+        const costPerKgDried = totalBatchCost / yieldData.finalWeight;
+        const costPerGram = costPerKgDried / 1000;
+        const costPerPacket = (costPerGram * packWeight) + packCost;
+        
+        const profit = targetMRP - costPerPacket;
+        const margin = targetMRP > 0 ? (profit / targetMRP) * 100 : 0;
+
+        document.getElementById('resEnergyCost').textContent = energyCost.toFixed(2);
+        document.getElementById('resPacketCost').textContent = costPerPacket.toFixed(2);
+        document.getElementById('resProfit').textContent = profit.toFixed(2);
+        document.getElementById('resMargin').textContent = margin.toFixed(1);
+
+        const profitEl = document.getElementById('resProfit').parentElement;
+        profitEl.classList.remove('success', 'warning', 'danger');
+        if (profit > 0) profitEl.classList.add('success');
+        else if (profit > -50) profitEl.classList.add('warning');
+        else profitEl.classList.add('danger');
+    }
+
+    // ========================================
+    // BATCH LOGGING & POST-MORTEM
+    // ========================================
+    function saveBatch() {
+        const cropName = document.getElementById('logCropName').value.trim();
+        const actualTime = parseFloat(document.getElementById('logActualTime').value);
+        const actualYield = parseFloat(document.getElementById('logActualYield').value);
+        const texture = document.getElementById('logFinalTexture').value;
+
+        if (!cropName || isNaN(actualTime) || isNaN(actualYield)) {
+            showToast('Please fill in all batch details.', 'error');
+            return;
+        }
+
+        const expectedTime = parseFloat(document.getElementById('resTime').textContent);
+        const expectedYield = parseFloat(document.getElementById('resFinalWeight').textContent);
+        
+        let diagnosis = '';
+        if (texture === 'sticky') diagnosis = '⚠️ <strong>Sticky/Soggy:</strong> Final temperature was likely too high, causing sugar degradation (Maillard reaction). Or, humidity was too high in the final phase. Next time, drop temp to 45°C and close damper to 75% recirculation for the last 2 hours.';
+        else if (texture === 'brittle') diagnosis = '⚠️ <strong>Too Brittle/Burnt:</strong> Temperature was too high or time too long. Reduce temp by 5°C. Check for case-hardening (dry outside, wet inside).';
+        else if (texture === 'moldy') diagnosis = '🦠 <strong>Mold/Spoilage:</strong> Target moisture was too high, or product was packaged while still warm. Ensure a_w < 0.65 and cool completely before sealing.';
+        else if (actualTime > expectedTime * 1.3) diagnosis = `⏳ <strong>Slow Drying:</strong> Took ${(actualTime/expectedTime).toFixed(1)}x longer than predicted. Ambient humidity was likely too high, trays were overloaded, or airflow was blocked. Reduce load by 20% next time.`;
+        else diagnosis = '✅ <strong>Successful Batch:</strong> Results align with scientific predictions. Maintain these parameters for future runs.';
+
+        const batch = {
+            id: Date.now(),
+            date: new Date().toLocaleString(),
+            crop: cropName,
+            expectedTime: expectedTime.toFixed(1),
+            actualTime: actualTime,
+            expectedYield: expectedYield.toFixed(2),
+            actualYield: actualYield,
+            texture: texture,
+            diagnosis: diagnosis
+        };
+
+        const batches = JSON.parse(localStorage.getItem('dehydration_batches') || '[]');
+        batches.unshift(batch);
+        if (batches.length > 50) batches.pop();
+        localStorage.setItem('dehydration_batches', JSON.stringify(batches));
+        
+        document.getElementById('troubleshootText').innerHTML = diagnosis;
+        document.getElementById('troubleshootResult').style.display = 'block';
+        
+        renderBatchLog();
+        showToast('✓ Batch saved & analyzed');
+    }
+
+    function renderBatchLog() {
+        const batches = JSON.parse(localStorage.getItem('dehydration_batches') || '[]');
+        const container = document.getElementById('batchLogList');
+        
+        if (batches.length === 0) {
+            container.innerHTML = '<div style="text-align:center; color:var(--text-secondary); padding:2rem;">No batches saved yet.</div>';
+            return;
+        }
+
+        container.innerHTML = batches.map(b => `
+            <div class="batch-item">
+                <div class="batch-header">
+                    <span class="batch-title">${b.crop}</span>
+                    <span class="batch-date">${b.date}</span>
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-primary); margin-bottom: 0.5rem;">
+                    Time: ${b.expectedTime}h (Exp) → ${b.actualTime}h (Act) | Yield: ${b.expectedYield}kg (Exp) → ${b.actualYield}kg (Act)
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">
+                    ${b.diagnosis}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function exportBatchLog() {
+        const batches = JSON.parse(localStorage.getItem('dehydration_batches') || '[]');
+        if (batches.length === 0) {
+            showToast('No batches to export', 'error');
+            return;
+        }
+        const headers = ['Date', 'Crop', 'Expected Time (h)', 'Actual Time (h)', 'Expected Yield (kg)', 'Actual Yield (kg)', 'Texture', 'Diagnosis'];
+        const rows = batches.map(b => [b.date, b.crop, b.expectedTime, b.actualTime, b.expectedYield, b.actualYield, b.texture, `"${b.diagnosis.replace(/"/g, '""')}"`]);
+        const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `dehydration_batch_log_${Date.now()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('✓ Batch log exported');
+    }
+
+    function clearBatchLog() {
+        if (!confirm('Delete all batch logs? This cannot be undone.')) return;
+        localStorage.removeItem('dehydration_batches');
+        renderBatchLog();
+        showToast('✓ Batch log cleared');
+    }
     </script>
 </body>
 </html>
