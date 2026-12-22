@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Universal Dehydration Science Engine</title>
-    <meta name="description" content="Scientific dehydration planner using exponential kinetics, safe moisture thresholds, and sensory texture models.">
+    <meta name="description" content="Scientific dehydration planner with multi-phase kinetics, environmental physics, and sensory models.">
     <style>
         :root {
             --bg-primary: #ffffff;
@@ -19,8 +19,9 @@
             --success: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
+            --info: #3b82f6;
             --font-main: 'Inter', system-ui, -apple-system, sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
+            --font-mono: 'JetBrains Mono', 'Courier New', monospace;
         }
         [data-theme="dark"] {
             --bg-primary: #0f172a;
@@ -33,62 +34,58 @@
             --accent-glow: rgba(245, 158, 11, 0.2);
             --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
         }
-
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); }
         body { background: var(--bg-secondary); color: var(--text-primary); line-height: 1.6; padding: 2rem 1rem; }
-        
         .tool-container { max-width: 1200px; margin: 0 auto; }
         .page-header { text-align: center; margin-bottom: 2rem; }
         .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
         .page-header p { color: var(--text-secondary); font-size: 1.1rem; max-width: 800px; margin: 0 auto; }
-        
         .privacy-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(34, 197, 94, 0.1); color: #16a34a; padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600; margin-top: 1rem; border: 1px solid rgba(34, 197, 94, 0.2); }
-
+        [data-theme="dark"] .privacy-badge { background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(34, 197, 94, 0.3); }
         .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; background: var(--bg-primary); padding: 0.5rem; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap; box-shadow: var(--shadow); }
-        .tool-tab { flex: 1; min-width: 140px; padding: 0.75rem; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; }
+        .tool-tab { flex: 1; min-width: 140px; padding: 0.75rem; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; }
         .tool-tab:hover { background: var(--bg-secondary); color: var(--text-primary); }
         .tool-tab.active { background: var(--accent); color: #fff; box-shadow: var(--shadow); }
         .tool-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-        
         .tab-panel { display: none; animation: fadeIn 0.3s ease; }
         .tab-panel.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
         .card { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow); }
         .card h3 { margin-top: 0; color: var(--accent); font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border); padding-bottom: 0.75rem; }
-
+        .card h4 { color: var(--text-primary); font-size: 1rem; margin: 1rem 0 0.75rem 0; }
         .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
         @media (max-width: 768px) { .calc-grid { grid-template-columns: 1fr; } }
-
         .form-group { margin-bottom: 1.25rem; }
         .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.4rem; }
-        .form-group select, .form-group input { width: 100%; padding: 0.7rem; background: var(--bg-secondary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; transition: border-color 0.2s; }
-        .form-group select:focus, .form-group input:focus { outline: none; border-color: var(--accent); }
+        .form-group select, .form-group input, .form-group textarea { width: 100%; padding: 0.7rem; background: var(--bg-secondary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; transition: border-color 0.2s; font-family: var(--font-main); }
+        .form-group select:focus, .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--accent); }
         .form-group .hint { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem; }
-
+        .form-group .error { font-size: 0.75rem; color: var(--danger); margin-top: 0.25rem; display: none; }
+        .form-group .error.show { display: block; }
         .toggle-group { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border); }
         .toggle-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
         .toggle-group label { margin: 0; cursor: pointer; font-weight: 500; }
-
         .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
         .result-card { background: var(--bg-secondary); padding: 1rem; border-radius: 10px; border-left: 4px solid var(--accent); text-align: center; }
         .result-card .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 0.3rem; }
-        .result-card .value { font-size: 1.4rem; font-weight: 800; color: var(--accent); font-family: var(--font-mono); }
+        .result-card .value { font-size: 1.3rem; font-weight: 800; color: var(--accent); font-family: var(--font-mono); }
         .result-card .unit { font-size: 0.8rem; color: var(--text-secondary); font-weight: 500; }
         .result-card.success { border-left-color: var(--success); } .result-card.success .value { color: var(--success); }
         .result-card.warning { border-left-color: var(--warning); } .result-card.warning .value { color: var(--warning); }
         .result-card.danger { border-left-color: var(--danger); } .result-card.danger .value { color: var(--danger); }
-
-        .recommendation-box { background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 10px; padding: 1rem; margin-top: 1.5rem; }
-        .recommendation-box h4 { color: #3b82f6; margin: 0 0 0.5rem 0; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .result-card.info { border-left-color: var(--info); } .result-card.info .value { color: var(--info); }
+        .recommendation-box { background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 10px; padding: 1rem; margin-top: 1rem; }
+        .recommendation-box h4 { color: var(--info); margin: 0 0 0.5rem 0; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; }
         .recommendation-box ul { margin: 0; padding-left: 1.5rem; color: var(--text-primary); font-size: 0.9rem; line-height: 1.6; }
         .recommendation-box li { margin-bottom: 0.5rem; }
-
+        .recommendation-box.danger { background: rgba(239, 68, 68, 0.05); border-color: rgba(239, 68, 68, 0.2); }
+        .recommendation-box.danger h4 { color: var(--danger); }
+        .recommendation-box.success { background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.2); }
+        .recommendation-box.success h4 { color: var(--success); }
         .chart-container { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-top: 1.5rem; }
         .chart-container h4 { margin: 0 0 0.75rem 0; color: var(--text-primary); font-size: 0.95rem; }
         .chart-container svg { width: 100%; height: auto; }
-
-        .btn { padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s; border: none; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn { padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s; border: none; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-main); }
         .btn-primary { background: var(--accent); color: #fff; }
         .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
         .btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--text-primary); }
@@ -96,45 +93,50 @@
         .btn-danger { background: var(--danger); color: #fff; }
         .btn-danger:hover { background: #dc2626; }
         .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-        .db-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 1rem; }
-        .db-table th { background: var(--bg-secondary); color: var(--accent); padding: 0.75rem; text-align: left; font-weight: 700; border-bottom: 2px solid var(--border); }
-        .db-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); color: var(--text-primary); }
-        .db-table tr:hover { background: rgba(245, 158, 11, 0.05); }
-
-        .batch-item { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; }
-        .batch-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
-        .batch-title { font-weight: 700; color: var(--accent); }
+        .phase-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; border-left: 4px solid var(--accent); }
+        .phase-card h5 { color: var(--accent); margin: 0 0 0.5rem 0; font-size: 0.95rem; }
+        .phase-card .phase-detail { display: flex; justify-content: space-between; padding: 0.3rem 0; font-size: 0.85rem; border-bottom: 1px dashed var(--border); }
+        .phase-card .phase-detail:last-child { border-bottom: none; }
+        .phase-card .phase-detail .label { color: var(--text-secondary); }
+        .phase-card .phase-detail .value { font-weight: 600; color: var(--text-primary); }
+        .batch-item { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+        .batch-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem; }
+        .batch-title { font-weight: 700; color: var(--accent); font-size: 1rem; }
         .batch-date { font-size: 0.75rem; color: var(--text-secondary); }
-
-        .info-note { margin-top: 1.5rem; padding: 1rem; background: rgba(245, 158, 11, 0.05); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
-        .info-note strong { color: var(--text-primary); }
-
-        .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--accent); color: #fff; padding: 0.85rem 1.5rem; border-radius: 50px; font-weight: 700; z-index: 10000; box-shadow: 0 10px 30px rgba(0,0,0,0.2); opacity: 0; transition: all 0.3s ease; pointer-events: none; }
-        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-        .toast.error { background: var(--danger); }
-
+        .batch-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; font-size: 0.85rem; margin-bottom: 0.5rem; }
+        .batch-detail-item { background: var(--bg-primary); padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border); }
+        .batch-detail-item .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; }
+        .batch-detail-item .value { font-weight: 700; color: var(--text-primary); font-family: var(--font-mono); font-size: 0.9rem; }
+        .batch-diagnosis { font-size: 0.85rem; color: var(--text-secondary); font-style: italic; padding: 0.5rem; background: var(--bg-primary); border-radius: 6px; border-left: 3px solid var(--info); }
         .sensory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem; }
         .sensory-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
         .sensory-card h5 { margin: 0 0 0.5rem 0; color: var(--text-primary); font-size: 0.95rem; }
         .sensory-card p { margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
-
+        .info-note { margin-top: 1.5rem; padding: 1rem; background: rgba(245, 158, 11, 0.05); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+        .info-note strong { color: var(--text-primary); }
+        .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--accent); color: #fff; padding: 0.85rem 1.5rem; border-radius: 50px; font-weight: 700; z-index: 10000; box-shadow: 0 10px 30px rgba(0,0,0,0.2); opacity: 0; transition: all 0.3s ease; pointer-events: none; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.error { background: var(--danger); }
         .aw-scale { display: flex; height: 30px; border-radius: 8px; overflow: hidden; margin: 1rem 0; }
         .aw-scale > div { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: #fff; }
-
+        .damper-visual { display: flex; gap: 0.5rem; margin: 1rem 0; flex-wrap: wrap; }
+        .damper-level { flex: 1; min-width: 80px; padding: 0.5rem; background: var(--bg-secondary); border: 2px solid var(--border); border-radius: 8px; text-align: center; font-size: 0.75rem; }
+        .damper-level.active { border-color: var(--accent); background: rgba(245, 158, 11, 0.1); }
+        .damper-level .num { font-weight: 800; font-size: 1.1rem; color: var(--accent); font-family: var(--font-mono); }
+        .damper-level .desc { color: var(--text-secondary); margin-top: 0.25rem; }
         @media (max-width: 768px) {
             .page-header h1 { font-size: 1.75rem; }
             .card { padding: 1.25rem; }
             .result-grid { grid-template-columns: 1fr 1fr; }
+            .tool-tab { min-width: 100px; font-size: 0.8rem; padding: 0.6rem; }
         }
     </style>
 </head>
 <body>
-
     <div class="tool-container">
         <div class="page-header">
             <h1>🔬 Universal Dehydration Science Engine</h1>
-            <p>Calculate drying kinetics, predict yields, verify safety thresholds, and determine sensory profiles using industry-standard food science models.</p>
+            <p>Multi-phase drying kinetics, environmental physics, and sensory prediction — built from peer-reviewed food science and field-tested protocols.</p>
             <div><span class="privacy-badge">🔒 100% Client-Side · Works Offline · No Data Stored</span></div>
         </div>
 
@@ -142,7 +144,6 @@
             <button class="tool-tab active" data-tab="planner" role="tab" aria-selected="true">🧭 Process Planner</button>
             <button class="tool-tab" data-tab="environment" role="tab" aria-selected="false">🌡️ Environment & Airflow</button>
             <button class="tool-tab" data-tab="quality" role="tab" aria-selected="false">🔍 Quality & Sensory</button>
-            <button class="tool-tab" data-tab="costing" role="tab" aria-selected="false">💰 Commercial Costing</button>
             <button class="tool-tab" data-tab="batchlog" role="tab" aria-selected="false">📋 Batch Log & QA</button>
         </div>
 
@@ -155,21 +156,79 @@
                     <div class="form-group">
                         <label for="enzymeGate">🛑 Enzyme Gate (Pre-treatment)</label>
                         <select id="enzymeGate">
-                            <option value="yes">Yes - Applied (Blanching, Citric Acid, Sulfite, etc.)</option>
-                            <option value="no">No - Skipping Pre-treatment</option>
+                            <option value="yes">Yes — Applied (Blanching, Citric Acid, Sulfite, etc.)</option>
+                            <option value="no">No — Skipping Pre-treatment</option>
                         </select>
-                        <div class="hint">Skipping pre-treatment on high-phenol crops will cause browning and require lower temps/longer times.</div>
+                        <div class="hint">Skipping pre-treatment triggers an automatic "Enzyme Kill Phase" at the start of drying.</div>
                     </div>
 
                     <div class="form-group">
-                        <label for="cropCategory">Crop Category</label>
-                        <select id="cropCategory">
-                            <option value="fruit">Fleshy Fruit (High Sugar)</option>
-                            <option value="vegetable">Vegetable (High Water)</option>
-                            <option value="root">Root / Tuber / Spice</option>
-                            <option value="herb">Leafy Herb / Flower</option>
-                            <option value="fungi">Mushroom / Fungi</option>
+                        <label for="cropSelect">Select Crop (or type custom name below)</label>
+                        <select id="cropSelect">
+                            <option value="custom">Custom / Not Listed</option>
+                            <optgroup label="High-Sugar Fruits (Need Multi-Phase)">
+                                <option value="mango">Mango (Aap)</option>
+                                <option value="lychee">Lychee (Lichi)</option>
+                                <option value="lapsi">Hog Plum (Lapsi)</option>
+                                <option value="strawberry">Strawberry</option>
+                                <option value="pineapple">Pineapple</option>
+                                <option value="papaya">Papaya (Mewa)</option>
+                                <option value="kiwi">Kiwi</option>
+                                <option value="orange">Orange / Junar / Citrus</option>
+                                <option value="grapes">Grapes (Raisins)</option>
+                                <option value="banana">Banana (Kera)</option>
+                                <option value="apple">Apple (Syaau)</option>
+                                <option value="pear">Pear (Naspati)</option>
+                                <option value="apricot">Apricot (Khubani)</option>
+                                <option value="plum">Plum (Aalu Bukhara)</option>
+                                <option value="persimmon">Persimmon (Haluwabed)</option>
+                                <option value="yuzu">Yuzu</option>
+                            </optgroup>
+                            <optgroup label="Vegetables & High-Water Crops">
+                                <option value="tomato">Tomato (Golbheda)</option>
+                                <option value="potato">Potato (Aalu)</option>
+                                <option value="carrot">Carrot (Gajar)</option>
+                                <option value="cucumber">Cucumber (Kakro)</option>
+                                <option value="pumpkin">Pumpkin (Farsi)</option>
+                                <option value="cauliflower">Cauliflower (Kauli)</option>
+                                <option value="cabbage">Cabbage (Banda)</option>
+                                <option value="broccoli">Broccoli (Brokauli)</option>
+                                <option value="spinach">Spinach (Palungo)</option>
+                                <option value="beans">Green Beans (Simi)</option>
+                                <option value="okra">Okra (Bhindi)</option>
+                                <option value="eggplant">Eggplant (Bhanta)</option>
+                                <option value="radish">Radish (Mula)</option>
+                                <option value="beet">Beetroot</option>
+                                <option value="sweetpotato">Sweet Potato (Shakhar Khanda)</option>
+                                <option value="cassava">Cassava / Tapioca</option>
+                                <option value="taro">Taro (Pindalu)</option>
+                                <option value="yam">Yam</option>
+                            </optgroup>
+                            <optgroup label="Spices, Herbs & Roots">
+                                <option value="ginger">Ginger (Aaduwa)</option>
+                                <option value="turmeric">Turmeric (Besar)</option>
+                                <option value="blackturmeric">Black Turmeric (Kalo Besar)</option>
+                                <option value="dalle">Dalle Khursani</option>
+                                <option value="timbur">Timbur (Zanthoxylum)</option>
+                                <option value="cardamom">Cardamom (Alaichi)</option>
+                                <option value="chili_generic">Chili / Pepper (generic)</option>
+                                <option value="herbs">Herbs (Mint, Oregano, Coriander)</option>
+                                <option value="rose">Rose Petals</option>
+                                <option value="koiralo">Koiralo ko Phul (Bauhinia)</option>
+                            </optgroup>
+                            <optgroup label="Fungi & Legumes">
+                                <option value="shiitake">Shiitake Mushroom (Chyau)</option>
+                                <option value="mushroom_generic">Mushroom (generic)</option>
+                                <option value="yangben">Yangben (Local Fungi)</option>
+                                <option value="masaura">Masaura (Fermented Legume)</option>
+                            </optgroup>
                         </select>
+                        <div class="hint" id="cropHint">Auto-fills scientific defaults from field-tested protocols.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customCropName">Custom Crop Name (optional)</label>
+                        <input type="text" id="customCropName" placeholder="e.g., Dragon Fruit, Jackfruit, Amla...">
                     </div>
 
                     <div class="form-group">
@@ -178,27 +237,39 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Initial Moisture Content (Wet Basis %): <span id="mcInitVal" style="font-weight:bold; color:var(--accent);">85%</span></label>
+                        <label>Initial Moisture Content — Wet Basis: <span id="mcInitVal" style="font-weight:bold; color:var(--accent);">85%</span></label>
                         <input type="range" id="mcInit" min="30" max="98" value="85" step="0.5" style="width:100%; accent-color: var(--accent);">
+                        <div class="hint">Typical: Fruits 80-90%, Vegetables 90-95%, Roots 60-75%, Herbs 80-85%</div>
                     </div>
 
                     <div class="form-group">
-                        <label>Target Final Moisture (Wet Basis %): <span id="mcFinalVal" style="font-weight:bold; color:var(--accent);">15%</span></label>
+                        <label>Target Final Moisture — Wet Basis: <span id="mcFinalVal" style="font-weight:bold; color:var(--accent);">15%</span></label>
                         <input type="range" id="mcFinal" min="5" max="30" value="15" step="0.5" style="width:100%; accent-color: var(--accent);">
-                        <div class="hint">Safe storage usually requires &lt; 20% WB (a_w &lt; 0.65).</div>
+                        <div class="hint">Safe storage: Fruits ≤20%, Vegetables ≤15%, Roots/Spices ≤12%</div>
                     </div>
 
                     <div class="form-group">
                         <label for="sliceThickness">Slice Thickness (mm)</label>
                         <input type="number" id="sliceThickness" value="5" min="1" max="50" step="1">
+                        <div class="hint">Standard: 5-6mm. Thicker = exponentially longer drying.</div>
                     </div>
 
                     <div class="form-group">
                         <label for="dryingTemp">Drying Temperature (°C)</label>
                         <input type="number" id="dryingTemp" value="55" min="30" max="90" step="1">
+                        <div class="hint">Fruits/Veg: 50-60°C. Herbs/Flowers: 35-45°C. Roots/Spices: 55-65°C.</div>
                     </div>
 
-                    <button class="btn btn-primary" id="calcKineticsBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">🧮 Calculate Kinetics</button>
+                    <div class="form-group">
+                        <label for="hasDamper">Airflow Control Capability</label>
+                        <select id="hasDamper">
+                            <option value="yes">Yes — My dryer has adjustable intake/exhaust (Damper 1-5)</option>
+                            <option value="no">No — Fixed exhaust (always 100% open)</option>
+                        </select>
+                        <div class="hint">Damper 1 = 100% fresh air in/out. Damper 5 = 100% recirculation (exhaust closed).</div>
+                    </div>
+
+                    <button class="btn btn-primary" id="calcKineticsBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">🧮 Calculate Drying Plan</button>
                 </div>
 
                 <div class="card">
@@ -219,8 +290,8 @@
                             <div class="value" id="resYield">—</div>
                             <div class="unit">%</div>
                         </div>
-                        <div class="result-card">
-                            <div class="label">Est. Drying Time</div>
+                        <div class="result-card info">
+                            <div class="label">Total Drying Time</div>
                             <div class="value" id="resTime">—</div>
                             <div class="unit">hours</div>
                         </div>
@@ -236,6 +307,8 @@
                         </div>
                     </div>
 
+                    <div id="phaseSchedule" style="margin-top: 1.5rem;"></div>
+
                     <div class="recommendation-box" id="kineticsRecommendations">
                         <h4>💡 Scientific Recommendations</h4>
                         <ul id="recList">
@@ -244,7 +317,7 @@
                     </div>
 
                     <div class="chart-container">
-                        <h4>📈 Moisture Removal Curve (Exponential Decay)</h4>
+                        <h4>📈 Moisture Removal Curve (Page Model)</h4>
                         <svg id="dryingCurve" viewBox="0 0 600 250" preserveAspectRatio="xMidYMid meet"></svg>
                     </div>
                 </div>
@@ -257,19 +330,30 @@
                 <div class="card">
                     <h3>🌡️ Room & Machine Environment</h3>
                     <div class="form-group">
+                        <label for="altitude">Altitude (meters above sea level)</label>
+                        <input type="number" id="altitude" value="1350" min="0" max="9000" step="10">
+                        <div class="hint">Kathmandu ≈ 1350m, Pokhara ≈ 800m, Terai ≈ 100m</div>
+                    </div>
+                    <div class="form-group">
                         <label for="ambientTemp">Ambient Room Temperature (°C)</label>
-                        <input type="number" id="ambientTemp" value="25" min="0" max="50">
+                        <input type="number" id="ambientTemp" value="25" min="0" max="50" step="0.5">
                     </div>
                     <div class="form-group">
                         <label for="ambientRH">Ambient Relative Humidity (%)</label>
-                        <input type="number" id="ambientRH" value="60" min="0" max="100">
+                        <input type="number" id="ambientRH" value="60" min="0" max="100" step="1">
                     </div>
-                    <div class="toggle-group">
-                        <input type="checkbox" id="hasDamper" checked>
-                        <label for="hasDamper">My dehydrator has adjustable air intake/exhaust (Damper)</label>
+                    <div class="form-group">
+                        <label for="targetRoomTemp">Target Room Temperature for Drying (°C)</label>
+                        <input type="number" id="targetRoomTemp" value="30" min="15" max="50" step="0.5">
+                        <div class="hint">Ideal drying room: 28-35°C with RH below 50%</div>
                     </div>
                     <button class="btn btn-primary" id="calcEnvBtn" style="width: 100%; justify-content: center;">🌡️ Calculate Dew Point & Air Thirst</button>
                     <div class="result-grid" style="margin-top: 1.5rem;">
+                        <div class="result-card">
+                            <div class="label">Barometric Pressure</div>
+                            <div class="value" id="resPressure">—</div>
+                            <div class="unit">kPa</div>
+                        </div>
                         <div class="result-card">
                             <div class="label">Dew Point</div>
                             <div class="value" id="resDewPoint">—</div>
@@ -280,18 +364,40 @@
                             <div class="value" id="resVPD">—</div>
                             <div class="unit">kPa (Air Thirst)</div>
                         </div>
+                        <div class="result-card info">
+                            <div class="label">Absolute Humidity</div>
+                            <div class="value" id="resAbsHumidity">—</div>
+                            <div class="unit">g/kg dry air</div>
+                        </div>
                     </div>
                 </div>
+
                 <div class="card">
-                    <h3>⚙️ Damper & Airflow Strategy</h3>
+                    <h3>⚙️ Damper Strategy & Room Adjustment</h3>
+                    <div class="form-group">
+                        <label>Understanding the Damper Scale (1-5):</label>
+                        <div class="damper-visual">
+                            <div class="damper-level"><div class="num">1</div><div class="desc">100% fresh air<br>100% exhaust</div></div>
+                            <div class="damper-level"><div class="num">2</div><div class="desc">75% fresh<br>25% recirculate</div></div>
+                            <div class="damper-level"><div class="num">3</div><div class="desc">50% fresh<br>50% recirculate</div></div>
+                            <div class="damper-level"><div class="num">4</div><div class="desc">25% fresh<br>75% recirculate</div></div>
+                            <div class="damper-level"><div class="num">5</div><div class="desc">0% fresh<br>100% recirculate</div></div>
+                        </div>
+                    </div>
                     <div id="damperAdvice" class="recommendation-box">
                         <h4>🌬️ Recommended Airflow Phases</h4>
                         <ul id="damperList">
                             <li>Calculate environment to see airflow strategy.</li>
                         </ul>
                     </div>
+                    <div id="roomAdvice" class="recommendation-box" style="margin-top: 1rem;">
+                        <h4>🏠 Room Climate Adjustment</h4>
+                        <ul id="roomList">
+                            <li>Calculate to see room adjustment recommendations.</li>
+                        </ul>
+                    </div>
                     <div class="info-note" style="margin-top: 1rem;">
-                        <strong>Why control humidity?</strong> If the room humidity is higher than the equilibrium relative humidity (ERH) of your drying food, the food will actually <em>absorb</em> moisture from the air instead of drying. The VPD (Vapor Pressure Deficit) tells you how "thirsty" your air is.
+                        <strong>Why this matters:</strong> If room humidity is higher than the equilibrium RH of your drying food, the food will <em>absorb</em> moisture instead of drying. The VPD tells you how "thirsty" your air is. Higher VPD = faster drying.
                     </div>
                 </div>
             </div>
@@ -301,7 +407,7 @@
         <div class="tab-panel" id="panel-quality" role="tabpanel">
             <div class="card">
                 <h3>🔍 Safety & Sensory Verification (No Analyzer Needed)</h3>
-                <p style="color: var(--text-secondary); margin-bottom: 1rem;">If you do not have a laboratory moisture analyzer or water activity meter, use these scientific physical and sensory tests to verify your product is safe for storage.</p>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">If you don't have a laboratory moisture analyzer or water activity meter, use these physical and sensory tests to verify your product is safe for storage.</p>
                 <div class="sensory-grid" id="sensoryTestsGrid"></div>
             </div>
 
@@ -315,27 +421,43 @@
                     <div style="background:#059669;">&lt;0.60<br>2+ years</div>
                 </div>
                 <div class="info-note">
-                    <strong>Target for dried fruits:</strong> a_w &lt; 0.65 ensures no microbial growth (bacteria, yeast, mold). This corresponds to approximately 15-20% moisture content depending on the fruit's sugar and salt content.
+                    <strong>Target for dried fruits:</strong> a_w &lt; 0.65 ensures no microbial growth (bacteria, yeast, mold). This corresponds to approximately 15-20% moisture content depending on the crop's sugar and salt content.
                 </div>
             </div>
 
             <div class="card">
-                <h3>👅 Predicted Mouthfeel Profile (Sensory Texture Model)</h3>
+                <h3>👅 Predicted Mouthfeel Profile (Klosse Model)</h3>
                 <div class="calc-grid">
                     <div class="form-group">
                         <label style="font-size: 0.85rem; font-weight: 600;">Sugar Content of Fresh Crop:</label>
                         <select id="sugarLevel">
-                            <option value="low">Low (Berries, Citrus, Veg)</option>
-                            <option value="medium" selected>Medium (Apples, Pears, Mango)</option>
-                            <option value="high">High (Dates, Figs, Grapes)</option>
+                            <option value="low">Low (Berries, Citrus, Most Vegetables)</option>
+                            <option value="medium" selected>Medium (Apples, Pears, Mango, Peach)</option>
+                            <option value="high">High (Dates, Figs, Grapes, Lapsi)</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label style="font-size: 0.85rem; font-weight: 600;">Fiber/Starch Content:</label>
                         <select id="fiberLevel">
-                            <option value="low">Low (Peeled fruits)</option>
-                            <option value="medium" selected>Medium (Roots, Flesh)</option>
-                            <option value="high">High (Skins, Seeds, Leaves)</option>
+                            <option value="low">Low (Peeled fruits, Juicy flesh)</option>
+                            <option value="medium" selected>Medium (Roots, Flesh with some fiber)</option>
+                            <option value="high">High (Skins, Seeds, Leaves, Spices)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size: 0.85rem; font-weight: 600;">Acidity / Tannin Level:</label>
+                        <select id="acidLevel">
+                            <option value="low">Low (Sweet fruits, Roots)</option>
+                            <option value="medium" selected>Medium (Most fruits)</option>
+                            <option value="high">High (Lapsi, Amla, Timbur, Citrus)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size: 0.85rem; font-weight: 600;">Fat / Oil Content:</label>
+                        <select id="fatLevel">
+                            <option value="low" selected>Low (Most fruits & vegetables)</option>
+                            <option value="medium">Medium (Nuts, Seeds, Coconut)</option>
+                            <option value="high">High (Olives, Avocado, Oil seeds)</option>
                         </select>
                     </div>
                 </div>
@@ -347,75 +469,11 @@
             </div>
         </div>
 
-        <!-- ============ TAB 4: COMMERCIAL COSTING ============ -->
-        <div class="tab-panel" id="panel-costing" role="tabpanel">
-            <div class="calc-grid">
-                <div class="card">
-                    <h3>💰 Input Your Local Costs</h3>
-                    <div class="form-group">
-                        <label for="rawCost">Raw Material Cost (per kg)</label>
-                        <input type="number" id="rawCost" value="100" min="0">
-                    </div>
-                    <div class="form-group">
-                        <label for="elecRate">Electricity Rate (per kWh)</label>
-                        <input type="number" id="elecRate" value="15" min="0" step="0.1">
-                    </div>
-                    <div class="form-group">
-                        <label for="machineKw">Machine Power Consumption (kW)</label>
-                        <input type="number" id="machineKw" value="2.3" min="0.1" step="0.1">
-                        <div class="hint">Check your machine's rating plate. (e.g., Small Cabinet = 2.3kW, Large = 13.9kW)</div>
-                    </div>
-                    <div class="form-group">
-                        <label for="packCost">Packaging Cost (per unit)</label>
-                        <input type="number" id="packCost" value="60" min="0">
-                    </div>
-                    <div class="form-group">
-                        <label for="packWeight">Packet Weight (grams)</label>
-                        <input type="number" id="packWeight" value="100" min="1">
-                    </div>
-                    <button class="btn btn-primary" id="calcCostBtn" style="width: 100%; justify-content: center;">🧮 Calculate Unit Economics</button>
-                </div>
-
-                <div class="card">
-                    <h3>📊 Profitability Matrix</h3>
-                    <div class="result-grid">
-                        <div class="result-card">
-                            <div class="label">Energy Cost per Batch</div>
-                            <div class="value" id="resEnergyCost">—</div>
-                            <div class="unit">Currency</div>
-                        </div>
-                        <div class="result-card warning">
-                            <div class="label">Total Cost per Packet</div>
-                            <div class="value" id="resPacketCost">—</div>
-                            <div class="unit">Currency</div>
-                        </div>
-                        <div class="form-group" style="grid-column: 1 / -1; margin-top: 1rem;">
-                            <label for="targetMRP">Target MRP (Maximum Retail Price)</label>
-                            <input type="number" id="targetMRP" value="500" min="0">
-                        </div>
-                        <div class="result-card success">
-                            <div class="label">Net Profit per Packet</div>
-                            <div class="value" id="resProfit">—</div>
-                            <div class="unit">Currency</div>
-                        </div>
-                        <div class="result-card success">
-                            <div class="label">Profit Margin</div>
-                            <div class="value" id="resMargin">—</div>
-                            <div class="unit">%</div>
-                        </div>
-                    </div>
-                    <div class="info-note">
-                        <strong>💡 Pricing Logic:</strong> MRP is calculated backwards from your desired markup. Retailer Commission (30%) and VAT (13%) are deducted from the MRP to ensure your target profit margin is met.
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ============ TAB 5: BATCH LOG & QA ============ -->
+        <!-- ============ TAB 4: BATCH LOG & QA ============ -->
         <div class="tab-panel" id="panel-batchlog" role="tabpanel">
             <div class="card">
                 <h3>📋 Batch Processing Log & Post-Mortem</h3>
-                <p style="color: var(--text-secondary); margin-bottom: 1rem;">Record your actual results to compare against the scientific predictions. This helps you calibrate your specific machine.</p>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">Record your actual results to compare against predictions. This helps you calibrate your specific machine and improve future batches.</p>
                 
                 <div class="calc-grid">
                     <div class="form-group">
@@ -423,21 +481,70 @@
                         <input type="text" id="logCropName" placeholder="e.g., Mango Slices">
                     </div>
                     <div class="form-group">
-                        <label for="logActualTime">Actual Drying Time (Hours)</label>
-                        <input type="number" id="logActualTime" placeholder="e.g., 14">
+                        <label for="logInitialWeight">Initial Weight (kg)</label>
+                        <input type="number" id="logInitialWeight" placeholder="e.g., 10" step="0.1">
                     </div>
                     <div class="form-group">
-                        <label for="logActualYield">Actual Final Weight (kg)</label>
-                        <input type="number" id="logActualYield" placeholder="e.g., 1.2">
+                        <label for="logFinalWeight">Actual Final Weight (kg)</label>
+                        <input type="number" id="logFinalWeight" placeholder="e.g., 1.2" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="logActualTime">Actual Drying Time (Hours)</label>
+                        <input type="number" id="logActualTime" placeholder="e.g., 14" step="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="logTemp">Actual Drying Temp (°C)</label>
+                        <input type="number" id="logTemp" placeholder="e.g., 55" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="logThickness">Actual Slice Thickness (mm)</label>
+                        <input type="number" id="logThickness" placeholder="e.g., 5" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="logEnergy">Actual Energy Consumed (kWh)</label>
+                        <input type="number" id="logEnergy" placeholder="e.g., 45" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="logRoomRH">Room RH During Drying (%)</label>
+                        <input type="number" id="logRoomRH" placeholder="e.g., 55" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="logPreTreatment">Pre-treatment Used</label>
+                        <select id="logPreTreatment">
+                            <option value="none">None</option>
+                            <option value="blanching">Steam Blanching</option>
+                            <option value="citric">Citric Acid Dip</option>
+                            <option value="ascorbic">Ascorbic Acid Dip</option>
+                            <option value="sulfite">Sulfite Dip</option>
+                            <option value="sugar">Sugar Osmosis</option>
+                            <option value="salt">Salt Brine</option>
+                            <option value="honey">Honey Dip</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="logFinalTexture">Final Texture / Mouthfeel</label>
                         <select id="logFinalTexture">
-                            <option value="perfect">Perfect (Pliable/Crisp as desired)</option>
-                            <option value="sticky">Sticky / Soggy</option>
-                            <option value="brittle">Too Brittle / Burnt</option>
+                            <option value="perfect">Perfect (As desired)</option>
+                            <option value="sticky">Sticky / Soggy / Under-dried</option>
+                            <option value="brittle">Too Brittle / Burnt / Over-dried</option>
+                            <option value="casehardened">Case Hardened (dry outside, wet inside)</option>
                             <option value="moldy">Moldy / Spoiled</option>
+                            <option value="discolored">Discolored / Browned</option>
                         </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="logQualityGrade">Quality Grade</label>
+                        <select id="logQualityGrade">
+                            <option value="A">Grade A — Export/Premium</option>
+                            <option value="B">Grade B — Good quality</option>
+                            <option value="C">Grade C — Acceptable</option>
+                            <option value="D">Grade D — Below standard</option>
+                            <option value="F">Grade F — Rejected</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="logNotes">Notes / Observations</label>
+                        <textarea id="logNotes" rows="3" placeholder="Any observations, issues, or learnings from this batch..."></textarea>
                     </div>
                 </div>
                 <button class="btn btn-primary" id="saveBatchBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">💾 Save Batch & Analyze</button>
@@ -451,10 +558,11 @@
             <div class="card">
                 <h3>📚 Saved Batches</h3>
                 <div id="batchLogList">
-                    <div class="empty-state" style="text-align:center; color:var(--text-secondary); padding:2rem;">No batches saved yet.</div>
+                    <div style="text-align:center; color:var(--text-secondary); padding:2rem;">No batches saved yet.</div>
                 </div>
-                <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                <div style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
                     <button class="btn btn-secondary" id="exportBatchLog">📥 Export All Batches (CSV)</button>
+                    <button class="btn btn-secondary" id="exportBatchJSON">📦 Export All Batches (JSON)</button>
                     <button class="btn btn-danger" id="clearBatchLog">🗑️ Clear All</button>
                 </div>
             </div>
@@ -464,30 +572,76 @@
     <div id="toast" class="toast"></div>
 
     <footer style="text-align: center; padding: 2rem; color: var(--text-secondary); font-size: 0.9rem; border-top: 1px solid var(--border); margin-top: 2rem;">
-        <p>&copy; <span id="currentYear"></span> Universal Dehydration Science Engine. All calculations are based on peer-reviewed food science principles.</p>
+        <p>&copy; <span id="currentYear"></span> Universal Dehydration Science Engine. Built from peer-reviewed food science and field-tested protocols.</p>
     </footer>
 
     <script>
     'use strict';
 
     // ========================================
-    // SCIENTIFIC DATA LAYER (Anonymized)
+    // SCIENTIFIC DATA LAYER
     // ========================================
-    const SCIENCE_DB = {
-        categories: {
-            'fruit': { defaultMC: 85, smc_max: 20, sugar: 'high', fiber: 'med', k_base: 0.338 },
-            'vegetable': { defaultMC: 92, smc_max: 15, sugar: 'low', fiber: 'med', k_base: 0.287 },
-            'root': { defaultMC: 75, smc_max: 12, sugar: 'low', fiber: 'high', k_base: 0.500 },
-            'herb': { defaultMC: 85, smc_max: 10, sugar: 'low', fiber: 'high', k_base: 0.819 },
-            'fungi': { defaultMC: 90, smc_max: 10, sugar: 'low', fiber: 'high', k_base: 0.450 }
-        },
-        sensoryTests: [
-            { title: '👁️ Visual Test', desc: 'No visible mold, uniform color. No dark spots indicating enzymatic browning.' },
-            { title: '✋ Tactile Test', desc: 'Squeeze a piece. It should spring back slowly. If it feels wet or sticky, it needs more time.' },
-            { title: '🔪 Cut Test', desc: 'Cut the thickest piece in half. The center must be as dry as the edges. No moisture beads.' },
-            { title: '🧊 Cool Test', desc: 'Let the product cool to room temperature before testing. Warm product feels moister than it is.' },
-            { title: '📦 Jar Test', desc: 'Place dried product in a sealed glass jar for 24 hours. If condensation forms on the glass, it is NOT dry enough.' }
-        ]
+    const CROP_DB = {
+        // High-Sugar Fruits (Need Multi-Phase Drying)
+        mango: { name: 'Mango (Aap)', category: 'fruit', mcInit: 85, mcFinal: 18, temp: 55, time: 18, yield: 11, sugar: 'high', fiber: 'low', acid: 'low', fat: 'low', k_base: 0.338, smc_max: 20, texture: 'Pliable, leathery, slightly sticky', prep: 'Peel, slice 5mm. High-sugar: needs multi-phase to prevent Maillard browning.' },
+        lychee: { name: 'Lychee (Lichi)', category: 'fruit', mcInit: 82, mcFinal: 18, temp: 55, time: 25, yield: 7.5, sugar: 'high', fiber: 'low', acid: 'low', fat: 'low', k_base: 0.280, smc_max: 20, texture: 'Pliable, sticky, translucent', prep: 'Peel, remove seed, halve. Very high sugar — needs careful temp control.' },
+        lapsi: { name: 'Hog Plum (Lapsi)', category: 'fruit', mcInit: 88, mcFinal: 18, temp: 50, time: 30, yield: 27, sugar: 'high', fiber: 'med', acid: 'high', fat: 'low', k_base: 0.300, smc_max: 20, texture: 'Chewy, tangy, non-sticky (with sugar)', prep: 'Cook, remove seed, mash pulp. High acid + high sugar.' },
+        strawberry: { name: 'Strawberry', category: 'fruit', mcInit: 91, mcFinal: 15, temp: 52, time: 12, yield: 12, sugar: 'high', fiber: 'low', acid: 'med', fat: 'low', k_base: 0.350, smc_max: 20, texture: 'Leathery, pliable, slightly sticky', prep: 'Hull, slice 5mm. High sugar, needs enzyme kill phase.' },
+        pineapple: { name: 'Pineapple', category: 'fruit', mcInit: 86, mcFinal: 16, temp: 58, time: 17, yield: 10, sugar: 'high', fiber: 'med', acid: 'med', fat: 'low', k_base: 0.224, smc_max: 20, texture: 'Leathery, not sticky', prep: 'Peel, core, slice 5mm rings.' },
+        papaya: { name: 'Papaya (Mewa)', category: 'fruit', mcInit: 89, mcFinal: 14, temp: 58, time: 16, yield: 11, sugar: 'high', fiber: 'low', acid: 'low', fat: 'low', k_base: 0.259, smc_max: 20, texture: 'Leathery, flexible', prep: 'Peel, remove seeds, slice 5mm.' },
+        kiwi: { name: 'Kiwi', category: 'fruit', mcInit: 83, mcFinal: 15, temp: 52, time: 18, yield: 13, sugar: 'med', fiber: 'med', acid: 'high', fat: 'low', k_base: 0.320, smc_max: 20, texture: 'Pliable, firm, slightly sticky', prep: 'Peel, slice 4-5mm.' },
+        orange: { name: 'Orange / Junar / Citrus', category: 'fruit', mcInit: 87, mcFinal: 12, temp: 55, time: 24, yield: 10, sugar: 'high', fiber: 'med', acid: 'high', fat: 'low', k_base: 0.200, smc_max: 20, texture: 'Fully dry, snaps when bent, non-sticky', prep: 'Remove membranes, separate segments. Multi-phase temp increase.' },
+        grapes: { name: 'Grapes (Raisins)', category: 'fruit', mcInit: 81, mcFinal: 16, temp: 65, time: 25, yield: 20, sugar: 'high', fiber: 'low', acid: 'low', fat: 'low', k_base: 0.150, smc_max: 20, texture: 'Chewy, wrinkled', prep: 'Whole, dip in K2CO3 solution to crack skin (checking).' },
+        banana: { name: 'Banana (Kera)', category: 'fruit', mcInit: 75, mcFinal: 14, temp: 55, time: 10, yield: 13, sugar: 'high', fiber: 'med', acid: 'low', fat: 'low', k_base: 0.318, smc_max: 15, texture: 'Chewy, leathery', prep: 'Peel, slice 5mm lengthwise. Dip in lemon/honey to prevent browning.' },
+        apple: { name: 'Apple (Syaau)', category: 'fruit', mcInit: 85, mcFinal: 18, temp: 55, time: 10, yield: 12, sugar: 'med', fiber: 'med', acid: 'med', fat: 'low', k_base: 0.396, smc_max: 20, texture: 'Leathery, pliable', prep: 'Peel, core, slice 5mm rings. Dip in lemon juice.' },
+        pear: { name: 'Pear (Naspati)', category: 'fruit', mcInit: 84, mcFinal: 15, temp: 45, time: 20, yield: 14, sugar: 'med', fiber: 'med', acid: 'low', fat: 'low', k_base: 0.380, smc_max: 20, texture: 'Dry, pliable', prep: 'Halve, core, slice 5mm.' },
+        apricot: { name: 'Apricot (Khubani)', category: 'fruit', mcInit: 85, mcFinal: 18, temp: 50, time: 20, yield: 15, sugar: 'high', fiber: 'med', acid: 'med', fat: 'low', k_base: 0.310, smc_max: 20, texture: 'Leathery, chewy', prep: 'Halve, remove pit. Optional sulfite treatment.' },
+        plum: { name: 'Plum (Aalu Bukhara)', category: 'fruit', mcInit: 85, mcFinal: 18, temp: 50, time: 20, yield: 20, sugar: 'high', fiber: 'med', acid: 'med', fat: 'low', k_base: 0.210, smc_max: 20, texture: 'Leathery, sticky', prep: 'Halve, remove pit.' },
+        persimmon: { name: 'Persimmon (Haluwabed)', category: 'fruit', mcInit: 82, mcFinal: 18, temp: 40, time: 16, yield: 15, sugar: 'high', fiber: 'med', acid: 'low', fat: 'low', k_base: 0.250, smc_max: 20, texture: 'Chewy, firm', prep: 'Slice 5mm. Low temp to preserve texture.' },
+        yuzu: { name: 'Yuzu', category: 'fruit', mcInit: 87, mcFinal: 12, temp: 50, time: 21, yield: 10, sugar: 'med', fiber: 'med', acid: 'high', fat: 'low', k_base: 0.220, smc_max: 20, texture: 'Dry, firm, aromatic', prep: 'Slice 5mm. High acid content.' },
+
+        // Vegetables & High-Water Crops
+        tomato: { name: 'Tomato (Golbheda)', category: 'vegetable', mcInit: 94, mcFinal: 12, temp: 60, time: 12, yield: 7, sugar: 'low', fiber: 'med', acid: 'high', fat: 'low', k_base: 0.287, smc_max: 15, texture: 'Leathery, tough', prep: 'Slice 5mm. High water content.' },
+        potato: { name: 'Potato (Aalu)', category: 'root', mcInit: 78, mcFinal: 8, temp: 60, time: 8, yield: 20, sugar: 'low', fiber: 'med', acid: 'low', fat: 'low', k_base: 0.450, smc_max: 10, texture: 'Brittle, glassy', prep: 'Peel, slice 2mm. Blanch to prevent browning.' },
+        carrot: { name: 'Carrot (Gajar)', category: 'vegetable', mcInit: 89, mcFinal: 10, temp: 55, time: 10, yield: 12, sugar: 'med', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.409, smc_max: 15, texture: 'Tough to brittle', prep: 'Peel, slice 3mm. Blanch 2-3 min.' },
+        cucumber: { name: 'Cucumber (Kakro)', category: 'vegetable', mcInit: 96, mcFinal: 8, temp: 55, time: 10, yield: 5, sugar: 'low', fiber: 'med', acid: 'low', fat: 'low', k_base: 0.500, smc_max: 15, texture: 'Brittle, crisp', prep: 'Slice 2mm, salt pre-treatment.' },
+        pumpkin: { name: 'Pumpkin (Farsi)', category: 'vegetable', mcInit: 90, mcFinal: 10, temp: 55, time: 12, yield: 10, sugar: 'med', fiber: 'med', acid: 'low', fat: 'low', k_base: 0.350, smc_max: 15, texture: 'Leathery to brittle', prep: 'Peel, remove seeds, slice 5mm.' },
+        cauliflower: { name: 'Cauliflower (Kauli)', category: 'vegetable', mcInit: 92, mcFinal: 10, temp: 55, time: 12, yield: 8, sugar: 'low', fiber: 'med', acid: 'low', fat: 'low', k_base: 0.380, smc_max: 15, texture: 'Crisp, brittle', prep: 'Cut into florets, blanch 3-4 min.' },
+        cabbage: { name: 'Cabbage (Banda)', category: 'vegetable', mcInit: 92, mcFinal: 10, temp: 55, time: 10, yield: 8, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.400, smc_max: 15, texture: 'Brittle', prep: 'Shred, blanch 2-3 min.' },
+        broccoli: { name: 'Broccoli (Brokauli)', category: 'vegetable', mcInit: 90, mcFinal: 10, temp: 55, time: 12, yield: 10, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.370, smc_max: 15, texture: 'Crisp', prep: 'Cut into florets, blanch 3 min.' },
+        spinach: { name: 'Spinach (Palungo)', category: 'vegetable', mcInit: 92, mcFinal: 8, temp: 50, time: 8, yield: 10, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.600, smc_max: 15, texture: 'Brittle, crumbles', prep: 'Wash thoroughly, blanch 1-2 min.' },
+        beans: { name: 'Green Beans (Simi)', category: 'vegetable', mcInit: 90, mcFinal: 10, temp: 55, time: 10, yield: 10, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.420, smc_max: 15, texture: 'Brittle', prep: 'Trim, cut into pieces, blanch 2-3 min.' },
+        okra: { name: 'Okra (Bhindi)', category: 'vegetable', mcInit: 90, mcFinal: 10, temp: 55, time: 10, yield: 10, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.410, smc_max: 15, texture: 'Very brittle', prep: 'Wash, slice crosswise 3mm.' },
+        eggplant: { name: 'Eggplant (Bhanta)', category: 'vegetable', mcInit: 92, mcFinal: 10, temp: 55, time: 12, yield: 8, sugar: 'low', fiber: 'med', acid: 'low', fat: 'low', k_base: 0.658, smc_max: 15, texture: 'Leathery', prep: 'Peel, slice 5mm.' },
+        radish: { name: 'Radish (Mula)', category: 'vegetable', mcInit: 95, mcFinal: 8, temp: 50, time: 8, yield: 6, sugar: 'low', fiber: 'med', acid: 'low', fat: 'low', k_base: 0.684, smc_max: 15, texture: 'Crisp, brittle', prep: 'Peel, slice 3mm thin.' },
+        beet: { name: 'Beetroot', category: 'vegetable', mcInit: 87, mcFinal: 10, temp: 55, time: 11, yield: 12, sugar: 'med', fiber: 'med', acid: 'low', fat: 'low', k_base: 0.367, smc_max: 15, texture: 'Leathery, flexible', prep: 'Cook, peel, slice 3mm.' },
+        sweetpotato: { name: 'Sweet Potato (Shakhar Khanda)', category: 'root', mcInit: 77, mcFinal: 10, temp: 55, time: 10, yield: 22, sugar: 'med', fiber: 'med', acid: 'low', fat: 'low', k_base: 0.400, smc_max: 10, texture: 'Chewy to brittle', prep: 'Peel, slice 3mm. Blanch 2 min.' },
+        cassava: { name: 'Cassava / Tapioca', category: 'root', mcInit: 65, mcFinal: 10, temp: 55, time: 10, yield: 35, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.417, smc_max: 10, texture: 'Brittle, hard', prep: 'Peel, boil 30 min, mash, spread thin.' },
+        taro: { name: 'Taro (Pindalu)', category: 'root', mcInit: 70, mcFinal: 10, temp: 55, time: 12, yield: 30, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.349, smc_max: 10, texture: 'Brittle, starchy', prep: 'Peel, boil 30 min, mash.' },
+        yam: { name: 'Yam', category: 'root', mcInit: 70, mcFinal: 10, temp: 55, time: 12, yield: 30, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.321, smc_max: 10, texture: 'Brittle, starchy', prep: 'Peel, boil, mash.' },
+
+        // Spices, Herbs & Roots
+        ginger: { name: 'Ginger (Aaduwa)', category: 'root', mcInit: 89, mcFinal: 10, temp: 65, time: 6, yield: 16, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.610, smc_max: 12, texture: 'Rigid, powdery when crushed', prep: 'Peel, slice 2.5mm or grate. With peel OK.' },
+        turmeric: { name: 'Turmeric (Besar)', category: 'root', mcInit: 80, mcFinal: 10, temp: 55, time: 12, yield: 16, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.500, smc_max: 12, texture: 'Rigid, powdery', prep: 'Boil 45 min, slice 2.5mm. With peel OK.' },
+        blackturmeric: { name: 'Black Turmeric (Kalo Besar)', category: 'root', mcInit: 80, mcFinal: 10, temp: 50, time: 12, yield: 35, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.550, smc_max: 12, texture: 'Dry, firm, powdery when crushed', prep: 'Slice 2.5mm. With peel.' },
+        dalle: { name: 'Dalle Khursani', category: 'vegetable', mcInit: 92, mcFinal: 10, temp: 60, time: 24, yield: 18, sugar: 'low', fiber: 'med', acid: 'med', fat: 'low', k_base: 0.220, smc_max: 12, texture: 'Crisp, brittle', prep: 'Slice lengthwise, remove seeds. Wear gloves!' },
+        timbur: { name: 'Timbur (Zanthoxylum)', category: 'spice', mcInit: 75, mcFinal: 10, temp: 45, time: 10, yield: 49, sugar: 'low', fiber: 'high', acid: 'low', fat: 'med', k_base: 0.500, smc_max: 12, texture: 'Rigid, powdery when crushed', prep: 'Small berries, dry whole. Low temp to preserve oils.' },
+        cardamom: { name: 'Cardamom (Alaichi)', category: 'spice', mcInit: 85, mcFinal: 10, temp: 55, time: 26, yield: 20, sugar: 'low', fiber: 'high', acid: 'low', fat: 'med', k_base: 0.180, smc_max: 12, texture: 'Hard, brittle shell', prep: 'Dry whole pods. Long drying time.' },
+        chili_generic: { name: 'Chili / Pepper (generic)', category: 'vegetable', mcInit: 90, mcFinal: 10, temp: 60, time: 20, yield: 18, sugar: 'low', fiber: 'med', acid: 'med', fat: 'low', k_base: 0.250, smc_max: 12, texture: 'Crisp, brittle', prep: 'Slice lengthwise. Wear gloves!' },
+        herbs: { name: 'Herbs (Mint, Oregano, Coriander)', category: 'herb', mcInit: 85, mcFinal: 8, temp: 40, time: 5, yield: 20, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.819, smc_max: 10, texture: 'Brittle, crumbles easily', prep: 'Remove thick stems. Low temp to preserve volatile oils.' },
+        rose: { name: 'Rose Petals', category: 'flower', mcInit: 80, mcFinal: 6, temp: 35, time: 6, yield: 15, sugar: 'low', fiber: 'med', acid: 'low', fat: 'low', k_base: 0.700, smc_max: 10, texture: 'Brittle, fragile', prep: 'Dry whole petals. Very low temp to preserve color and aroma.' },
+        koiralo: { name: 'Koiralo ko Phul (Bauhinia)', category: 'flower', mcInit: 85, mcFinal: 10, temp: 45, time: 16, yield: 16, sugar: 'low', fiber: 'med', acid: 'low', fat: 'low', k_base: 0.400, smc_max: 12, texture: 'Dry, firm', prep: 'Dry buds and flowers separately. Low temp.' },
+
+        // Fungi & Legumes
+        shiitake: { name: 'Shiitake Mushroom (Chyau)', category: 'fungi', mcInit: 90, mcFinal: 9, temp: 50, time: 24, yield: 7, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.450, smc_max: 10, texture: 'Leathery, firm', prep: 'Slice or dry whole. Long drying time.' },
+        mushroom_generic: { name: 'Mushroom (generic)', category: 'fungi', mcInit: 90, mcFinal: 10, temp: 50, time: 20, yield: 10, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.430, smc_max: 10, texture: 'Leathery to brittle', prep: 'Slice 5mm or dry whole small mushrooms.' },
+        yangben: { name: 'Yangben (Local Fungi)', category: 'fungi', mcInit: 88, mcFinal: 10, temp: 50, time: 14, yield: 12, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.420, smc_max: 10, texture: 'Firm, chewy', prep: 'Clean thoroughly, dry whole or sliced.' },
+        masaura: { name: 'Masaura (Fermented Legume)', category: 'legume', mcInit: 60, mcFinal: 10, temp: 50, time: 20, yield: 25, sugar: 'low', fiber: 'high', acid: 'low', fat: 'low', k_base: 0.400, smc_max: 12, texture: 'Firm, powdery when crushed', prep: 'Form into balls, dry slowly. Low temp.' }
+    };
+
+    const SMC_THRESHOLDS = {
+        'fruit': 20, 'vegetable': 15, 'root': 10, 'herb': 10, 'flower': 8,
+        'fungi': 10, 'legume': 12, 'spice': 12
     };
 
     // ========================================
@@ -497,6 +651,7 @@
         wbToDb: (wb) => wb / (100 - wb),
         dbToWb: (db) => (db / (1 + db)) * 100,
 
+        // Page Model: t = ln(M0/M) / k, adjusted for thickness and temperature
         calculateTime: (mc0_wb, mc_final_wb, k, thicknessFactor, tempFactor) => {
             const m0_db = Physics.wbToDb(mc0_wb);
             const m_final_db = Physics.wbToDb(mc_final_wb);
@@ -525,15 +680,24 @@
             return { finalWeight, yieldPct, waterRemoved: initialWeight - finalWeight };
         },
 
-        estimateAw: (mc_wb) => {
-            if (mc_wb <= 5) return 0.20;
-            if (mc_wb <= 10) return 0.45;
-            if (mc_wb <= 15) return 0.60;
-            if (mc_wb <= 20) return 0.70;
-            if (mc_wb <= 30) return 0.80;
-            return 0.90;
+        estimateAw: (mc_wb, sugarLevel) => {
+            // Simplified: higher sugar = lower aw at same MC
+            const sugarFactor = sugarLevel === 'high' ? 0.85 : sugarLevel === 'med' ? 1.0 : 1.1;
+            const baseAw = 0.004 * mc_wb * sugarFactor + 0.15;
+            return Math.min(0.95, Math.max(0.2, baseAw));
         },
 
+        // Barometric pressure at altitude (FAO-56)
+        calculatePressure: (altitudeM) => {
+            return 101.325 * Math.pow((293 - 0.0065 * altitudeM) / 293, 5.256);
+        },
+
+        // Saturation vapor pressure (Tetens formula)
+        satVaporPressure: (tempC) => {
+            return 0.6108 * Math.exp((17.27 * tempC) / (tempC + 237.3));
+        },
+
+        // Dew Point (Magnus-Tetens)
         calculateDewPoint: (tempC, rh) => {
             const a = 17.27;
             const b = 237.7;
@@ -541,10 +705,26 @@
             return (b * alpha) / (a - alpha);
         },
 
+        // Vapor Pressure Deficit (kPa)
         calculateVPD: (tempC, rh) => {
-            const satVp = 0.6108 * Math.exp((17.27 * tempC) / (tempC + 237.3));
-            const actVp = satVp * (rh / 100);
-            return satVp - actVp;
+            const es = Physics.satVaporPressure(tempC);
+            const ea = es * (rh / 100);
+            return es - ea;
+        },
+
+        // Absolute humidity (g water per kg dry air)
+        calculateAbsoluteHumidity: (tempC, rh, pressureKpa) => {
+            const ea = Physics.satVaporPressure(tempC) * (rh / 100);
+            return 0.622 * ea / (pressureKpa - ea) * 1000;
+        },
+
+        // Temperature needed to reach target RH (solving es(T) = ea / RH_target)
+        tempForTargetRH: (currentTempC, currentRH, targetRH, pressureKpa) => {
+            const ea = Physics.satVaporPressure(currentTempC) * (currentRH / 100);
+            const esTarget = ea / (targetRH / 100);
+            // Inverse Tetens: T = 237.3 * ln(es/0.6108) / (17.27 - ln(es/0.6108))
+            const lnEs = Math.log(esTarget / 0.6108);
+            return (237.3 * lnEs) / (17.27 - lnEs);
         }
     };
 
@@ -570,28 +750,39 @@
         document.getElementById('mcInit').addEventListener('input', (e) => document.getElementById('mcInitVal').textContent = e.target.value + '%');
         document.getElementById('mcFinal').addEventListener('input', (e) => document.getElementById('mcFinalVal').textContent = e.target.value + '%');
 
-        // Category change updates defaults
-        document.getElementById('cropCategory').addEventListener('change', (e) => {
-            const cat = SCIENCE_DB.categories[e.target.value];
-            document.getElementById('mcInit').value = cat.defaultMC;
-            document.getElementById('mcInitVal').textContent = cat.defaultMC + '%';
-            document.getElementById('sugarLevel').value = cat.sugar;
-            document.getElementById('fiberLevel').value = cat.fiber;
+        // Crop selection auto-fill
+        document.getElementById('cropSelect').addEventListener('change', (e) => {
+            const crop = CROP_DB[e.target.value];
+            if (crop) {
+                document.getElementById('mcInit').value = crop.mcInit;
+                document.getElementById('mcInitVal').textContent = crop.mcInit + '%';
+                document.getElementById('mcFinal').value = crop.mcFinal;
+                document.getElementById('mcFinalVal').textContent = crop.mcFinal + '%';
+                document.getElementById('dryingTemp').value = crop.temp;
+                document.getElementById('sliceThickness').value = 5;
+                document.getElementById('sugarLevel').value = crop.sugar;
+                document.getElementById('fiberLevel').value = crop.fiber;
+                document.getElementById('acidLevel').value = crop.acid;
+                document.getElementById('fatLevel').value = crop.fat;
+                document.getElementById('cropHint').textContent = `${crop.name} — Default: ${crop.mcInit}% → ${crop.mcFinal}% at ${crop.temp}°C, ~${crop.time}h, Yield ~${crop.yield}%`;
+            } else {
+                document.getElementById('cropHint').textContent = 'Custom crop — set parameters manually.';
+            }
         });
 
-        // Button Listeners
+        // Button listeners
         document.getElementById('calcKineticsBtn').addEventListener('click', runKineticsEngine);
         document.getElementById('calcEnvBtn').addEventListener('click', runEnvironmentEngine);
         document.getElementById('calcMouthfeelBtn').addEventListener('click', runMouthfeelEngine);
-        document.getElementById('calcCostBtn').addEventListener('click', runCostingEngine);
         document.getElementById('saveBatchBtn').addEventListener('click', saveBatch);
         document.getElementById('exportBatchLog').addEventListener('click', exportBatchLog);
+        document.getElementById('exportBatchJSON').addEventListener('click', exportBatchJSON);
         document.getElementById('clearBatchLog').addEventListener('click', clearBatchLog);
 
         // Init
         renderSensoryTests();
         renderBatchLog();
-        runKineticsEngine(); // Initial run
+        runKineticsEngine();
         document.getElementById('currentYear').textContent = new Date().getFullYear();
     });
 
@@ -603,22 +794,38 @@
     }
 
     function runKineticsEngine() {
-        const category = document.getElementById('cropCategory').value;
-        const catData = SCIENCE_DB.categories[category];
+        const cropKey = document.getElementById('cropSelect').value;
+        const crop = CROP_DB[cropKey];
+        const customName = document.getElementById('customCropName').value.trim();
+        const displayName = customName || (crop ? crop.name : 'Custom Crop');
+        
+        const enzymeTreated = document.getElementById('enzymeGate').value === 'yes';
+        const hasDamper = document.getElementById('hasDamper').value === 'yes';
         const initialWeight = parseFloat(document.getElementById('initialWeight').value) || 0;
         const mcInit = parseFloat(document.getElementById('mcInit').value);
         const mcFinal = parseFloat(document.getElementById('mcFinal').value);
         const thickness = parseFloat(document.getElementById('sliceThickness').value);
         const temp = parseFloat(document.getElementById('dryingTemp').value);
-        const enzymeTreated = document.getElementById('enzymeGate').value === 'yes';
 
-        const yieldData = Physics.calculateYield(initialWeight, mcInit, mcFinal);
+        // Get k value
+        let k = crop ? crop.k_base : 0.35;
+        const sugarLevel = crop ? crop.sugar : document.getElementById('sugarLevel').value;
+        const category = crop ? crop.category : 'fruit';
+        const smcLimit = SMC_THRESHOLDS[category] || 20;
+
+        // Thickness and temperature factors
         const thicknessFactor = Physics.getThicknessFactor(thickness);
         const tempFactor = Physics.getTempFactor(temp);
-        const timeHours = Physics.calculateTime(mcInit, mcFinal, catData.k_base, thicknessFactor, tempFactor);
-        const aw = Physics.estimateAw(mcFinal);
+
+        // Calculate total time
+        const timeHours = Physics.calculateTime(mcInit, mcFinal, k, thicknessFactor, tempFactor);
+        
+        // Calculate yield
+        const yieldData = Physics.calculateYield(initialWeight, mcInit, mcFinal);
+        const aw = Physics.estimateAw(mcFinal, sugarLevel);
         const db = Physics.wbToDb(mcFinal);
 
+        // Update results
         document.getElementById('resFinalWeight').textContent = yieldData.finalWeight.toFixed(2);
         document.getElementById('resWaterRemoved').textContent = yieldData.waterRemoved.toFixed(2);
         document.getElementById('resYield').textContent = yieldData.yieldPct.toFixed(1);
@@ -626,40 +833,121 @@
         document.getElementById('resDB').textContent = db.toFixed(3);
         document.getElementById('resAw').textContent = aw.toFixed(3);
 
+        // Color code water activity
         const awEl = document.getElementById('resAw').parentElement;
         awEl.classList.remove('success', 'warning', 'danger');
         if (aw < 0.65) awEl.classList.add('success');
         else if (aw < 0.85) awEl.classList.add('warning');
         else awEl.classList.add('danger');
 
-        generateRecommendations(category, catData, mcFinal, aw, timeHours, temp, thickness, enzymeTreated);
-        drawDryingCurve(mcInit, mcFinal, timeHours, catData.k_base * tempFactor);
+        // Generate phase schedule
+        generatePhaseSchedule(displayName, enzymeTreated, hasDamper, temp, mcInit, mcFinal, sugarLevel, timeHours, thickness);
+        
+        // Generate recommendations
+        generateRecommendations(displayName, category, mcFinal, aw, timeHours, temp, thickness, enzymeTreated, sugarLevel, smcLimit);
+        
+        // Draw chart
+        drawDryingCurve(mcInit, mcFinal, timeHours, k * tempFactor);
     }
 
-    function generateRecommendations(category, catData, targetMC, aw, time, temp, thickness, enzymeTreated) {
+    function generatePhaseSchedule(cropName, enzymeTreated, hasDamper, temp, mcInit, mcFinal, sugarLevel, totalTime, thickness) {
+        const container = document.getElementById('phaseSchedule');
+        const phases = [];
+
+        if (!enzymeTreated) {
+            // Phase 1: Enzyme Kill (1-2 hours, high temp, damper 5)
+            const phase1Time = Math.min(2, totalTime * 0.1);
+            phases.push({
+                num: 1,
+                name: 'Enzyme Kill Phase',
+                temp: `${Math.min(temp + 10, 70)}°C`,
+                damper: hasDamper ? '5 (100% recirculation, exhaust closed)' : 'N/A — No damper control',
+                duration: `${phase1Time.toFixed(1)} hours`,
+                goal: 'Raise product core temperature to 60-65°C to denature Polyphenol Oxidase (PPO) and prevent enzymatic browning. Closed exhaust traps heat so product actually reaches target temp.',
+                warning: !hasDamper ? '⚠️ Without damper control, product surface stays at wet-bulb temp (~25-30°C). Enzymes may not fully deactivate. Consider chemical pre-treatment instead.' : ''
+            });
+        }
+
+        // Phase 2: Core Drying (majority of time)
+        const phase2Start = enzymeTreated ? 0 : 2;
+        const phase2Duration = totalTime * 0.7;
+        phases.push({
+            num: enzymeTreated ? 1 : 2,
+            name: 'Core Drying Phase',
+            temp: `${temp}°C`,
+            damper: hasDamper ? '1 → 3 (gradually increase recirculation)' : 'Fully open exhaust',
+            duration: `${phase2Duration.toFixed(1)} hours`,
+            goal: 'Remove bulk moisture. Start with high airflow (Damper 1) to sweep away surface moisture, then gradually reduce to save energy as drying rate slows.',
+            warning: ''
+        });
+
+        // Phase 3: Finishing (for high-sugar crops)
+        if (sugarLevel === 'high') {
+            const phase3Duration = totalTime * 0.2;
+            phases.push({
+                num: enzymeTreated ? 2 : 3,
+                name: 'Sugar Setting / Finishing Phase',
+                temp: `${Math.max(temp - 10, 40)}°C`,
+                damper: hasDamper ? '4 → 5 (75-100% recirculation)' : 'N/A',
+                duration: `${phase3Duration.toFixed(1)} hours`,
+                goal: 'Lower temperature to prevent Maillard reaction (non-enzymatic browning) and caramelization. High recirculation prevents case hardening while allowing final moisture to equilibrate.',
+                warning: ''
+            });
+        }
+
+        let html = '<h4 style="color: var(--accent); margin-bottom: 1rem;">📋 Multi-Phase Drying Schedule</h4>';
+        phases.forEach(p => {
+            html += `
+                <div class="phase-card">
+                    <h5>Phase ${p.num}: ${p.name}</h5>
+                    <div class="phase-detail"><span class="label">Temperature</span><span class="value">${p.temp}</span></div>
+                    <div class="phase-detail"><span class="label">Damper Setting</span><span class="value">${p.damper}</span></div>
+                    <div class="phase-detail"><span class="label">Duration</span><span class="value">${p.duration}</span></div>
+                    <div class="phase-detail" style="flex-direction: column; gap: 0.25rem; padding-top: 0.5rem;">
+                        <span class="label">Goal:</span>
+                        <span class="value" style="font-weight: 400; font-size: 0.85rem;">${p.goal}</span>
+                    </div>
+                    ${p.warning ? `<div style="margin-top: 0.5rem; padding: 0.5rem; background: rgba(245, 158, 11, 0.1); border-radius: 6px; font-size: 0.85rem; color: var(--warning);">${p.warning}</div>` : ''}
+                </div>
+            `;
+        });
+
+        html += `<div class="info-note"><strong>Total estimated time:</strong> ${totalTime.toFixed(1)} hours for ${cropName} from ${mcInit}% to ${mcFinal}% moisture at ${thickness}mm thickness. Actual time may vary ±20% based on load density, airflow uniformity, and ambient conditions.</div>`;
+        container.innerHTML = html;
+    }
+
+    function generateRecommendations(cropName, category, targetMC, aw, time, temp, thickness, enzymeTreated, sugarLevel, smcLimit) {
         const recs = [];
-        const smcLimit = catData.smc_max;
 
         if (targetMC > smcLimit) {
-            recs.push(`⚠️ <strong>Safety Warning:</strong> Target moisture (${targetMC}%) exceeds the Safe Moisture Content limit (${smcLimit}%) for ${category}. High risk of mold growth.`);
+            recs.push(`⚠️ <strong>Safety Warning:</strong> Target moisture (${targetMC}%) exceeds the Safe Moisture Content limit (${smcLimit}%) for ${category}. High risk of mold growth during storage.`);
         }
         if (aw > 0.65) {
-            recs.push(`🦠 <strong>Water Activity:</strong> Estimated a_w is ${aw.toFixed(2)}. For shelf stability without refrigeration, a_w must be < 0.65. Consider drying longer or using oxygen absorbers.`);
+            recs.push(`🦠 <strong>Water Activity:</strong> Estimated a_w is ${aw.toFixed(2)}. For shelf stability without refrigeration, a_w must be &lt; 0.65. Consider drying longer, using oxygen absorbers, or vacuum sealing.`);
         }
-        if (temp > 65) {
+        if (temp > 65 && category !== 'root' && category !== 'spice') {
             recs.push(`🔥 <strong>Case Hardening Risk:</strong> Temperatures above 65°C can harden the outer surface, trapping moisture inside. Lower the temperature in the final phase.`);
         }
-        if (!enzymeTreated && (catData.sugar === 'high' || category === 'fruit')) {
-            recs.push(`🍎 <strong>Enzymatic Browning:</strong> High-sugar fruits without pre-treatment will brown. Recommend blanching at 60-65°C for 2 mins or dipping in 1% citric acid.`);
+        if (!enzymeTreated && (sugarLevel === 'high' || category === 'fruit')) {
+            recs.push(`🍎 <strong>Enzymatic Browning:</strong> High-sugar fruits without pre-treatment will brown. The tool has added an "Enzyme Kill Phase" at the start. Alternatively, dip in 1% citric acid or 0.25% sodium metabisulfite for 2-3 minutes before drying.`);
         }
-        if (catData.sugar === 'high' && temp > 55) {
-            recs.push(`🍬 <strong>Sugar Degradation:</strong> High sugar content risks Maillard reaction (burnt taste). Drop temperature to 45-50°C in the final 20% of drying time.`);
+        if (sugarLevel === 'high' && temp > 55) {
+            recs.push(`🍬 <strong>Sugar Degradation:</strong> High sugar content risks Maillard reaction (burnt taste, darkening). Drop temperature to 45-50°C in the final 20% of drying time.`);
         }
         if (thickness > 10) {
             recs.push(`📏 <strong>Thickness:</strong> Slices thicker than 10mm will take exponentially longer. Consider slicing thinner for uniform results.`);
         }
+        if (thickness < 3 && category === 'fruit') {
+            recs.push(`📏 <strong>Very Thin Slices:</strong> Slices under 3mm may dry too quickly on the surface, risking case hardening. Monitor closely.`);
+        }
+        if (category === 'herb' || category === 'flower') {
+            recs.push(`🌿 <strong>Volatile Oils:</strong> Herbs and flowers contain delicate essential oils. Keep temperature below 45°C to preserve aroma and flavor.`);
+        }
+        if (category === 'spice') {
+            recs.push(`🌶️ <strong>Spice Handling:</strong> Wear gloves when handling hot peppers. Dry in well-ventilated area to avoid capsaicin irritation.`);
+        }
         if (recs.length === 0) {
-            recs.push(`✅ <strong>Optimal Parameters:</strong> Your settings are within safe scientific limits for this crop category.`);
+            recs.push(`✅ <strong>Optimal Parameters:</strong> Your settings are within safe scientific limits for ${cropName}.`);
         }
 
         document.getElementById('recList').innerHTML = recs.map(r => `<li>${r}</li>`).join('');
@@ -712,31 +1000,82 @@
     }
 
     function runEnvironmentEngine() {
-        const temp = parseFloat(document.getElementById('ambientTemp').value);
-        const rh = parseFloat(document.getElementById('ambientRH').value);
-        const hasDamper = document.getElementById('hasDamper').checked;
+        const altitude = parseFloat(document.getElementById('altitude').value) || 0;
+        const temp = parseFloat(document.getElementById('ambientTemp').value) || 25;
+        const rh = parseFloat(document.getElementById('ambientRH').value) || 60;
+        const targetTemp = parseFloat(document.getElementById('targetRoomTemp').value) || 30;
+        const hasDamper = document.getElementById('hasDamper').value === 'yes';
 
+        const pressure = Physics.calculatePressure(altitude);
         const dewPoint = Physics.calculateDewPoint(temp, rh);
         const vpd = Physics.calculateVPD(temp, rh);
+        const absHumidity = Physics.calculateAbsoluteHumidity(temp, rh, pressure);
+        const targetVPD = Physics.calculateVPD(targetTemp, 40); // Target: 40% RH at target temp
 
+        document.getElementById('resPressure').textContent = pressure.toFixed(1);
         document.getElementById('resDewPoint').textContent = dewPoint.toFixed(1);
         document.getElementById('resVPD').textContent = vpd.toFixed(3);
+        document.getElementById('resAbsHumidity').textContent = absHumidity.toFixed(1);
 
+        // Damper advice
         const damperList = document.getElementById('damperList');
         if (!hasDamper) {
-            damperList.innerHTML = `<li>⚠️ <strong>No Damper Control:</strong> Keep exhaust vents fully open at all times. Ensure room humidity is below 50% to prevent moisture re-absorption.</li>`;
+            damperList.innerHTML = `<li>⚠️ <strong>No Damper Control:</strong> Keep exhaust vents fully open at all times. Ensure room humidity is below 50% to prevent moisture re-absorption. Drying will be slower but safer.</li>`;
         } else {
             damperList.innerHTML = `
-                <li><strong>Phase 1 (0-2 hrs):</strong> Damper 100% Open (Max Exhaust). Removes surface moisture and halts enzyme activity.</li>
-                <li><strong>Phase 2 (Core Drying):</strong> Damper 50% Open (50% Recirculation). Saves energy while maintaining airflow.</li>
-                <li><strong>Phase 3 (Final Phase):</strong> Damper 25% Open (75% Recirculation). Prevents case hardening and preserves color/flavor.</li>
+                <li><strong>Phase 1 (Enzyme Kill, if no pre-treatment):</strong> Damper 5 (100% recirculation, exhaust closed). Traps heat so product core reaches 60-65°C to denature enzymes. 1-2 hours.</li>
+                <li><strong>Phase 2 (Core Drying):</strong> Damper 1 → 3 (start with 100% fresh air, gradually increase recirculation to 50%). Removes surface moisture efficiently, then saves energy.</li>
+                <li><strong>Phase 3 (Finishing, high-sugar crops):</strong> Damper 4 → 5 (75-100% recirculation). Prevents case hardening while allowing final moisture to equilibrate. Lower temp to 45-50°C.</li>
             `;
         }
+
+        // Room adjustment advice
+        const roomList = document.getElementById('roomList');
+        const targetAbsHumidity = Physics.calculateAbsoluteHumidity(targetTemp, 40, pressure);
+        const tempFor40RH = Physics.tempForTargetRH(temp, rh, 40, pressure);
+        
+        let roomAdvice = [];
+        
+        if (temp < dewPoint) {
+            roomAdvice.push(`🚨 <strong>CRITICAL:</strong> Room temperature (${temp}°C) is below dew point (${dewPoint.toFixed(1)}°C). Condensation will occur. Moisture will re-absorb into product. <strong>Heat the room immediately.</strong>`);
+        }
+        
+        if (vpd < 0.5) {
+            roomAdvice.push(`⚠️ <strong>Low Air Thirst:</strong> VPD is ${vpd.toFixed(3)} kPa (below 0.5). Air is too saturated to dry effectively. Drying will be very slow.`);
+        } else if (vpd < 1.0) {
+            roomAdvice.push(`🟡 <strong>Moderate Air Thirst:</strong> VPD is ${vpd.toFixed(3)} kPa. Acceptable but not ideal. Consider raising room temperature or reducing humidity.`);
+        } else {
+            roomAdvice.push(`🟢 <strong>Good Air Thirst:</strong> VPD is ${vpd.toFixed(3)} kPa. Air is "thirsty" enough for efficient drying.`);
+        }
+
+        if (rh > 60) {
+            roomAdvice.push(`💧 <strong>High Humidity:</strong> Room RH is ${rh}%. To reach 40% RH at ${targetTemp}°C, you need to either:`);
+            roomAdvice.push(`&nbsp;&nbsp;&nbsp;• Heat room to <strong>${tempFor40RH.toFixed(1)}°C</strong> (if no dehumidifier available)`);
+            roomAdvice.push(`&nbsp;&nbsp;&nbsp;• Use a dehumidifier to remove <strong>${(absHumidity - targetAbsHumidity).toFixed(1)} g/kg</strong> of moisture from the air`);
+            roomAdvice.push(`&nbsp;&nbsp;&nbsp;• Use AC in "dry mode" to condense moisture (note: cooling slows drying)`);
+        } else {
+            roomAdvice.push(`✅ <strong>Good Humidity:</strong> Room RH is ${rh}%. Suitable for drying without additional equipment.`);
+        }
+
+        if (altitude > 2000) {
+            roomAdvice.push(`🏔️ <strong>High Altitude:</strong> At ${altitude}m, barometric pressure is ${pressure.toFixed(1)} kPa (vs 101.3 kPa at sea level). Water boils at ~${(100 - altitude * 0.0033).toFixed(0)}°C. Drying is slightly faster due to lower boiling point, but air holds less moisture.`);
+        }
+
+        roomList.innerHTML = roomAdvice.map(r => `<li>${r}</li>`).join('');
     }
 
     function renderSensoryTests() {
-        const grid = document.getElementById('sensoryTestsGrid');
-        grid.innerHTML = SCIENCE_DB.sensoryTests.map(t => `
+        const tests = [
+            { title: '👁️ Visual Test', desc: 'No visible mold, uniform color. No dark spots indicating enzymatic browning. Surface should be matte, not glossy (glossy = still moist).' },
+            { title: '✋ Tactile Test (Squeeze)', desc: 'Squeeze a piece firmly. It should spring back slowly. If it feels wet, sticky, or leaves moisture on your fingers, it needs more time.' },
+            { title: '🔪 Cut Test', desc: 'Cut the thickest piece in half. The center must be as dry as the edges. No moisture beads, no darker center. If center is darker or moist, continue drying.' },
+            { title: '🧊 Cool Test', desc: 'Let the product cool to room temperature (15-20 min) before testing. Warm product feels moister than it actually is. Always test cool.' },
+            { title: '📦 Jar Test (24-hour)', desc: 'Place dried product in a sealed glass jar for 24 hours. If condensation forms on the glass, it is NOT dry enough. Return to dryer.' },
+            { title: '🦴 Bend Test (for脆/crisp crops)', desc: 'For roots, spices, herbs: bend a piece. It should snap cleanly, not bend. If it bends, it still has too much moisture.' },
+            { title: '👃 Aroma Test', desc: 'Smell the product. It should have a concentrated, pleasant aroma of the fresh crop. Any sour, musty, or off odors indicate spoilage or over-drying.' },
+            { title: '⚖️ Weight Check', desc: 'Weigh a sample before and after drying. Compare actual yield % to predicted yield %. If actual is much higher, product is under-dried.' }
+        ];
+        document.getElementById('sensoryTestsGrid').innerHTML = tests.map(t => `
             <div class="sensory-card">
                 <h5>${t.title}</h5>
                 <p>${t.desc}</p>
@@ -747,52 +1086,50 @@
     function runMouthfeelEngine() {
         const sugar = document.getElementById('sugarLevel').value;
         const fiber = document.getElementById('fiberLevel').value;
+        const acid = document.getElementById('acidLevel').value;
+        const fat = document.getElementById('fatLevel').value;
         
-        let texture = '';
-        if (sugar === 'high' && fiber === 'low') texture = '<strong>Coating / Sticky</strong> (e.g., Dried Mango, Dates). Leaves a sweet film on the palate.';
-        else if (sugar === 'low' && fiber === 'high') texture = '<strong>Drying / Crisp</strong> (e.g., Dried Ginger, Turmeric). Absorbs saliva, powdery finish.';
-        else if (sugar === 'medium' && fiber === 'medium') texture = '<strong>Pliable / Leathery</strong> (e.g., Dried Apple, Peach). Chewy, requires mechanical breakdown.';
-        else texture = '<strong>Complex / Chewy</strong>. A balance of sugar coating and fibrous resistance.';
+        let dimensions = { contracting: 0, coating: 0, drying: 0 };
+        let description = '';
+        let packaging = '';
 
-        document.getElementById('mouthfeelText').innerHTML = `Based on your inputs, the predicted mouthfeel is: ${texture} This aligns with the Universal Sensory Texture Model for dried botanicals.`;
+        // Contracting: driven by acid, tannin, irritants
+        if (acid === 'high') dimensions.contracting += 3;
+        else if (acid === 'med') dimensions.contracting += 1.5;
+        
+        if (fiber === 'high') dimensions.contracting += 1; // Tannins often correlate with high fiber
+        
+        // Coating: driven by sugar, fat, soluble pectin, gelatinized starch
+        if (sugar === 'high') dimensions.coating += 3;
+        else if (sugar === 'med') dimensions.coating += 1.5;
+        
+        if (fat === 'high') dimensions.coating += 3;
+        else if (fat === 'med') dimensions.coating += 1.5;
+        
+        // Drying: driven by fiber, starch, low moisture
+        if (fiber === 'high') dimensions.drying += 3;
+        else if (fiber === 'med') dimensions.drying += 1.5;
+        
+        if (sugar === 'low') dimensions.drying += 1;
+
+        // Determine dominant dimension
+        const maxDim = Math.max(dimensions.contracting, dimensions.coating, dimensions.drying);
+        
+        if (maxDim === dimensions.contracting) {
+            description = `<strong>Contracting (Pucker/Cleansing):</strong> This product will create a puckering, cleansing sensation in the mouth, similar to citrus or astringent teas. Driven by high acidity and/or tannins. Examples: dried Lapsi, Timbur, Amla, citrus peel. <em>Best used as flavoring agent, in small quantities, or balanced with sugar.</em>`;
+        } else if (maxDim === dimensions.coating) {
+            description = `<strong>Coating (Rich/Film-forming):</strong> This product will leave a residual film on the palate, feeling rich and lingering. Driven by high sugar and/or fat content. Examples: dried Mango, Dates, Figs, Coconut. <em>Best as standalone snack, in trail mixes, or paired with contracting elements (citrus, tannins) for balance.</em>`;
+        } else {
+            description = `<strong>Drying (Absorbent/Crisp):</strong> This product will absorb saliva, creating a dry, crisp, or powdery finish. Driven by high fiber, starch, and low sugar/fat. Examples: dried Ginger, Turmeric, Cassava, herbs. <em>Best as spice, in rehydrated dishes, or as crisp snack. May need pairing with moist/contracting elements.</em>`;
+        }
+
+        // Fat-based packaging warning
+        if (fat === 'high' || fat === 'med') {
+            packaging = `<br><br>🛡️ <strong>Packaging Alert:</strong> Moderate-to-high fat content increases risk of lipid oxidation (rancidity). Use oxygen-barrier packaging (foil-lined bags, vacuum seal, or add oxygen absorber/Ageless pack). Store in cool, dark place. Shelf life reduced compared to low-fat dried products.`;
+        }
+
+        document.getElementById('mouthfeelText').innerHTML = description + packaging;
         document.getElementById('mouthfeelResult').style.display = 'block';
-    }
-
-    function runCostingEngine() {
-        const timeHours = parseFloat(document.getElementById('resTime').textContent) || 10;
-        const yieldData = { finalWeight: parseFloat(document.getElementById('resFinalWeight').textContent) || 1 };
-        
-        const rawCost = parseFloat(document.getElementById('rawCost').value) || 0;
-        const elecRate = parseFloat(document.getElementById('elecRate').value) || 0;
-        const machineKw = parseFloat(document.getElementById('machineKw').value) || 0;
-        const packCost = parseFloat(document.getElementById('packCost').value) || 0;
-        const packWeight = parseFloat(document.getElementById('packWeight').value) || 100;
-        const targetMRP = parseFloat(document.getElementById('targetMRP').value) || 0;
-        const initialWeight = parseFloat(document.getElementById('initialWeight').value) || 10;
-
-        const energyUsed = machineKw * timeHours;
-        const energyCost = energyUsed * elecRate;
-        
-        const totalRawCost = initialWeight * rawCost;
-        const totalBatchCost = totalRawCost + energyCost;
-        
-        const costPerKgDried = totalBatchCost / yieldData.finalWeight;
-        const costPerGram = costPerKgDried / 1000;
-        const costPerPacket = (costPerGram * packWeight) + packCost;
-        
-        const profit = targetMRP - costPerPacket;
-        const margin = targetMRP > 0 ? (profit / targetMRP) * 100 : 0;
-
-        document.getElementById('resEnergyCost').textContent = energyCost.toFixed(2);
-        document.getElementById('resPacketCost').textContent = costPerPacket.toFixed(2);
-        document.getElementById('resProfit').textContent = profit.toFixed(2);
-        document.getElementById('resMargin').textContent = margin.toFixed(1);
-
-        const profitEl = document.getElementById('resProfit').parentElement;
-        profitEl.classList.remove('success', 'warning', 'danger');
-        if (profit > 0) profitEl.classList.add('success');
-        else if (profit > -50) profitEl.classList.add('warning');
-        else profitEl.classList.add('danger');
     }
 
     // ========================================
@@ -800,44 +1137,87 @@
     // ========================================
     function saveBatch() {
         const cropName = document.getElementById('logCropName').value.trim();
+        const initialWeight = parseFloat(document.getElementById('logInitialWeight').value);
+        const finalWeight = parseFloat(document.getElementById('logFinalWeight').value);
         const actualTime = parseFloat(document.getElementById('logActualTime').value);
-        const actualYield = parseFloat(document.getElementById('logActualYield').value);
+        const temp = parseFloat(document.getElementById('logTemp').value);
+        const thickness = parseFloat(document.getElementById('logThickness').value);
+        const energy = parseFloat(document.getElementById('logEnergy').value);
+        const roomRH = parseFloat(document.getElementById('logRoomRH').value);
+        const preTreatment = document.getElementById('logPreTreatment').value;
         const texture = document.getElementById('logFinalTexture').value;
+        const grade = document.getElementById('logQualityGrade').value;
+        const notes = document.getElementById('logNotes').value.trim();
 
-        if (!cropName || isNaN(actualTime) || isNaN(actualYield)) {
-            showToast('Please fill in all batch details.', 'error');
+        if (!cropName || isNaN(initialWeight) || isNaN(finalWeight) || isNaN(actualTime)) {
+            showToast('Please fill in crop name, initial weight, final weight, and actual time.', 'error');
             return;
         }
 
-        const expectedTime = parseFloat(document.getElementById('resTime').textContent);
-        const expectedYield = parseFloat(document.getElementById('resFinalWeight').textContent);
+        // Calculate actual yield and compare to predicted
+        const actualYield = (finalWeight / initialWeight) * 100;
         
+        // Get predicted values from current calculator state
+        const predictedTime = parseFloat(document.getElementById('resTime').textContent) || actualTime;
+        const predictedYield = parseFloat(document.getElementById('resYield').textContent) || actualYield;
+        const predictedFinalWeight = parseFloat(document.getElementById('resFinalWeight').textContent) || finalWeight;
+
+        // Troubleshooting logic
         let diagnosis = '';
-        if (texture === 'sticky') diagnosis = '⚠️ <strong>Sticky/Soggy:</strong> Final temperature was likely too high, causing sugar degradation (Maillard reaction). Or, humidity was too high in the final phase. Next time, drop temp to 45°C and close damper to 75% recirculation for the last 2 hours.';
-        else if (texture === 'brittle') diagnosis = '⚠️ <strong>Too Brittle/Burnt:</strong> Temperature was too high or time too long. Reduce temp by 5°C. Check for case-hardening (dry outside, wet inside).';
-        else if (texture === 'moldy') diagnosis = '🦠 <strong>Mold/Spoilage:</strong> Target moisture was too high, or product was packaged while still warm. Ensure a_w < 0.65 and cool completely before sealing.';
-        else if (actualTime > expectedTime * 1.3) diagnosis = `⏳ <strong>Slow Drying:</strong> Took ${(actualTime/expectedTime).toFixed(1)}x longer than predicted. Ambient humidity was likely too high, trays were overloaded, or airflow was blocked. Reduce load by 20% next time.`;
-        else diagnosis = '✅ <strong>Successful Batch:</strong> Results align with scientific predictions. Maintain these parameters for future runs.';
+        const timeRatio = actualTime / predictedTime;
+        const yieldRatio = actualYield / predictedYield;
+
+        if (texture === 'sticky') {
+            diagnosis = '⚠️ <strong>Sticky/Soggy:</strong> Final temperature was likely too high, causing sugar degradation (Maillard reaction). Or, humidity was too high in the final phase. <strong>Fix:</strong> Next batch, drop temp to 45-48°C in final 20% of drying. Increase damper recirculation (Damper 4-5) in final phase.';
+        } else if (texture === 'brittle') {
+            diagnosis = '⚠️ <strong>Too Brittle/Burnt:</strong> Temperature was too high or time too long. Product is over-dried. <strong>Fix:</strong> Reduce temp by 5-10°C. Check for case-hardening (dry outside, wet inside) by cutting a piece in half.';
+        } else if (texture === 'casehardened') {
+            diagnosis = '🔥 <strong>Case Hardening:</strong> Outer layer dried too fast, trapping moisture inside. Common with thick slices at high temp. <strong>Fix:</strong> Start at lower temp (45-50°C) for first 2 hours, then increase. Reduce slice thickness. Increase airflow (Damper 1-2) in early phase.';
+        } else if (texture === 'moldy') {
+            diagnosis = '🦠 <strong>Mold/Spoilage:</strong> Target moisture was too high, or product was packaged while still warm. <strong>Fix:</strong> Ensure a_w &lt; 0.65. Cool completely before sealing. Check storage humidity.';
+        } else if (texture === 'discolored') {
+            diagnosis = '🎨 <strong>Discoloration/Browning:</strong> Enzymatic or non-enzymatic browning occurred. <strong>Fix:</strong> If enzymatic: add pre-treatment (blanching, citric acid dip) or add enzyme kill phase (60-65°C, Damper 5, 1-2 hrs). If non-enzymatic: reduce final phase temperature to 45-48°C.';
+        } else if (timeRatio > 1.3) {
+            diagnosis = `⏳ <strong>Slow Drying:</strong> Took ${timeRatio.toFixed(1)}x longer than predicted. Likely causes: ambient humidity too high (check: room RH was ${roomRH || 'unknown'}%), trays overloaded, airflow blocked, or slice thickness greater than specified. <strong>Fix:</strong> Reduce load by 20%, ensure uniform airflow, verify slice thickness.`;
+        } else if (timeRatio < 0.7) {
+            diagnosis = `⚡ <strong>Faster Than Expected:</strong> Dried ${timeRatio.toFixed(1)}x faster than predicted. Likely causes: slices thinner than specified, ambient air very dry (low RH), or higher airflow than typical. <strong>Note:</strong> Verify final moisture — may be over-dried.`;
+        } else if (yieldRatio > 1.2) {
+            diagnosis = `📊 <strong>Higher Yield Than Expected:</strong> Actual yield ${actualYield.toFixed(1)}% vs predicted ${predictedYield.toFixed(1)}%. Product may be under-dried (still contains excess moisture). Verify with jar test or moisture analyzer.`;
+        } else if (yieldRatio < 0.8) {
+            diagnosis = `📊 <strong>Lower Yield Than Expected:</strong> Actual yield ${actualYield.toFixed(1)}% vs predicted ${predictedYield.toFixed(1)}%. Product may be over-dried, or there was significant waste during preparation (peeling, trimming).`;
+        } else {
+            diagnosis = '✅ <strong>Successful Batch:</strong> Results align with scientific predictions. Maintain these parameters for future runs. Record any observations for continuous improvement.';
+        }
 
         const batch = {
             id: Date.now(),
             date: new Date().toLocaleString(),
             crop: cropName,
-            expectedTime: expectedTime.toFixed(1),
+            initialWeight: initialWeight,
+            finalWeight: finalWeight,
+            actualYield: actualYield.toFixed(1),
+            predictedYield: predictedYield.toFixed(1),
             actualTime: actualTime,
-            expectedYield: expectedYield.toFixed(2),
-            actualYield: actualYield,
+            predictedTime: predictedTime.toFixed(1),
+            temp: temp,
+            thickness: thickness,
+            energy: energy,
+            roomRH: roomRH,
+            preTreatment: preTreatment,
             texture: texture,
+            grade: grade,
+            notes: notes,
             diagnosis: diagnosis
         };
 
         const batches = JSON.parse(localStorage.getItem('dehydration_batches') || '[]');
         batches.unshift(batch);
-        if (batches.length > 50) batches.pop();
+        if (batches.length > 100) batches.pop();
         localStorage.setItem('dehydration_batches', JSON.stringify(batches));
         
         document.getElementById('troubleshootText').innerHTML = diagnosis;
         document.getElementById('troubleshootResult').style.display = 'block';
+        document.getElementById('troubleshootResult').className = 'recommendation-box ' + (texture === 'moldy' || texture === 'casehardened' ? 'danger' : texture === 'perfect' ? 'success' : '');
         
         renderBatchLog();
         showToast('✓ Batch saved & analyzed');
@@ -855,13 +1235,25 @@
         container.innerHTML = batches.map(b => `
             <div class="batch-item">
                 <div class="batch-header">
-                    <span class="batch-title">${b.crop}</span>
+                    <span class="batch-title">${b.crop} ${b.grade ? '(Grade ' + b.grade + ')' : ''}</span>
                     <span class="batch-date">${b.date}</span>
                 </div>
-                <div style="font-size: 0.85rem; color: var(--text-primary); margin-bottom: 0.5rem;">
-                    Time: ${b.expectedTime}h (Exp) → ${b.actualTime}h (Act) | Yield: ${b.expectedYield}kg (Exp) → ${b.actualYield}kg (Act)
+                <div class="batch-details">
+                    <div class="batch-detail-item"><div class="label">Initial Weight</div><div class="value">${b.initialWeight} kg</div></div>
+                    <div class="batch-detail-item"><div class="label">Final Weight</div><div class="value">${b.finalWeight} kg</div></div>
+                    <div class="batch-detail-item"><div class="label">Actual Yield</div><div class="value">${b.actualYield}%</div></div>
+                    <div class="batch-detail-item"><div class="label">Predicted Yield</div><div class="value">${b.predictedYield}%</div></div>
+                    <div class="batch-detail-item"><div class="label">Actual Time</div><div class="value">${b.actualTime}h</div></div>
+                    <div class="batch-detail-item"><div class="label">Predicted Time</div><div class="value">${b.predictedTime}h</div></div>
+                    <div class="batch-detail-item"><div class="label">Temp</div><div class="value">${b.temp || '—'}°C</div></div>
+                    <div class="batch-detail-item"><div class="label">Thickness</div><div class="value">${b.thickness || '—'}mm</div></div>
+                    <div class="batch-detail-item"><div class="label">Energy</div><div class="value">${b.energy || '—'} kWh</div></div>
+                    <div class="batch-detail-item"><div class="label">Room RH</div><div class="value">${b.roomRH || '—'}%</div></div>
+                    <div class="batch-detail-item"><div class="label">Pre-treatment</div><div class="value">${b.preTreatment || 'none'}</div></div>
+                    <div class="batch-detail-item"><div class="label">Texture</div><div class="value">${b.texture}</div></div>
                 </div>
-                <div style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">
+                ${b.notes ? `<div style="font-size: 0.85rem; color: var(--text-primary); margin-bottom: 0.5rem; padding: 0.5rem; background: var(--bg-primary); border-radius: 6px;"><strong>Notes:</strong> ${b.notes}</div>` : ''}
+                <div class="batch-diagnosis">
                     ${b.diagnosis}
                 </div>
             </div>
@@ -874,20 +1266,38 @@
             showToast('No batches to export', 'error');
             return;
         }
-        const headers = ['Date', 'Crop', 'Expected Time (h)', 'Actual Time (h)', 'Expected Yield (kg)', 'Actual Yield (kg)', 'Texture', 'Diagnosis'];
-        const rows = batches.map(b => [b.date, b.crop, b.expectedTime, b.actualTime, b.expectedYield, b.actualYield, b.texture, `"${b.diagnosis.replace(/"/g, '""')}"`]);
+        const headers = ['Date', 'Crop', 'Grade', 'Initial Weight (kg)', 'Final Weight (kg)', 'Actual Yield (%)', 'Predicted Yield (%)', 'Actual Time (h)', 'Predicted Time (h)', 'Temp (°C)', 'Thickness (mm)', 'Energy (kWh)', 'Room RH (%)', 'Pre-treatment', 'Texture', 'Notes', 'Diagnosis'];
+        const rows = batches.map(b => [
+            b.date, b.crop, b.grade || '', b.initialWeight, b.finalWeight, b.actualYield, b.predictedYield,
+            b.actualTime, b.predictedTime, b.temp || '', b.thickness || '', b.energy || '', b.roomRH || '',
+            b.preTreatment || 'none', b.texture, `"${(b.notes || '').replace(/"/g, '""')}"`, `"${b.diagnosis.replace(/"/g, '""')}"`
+        ]);
         const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-        
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        downloadFile(csv, `dehydration_batch_log_${Date.now()}.csv`, 'text/csv;charset=utf-8;');
+        showToast('✓ Batch log exported as CSV');
+    }
+
+    function exportBatchJSON() {
+        const batches = JSON.parse(localStorage.getItem('dehydration_batches') || '[]');
+        if (batches.length === 0) {
+            showToast('No batches to export', 'error');
+            return;
+        }
+        const json = JSON.stringify(batches, null, 2);
+        downloadFile(json, `dehydration_batch_log_${Date.now()}.json`, 'application/json');
+        showToast('✓ Batch log exported as JSON');
+    }
+
+    function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `dehydration_batch_log_${Date.now()}.csv`;
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('✓ Batch log exported');
     }
 
     function clearBatchLog() {
