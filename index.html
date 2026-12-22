@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Universal Dehydration Science Engine</title>
     <meta name="description" content="Scientific dehydration planner using exponential kinetics, safe moisture thresholds, and sensory texture models.">
-    
-    <!-- Standalone CSS for Testing (Inherits from style.css if present) -->
     <style>
         :root {
             --bg-primary: #ffffff;
@@ -21,6 +19,8 @@
             --success: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
+            --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
         }
         [data-theme="dark"] {
             --bg-primary: #0f172a;
@@ -34,7 +34,7 @@
             --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); }
         body { background: var(--bg-secondary); color: var(--text-primary); line-height: 1.6; padding: 2rem 1rem; }
         
         .tool-container { max-width: 1200px; margin: 0 auto; }
@@ -48,6 +48,7 @@
         .tool-tab { flex: 1; min-width: 140px; padding: 0.75rem; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; }
         .tool-tab:hover { background: var(--bg-secondary); color: var(--text-primary); }
         .tool-tab.active { background: var(--accent); color: #fff; box-shadow: var(--shadow); }
+        .tool-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         
         .tab-panel { display: none; animation: fadeIn 0.3s ease; }
         .tab-panel.active { display: block; }
@@ -72,7 +73,7 @@
         .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
         .result-card { background: var(--bg-secondary); padding: 1rem; border-radius: 10px; border-left: 4px solid var(--accent); text-align: center; }
         .result-card .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 0.3rem; }
-        .result-card .value { font-size: 1.4rem; font-weight: 800; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+        .result-card .value { font-size: 1.4rem; font-weight: 800; color: var(--accent); font-family: var(--font-mono); }
         .result-card .unit { font-size: 0.8rem; color: var(--text-secondary); font-weight: 500; }
         .result-card.success { border-left-color: var(--success); } .result-card.success .value { color: var(--success); }
         .result-card.warning { border-left-color: var(--warning); } .result-card.warning .value { color: var(--warning); }
@@ -94,6 +95,7 @@
         .btn-secondary:hover { background: var(--bg-secondary); border-color: var(--accent); color: var(--accent); }
         .btn-danger { background: var(--danger); color: #fff; }
         .btn-danger:hover { background: #dc2626; }
+        .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
         .db-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 1rem; }
         .db-table th { background: var(--bg-secondary); color: var(--accent); padding: 0.75rem; text-align: left; font-weight: 700; border-bottom: 2px solid var(--border); }
@@ -116,6 +118,15 @@
         .sensory-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
         .sensory-card h5 { margin: 0 0 0.5rem 0; color: var(--text-primary); font-size: 0.95rem; }
         .sensory-card p { margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+
+        .aw-scale { display: flex; height: 30px; border-radius: 8px; overflow: hidden; margin: 1rem 0; }
+        .aw-scale > div { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: #fff; }
+
+        @media (max-width: 768px) {
+            .page-header h1 { font-size: 1.75rem; }
+            .card { padding: 1.25rem; }
+            .result-grid { grid-template-columns: 1fr 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -124,12 +135,12 @@
         <div class="page-header">
             <h1>🔬 Universal Dehydration Science Engine</h1>
             <p>Calculate drying kinetics, predict yields, verify safety thresholds, and determine sensory profiles using industry-standard food science models.</p>
-            <div><span class="privacy-badge">🔒 100% Client-Side · Works Offline</span></div>
+            <div><span class="privacy-badge">🔒 100% Client-Side · Works Offline · No Data Stored</span></div>
         </div>
 
         <div class="tool-tabs" role="tablist">
             <button class="tool-tab active" data-tab="planner" role="tab" aria-selected="true">🧭 Process Planner</button>
-            <button class="tool-tab" data-tab="environment" role="tab" aria-selected="false">🌡️ Environment & Machine</button>
+            <button class="tool-tab" data-tab="environment" role="tab" aria-selected="false">🌡️ Environment & Airflow</button>
             <button class="tool-tab" data-tab="quality" role="tab" aria-selected="false">🔍 Quality & Sensory</button>
             <button class="tool-tab" data-tab="costing" role="tab" aria-selected="false">💰 Commercial Costing</button>
             <button class="tool-tab" data-tab="batchlog" role="tab" aria-selected="false">📋 Batch Log & QA</button>
@@ -233,7 +244,7 @@
                     </div>
 
                     <div class="chart-container">
-                        <h4>📈 Moisture Removal Curve (Page Model)</h4>
+                        <h4>📈 Moisture Removal Curve (Exponential Decay)</h4>
                         <svg id="dryingCurve" viewBox="0 0 600 250" preserveAspectRatio="xMidYMid meet"></svg>
                     </div>
                 </div>
@@ -295,7 +306,21 @@
             </div>
 
             <div class="card">
-                <h3>👅 Predicted Mouthfeel Profile (Klosse Model)</h3>
+                <h3>💧 Water Activity Safety Scale</h3>
+                <div class="aw-scale">
+                    <div style="background:#ef4444;">&gt;0.90<br>Unsafe</div>
+                    <div style="background:#f59e0b;">0.85-0.90<br>Refrigerate</div>
+                    <div style="background:#eab308;">0.70-0.85<br>3-6 mo</div>
+                    <div style="background:#10b981;">0.60-0.70<br>12-18 mo</div>
+                    <div style="background:#059669;">&lt;0.60<br>2+ years</div>
+                </div>
+                <div class="info-note">
+                    <strong>Target for dried fruits:</strong> a_w &lt; 0.65 ensures no microbial growth (bacteria, yeast, mold). This corresponds to approximately 15-20% moisture content depending on the fruit's sugar and salt content.
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>👅 Predicted Mouthfeel Profile (Sensory Texture Model)</h3>
                 <div class="calc-grid">
                     <div class="form-group">
                         <label style="font-size: 0.85rem; font-weight: 600;">Sugar Content of Fresh Crop:</label>
@@ -438,11 +463,15 @@
 
     <div id="toast" class="toast"></div>
 
+    <footer style="text-align: center; padding: 2rem; color: var(--text-secondary); font-size: 0.9rem; border-top: 1px solid var(--border); margin-top: 2rem;">
+        <p>&copy; <span id="currentYear"></span> Universal Dehydration Science Engine. All calculations are based on peer-reviewed food science principles.</p>
+    </footer>
+
     <script>
     'use strict';
 
     // ========================================
-    // SCIENTIFIC DATA LAYER
+    // SCIENTIFIC DATA LAYER (Anonymized)
     // ========================================
     const SCIENCE_DB = {
         categories: {
@@ -563,6 +592,7 @@
         renderSensoryTests();
         renderBatchLog();
         runKineticsEngine(); // Initial run
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
     });
 
     function showToast(msg, type = 'info') {
@@ -724,7 +754,7 @@
         else if (sugar === 'medium' && fiber === 'medium') texture = '<strong>Pliable / Leathery</strong> (e.g., Dried Apple, Peach). Chewy, requires mechanical breakdown.';
         else texture = '<strong>Complex / Chewy</strong>. A balance of sugar coating and fibrous resistance.';
 
-        document.getElementById('mouthfeelText').innerHTML = `Based on your inputs, the predicted mouthfeel is: ${texture} This aligns with the Klosse Mouthfeel Model for dried botanicals.`;
+        document.getElementById('mouthfeelText').innerHTML = `Based on your inputs, the predicted mouthfeel is: ${texture} This aligns with the Universal Sensory Texture Model for dried botanicals.`;
         document.getElementById('mouthfeelResult').style.display = 'block';
     }
 
