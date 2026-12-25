@@ -6,10 +6,8 @@
     <title>Universal Dehydration Science Engine</title>
     <meta name="description" content="Scientific dehydration planner using composite food matrix archetypes, multi-phase kinetics, and international hygiene standards.">
     
-    <!-- Link to our modular CSS -->
     <link rel="stylesheet" href="css/style.css">
     
-    <!-- Google Fonts (Optional, but makes it look professional) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -22,32 +20,132 @@
             <p>Advanced planning tool using composite food matrix archetypes, multi-phase kinetics, and international hygiene standards.</p>
         </header>
 
-        <!-- Tab Navigation -->
         <nav class="tool-tabs" role="tablist">
-            <button class="tool-tab active" data-tab="planner" role="tab" aria-selected="true">🧭 Process Planner</button>
-            <button class="tool-tab" data-tab="environment" role="tab" aria-selected="false">🌡️ Environment & Airflow</button>
-            <button class="tool-tab" data-tab="quality" role="tab" aria-selected="false">🔍 Quality & Sensory</button>
-            <button class="tool-tab" data-tab="hygiene" role="tab" aria-selected="false">🧼 Facility & Hygiene</button>
-            <button class="tool-tab" data-tab="batchlog" role="tab" aria-selected="false">📋 Batch Log & QA</button>
+            <button class="tool-tab active" data-target="planner">🧭 Process Planner</button>
+            <button class="tool-tab" data-target="environment">🌡️ Environment & Airflow</button>
+            <button class="tool-tab" data-target="quality">🔍 Quality & Sensory</button>
+            <button class="tool-tab" data-target="hygiene">🧼 Facility & Hygiene</button>
+            <button class="tool-tab" data-target="batchlog">📋 Batch Log & QA</button>
         </nav>
 
         <main>
-            <!-- TAB 1: Process Planner -->
-            <section class="tab-panel active" id="panel-planner" role="tabpanel">
+            <!-- ========================================== -->
+            <!-- TAB 1: PROCESS PLANNER (Fully Connected)   -->
+            <!-- ========================================== -->
+            <section class="tab-panel active" id="planner">
                 <div class="calc-grid">
+                    <!-- LEFT CARD: INPUTS -->
                     <div class="card">
                         <h3>📥 Input Parameters</h3>
-                        <p class="placeholder-text">Inputs for Matrix Class, Weight, Moisture, Thickness, and Exhaust Control will go here.</p>
+                        
+                        <div class="form-group">
+                            <label for="matrixClass">Composite Food Matrix Archetype</label>
+                            <select id="matrixClass">
+                                <option value="1">Class 1: High-Moisture, High-Sugar, Acidic</option>
+                                <option value="2">Class 2: High-Moisture, High-Sugar, Sub-Acid</option>
+                                <option value="3">Class 3: Very-High-Moisture, Low-Sugar, Acidic</option>
+                                <option value="4">Class 4: Very-High-Moisture, Low-Sugar, Low-Acid</option>
+                                <option value="5">Class 5: Moderate-Moisture, Starch-Dominant</option>
+                                <option value="6">Class 6: Low-Moisture, Aromatic/Oleoresin</option>
+                                <option value="7">Class 7: Non-Plant Cellular: Fungi & Chitin</option>
+                                <option value="8">Class 8: High-Protein, Pre-Fermented / Legume</option>
+                            </select>
+                            <div class="hint">Select the scientific category that best matches your crop.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cropName">Custom Crop Name (Optional)</label>
+                            <input type="text" id="cropName" placeholder="e.g., Dragon Fruit, Jackfruit...">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="enzymeGate">Enzyme Pre-treatment Applied?</label>
+                            <select id="enzymeGate">
+                                <option value="yes">Yes (Blanching, Citric Acid, Sulfite, etc.)</option>
+                                <option value="no">No (Skipping Pre-treatment)</option>
+                            </select>
+                            <div class="hint">Skipping pre-treatment on high-risk crops may cause browning.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="initWeight">Initial Fresh Weight (kg)</label>
+                            <input type="number" id="initWeight" value="10" min="0.1" step="0.1">
+                            <div class="hint">Weight as purchased, before cleaning/sorting.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="initMC">Initial Moisture Content (% Wet Basis)</label>
+                            <input type="number" id="initMC" value="85" min="10" max="99" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="finalMC">Target Final Moisture (% Wet Basis)</label>
+                            <input type="number" id="finalMC" value="15" min="5" max="30" step="0.1">
+                            <div class="hint">Safe storage usually requires &lt; 20% WB for fruits.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="thickness">Slice Thickness (mm)</label>
+                            <input type="number" id="thickness" value="5" min="1" max="50" step="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="temp">Drying Temperature (°C)</label>
+                            <input type="number" id="temp" value="55" min="30" max="90" step="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="efficiency">Dryer Efficiency (0.1 to 1.0)</label>
+                            <input type="number" id="efficiency" value="0.4" min="0.1" max="1.0" step="0.05">
+                            <div class="hint">Standard cabinet dryer ≈ 0.4, Heat pump ≈ 0.7</div>
+                        </div>
+
+                        <button class="btn btn-primary" id="calcPlannerBtn" style="width: 100%; justify-content: center;">🧮 Calculate Drying Plan</button>
                     </div>
+
+                    <!-- RIGHT CARD: RESULTS -->
                     <div class="card">
                         <h3>📊 Scientific Results</h3>
-                        <p class="placeholder-text">Yield, Time, and Phase Schedule results will go here.</p>
+                        <div class="result-grid">
+                            <div class="result-card success">
+                                <div class="label">Final Dried Weight</div>
+                                <div class="value" id="resFinalWeight">—</div>
+                                <div class="unit">kg</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="label">Water Removed</div>
+                                <div class="value" id="resWaterRemoved">—</div>
+                                <div class="unit">kg</div>
+                            </div>
+                            <div class="result-card warning">
+                                <div class="label">Yield Percentage</div>
+                                <div class="value" id="resYield">—</div>
+                                <div class="unit">%</div>
+                            </div>
+                            <div class="result-card info">
+                                <div class="label">Est. Drying Time</div>
+                                <div class="value" id="resTime">—</div>
+                                <div class="unit">hours</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="label">Est. Energy Required</div>
+                                <div class="value" id="resEnergy">—</div>
+                                <div class="unit">kWh</div>
+                            </div>
+                        </div>
+
+                        <div id="enzymeAlert"></div>
+                        <div id="smcAlert"></div>
+                        
+                        <div id="phaseSchedule" style="margin-top: 1.5rem;"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- TAB 2: Environment & Airflow -->
-            <section class="tab-panel" id="panel-environment" role="tabpanel">
+            <!-- ========================================== -->
+            <!-- TAB 2: ENVIRONMENT (Placeholder)           -->
+            <!-- ========================================== -->
+            <section class="tab-panel" id="environment">
                 <div class="calc-grid">
                     <div class="card">
                         <h3>🌡️ Room & Machine Environment</h3>
@@ -60,8 +158,10 @@
                 </div>
             </section>
 
-            <!-- TAB 3: Quality & Sensory -->
-            <section class="tab-panel" id="panel-quality" role="tabpanel">
+            <!-- ========================================== -->
+            <!-- TAB 3: QUALITY & SENSORY (Placeholder)     -->
+            <!-- ========================================== -->
+            <section class="tab-panel" id="quality">
                 <div class="card">
                     <h3>🔍 Interactive Sensory Verification</h3>
                     <p class="placeholder-text">Sensory input dropdowns and diagnosis engine will go here.</p>
@@ -72,16 +172,20 @@
                 </div>
             </section>
 
-            <!-- TAB 4: Facility & Hygiene -->
-            <section class="tab-panel" id="panel-hygiene" role="tabpanel">
+            <!-- ========================================== -->
+            <!-- TAB 4: FACILITY & HYGIENE (Placeholder)    -->
+            <!-- ========================================== -->
+            <section class="tab-panel" id="hygiene">
                 <div class="card">
                     <h3>🧼 Facility & Worker Hygiene Practice (Codex CAC/RCP 5-1971)</h3>
                     <p class="placeholder-text">Interactive hygiene checklists will go here.</p>
                 </div>
             </section>
 
-            <!-- TAB 5: Batch Log & QA -->
-            <section class="tab-panel" id="panel-batchlog" role="tabpanel">
+            <!-- ========================================== -->
+            <!-- TAB 5: BATCH LOG & QA (Placeholder)        -->
+            <!-- ========================================== -->
+            <section class="tab-panel" id="batchlog">
                 <div class="card">
                     <h3>📋 Batch Processing Log & Post-Mortem</h3>
                     <p class="placeholder-text">Batch input forms and post-mortem diagnosis will go here.</p>
@@ -93,43 +197,19 @@
             </section>
         </main>
     </div>
-    <!-- Core Engine Modules -->
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT MODULES                         -->
+    <!-- ========================================== -->
     <script type="module" src="js/data/matrices.js"></script>
     <script type="module" src="js/core/mass_balance.js"></script>
     <script type="module" src="js/core/psychrometrics.js"></script>
     <script type="module" src="js/core/validation.js"></script>
     <script type="module" src="js/core/kinetics.js"></script>
     
-    <!-- UI Modules -->
     <script type="module" src="js/ui/planner_ui.js"></script>
-    <!-- <script type="module" src="js/ui/environment_ui.js"></script> -->
-    <!-- <script type="module" src="js/ui/quality_ui.js"></script> -->
-    <!-- <script type="module" src="js/ui/hygiene_ui.js"></script> -->
-    <!-- <script type="module" src="js/ui/batch_ui.js"></script> -->
     
-    <!-- Main Controller -->
     <script type="module" src="js/app.js"></script>
-  
-    
-    
-    
-    
-    <!-- ========================================== -->
-    <!-- JAVASCRIPT MODULES (To be built in Phase 2)-->
-    <!-- ========================================== -->
-    <!-- 
-    <script type="module" src="js/data/matrices.js"></script>
-    <script type="module" src="js/core/mass_balance.js"></script>
-    <script type="module" src="js/core/psychrometrics.js"></script>
-    <script type="module" src="js/core/kinetics.js"></script>
-    <script type="module" src="js/core/validation.js"></script>
-    <script type="module" src="js/ui/planner_ui.js"></script>
-    <script type="module" src="js/ui/environment_ui.js"></script>
-    <script type="module" src="js/ui/quality_ui.js"></script>
-    <script type="module" src="js/ui/hygiene_ui.js"></script>
-    <script type="module" src="js/ui/batch_ui.js"></script>
-    <script type="module" src="js/app.js"></script>
-    -->
 
 </body>
 </html>
