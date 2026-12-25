@@ -1,5 +1,6 @@
 /* =========================================
    1. CSS Variables & Theme Setup
+   (These will be removed during the final merge)
    ========================================= */
 :root {
     --bg-primary: #ffffff;
@@ -16,9 +17,10 @@
     --danger: #ef4444;
     --info: #3b82f6;
     --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
 }
 
-/* Dark Mode Override */
+/* Dark Mode Override (Will be handled by main site later) */
 @media (prefers-color-scheme: dark) {
     :root {
         --bg-primary: #0f172a;
