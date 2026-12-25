@@ -1,0 +1,86 @@
+/* =========================================
+   1. CSS Variables & Theme Setup
+   (These will be removed during the final merge)
+   ========================================= */
+:root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8fafc;
+    --border: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-secondary: #64748b;
+    --accent: #f59e0b; /* Amber/Orange for dehydration theme */
+    --accent-hover: #d97706;
+    --accent-glow: rgba(245, 158, 11, 0.2);
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+    --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+/* Dark Mode Override (Will be handled by main site later) */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-primary: #0f172a;
+        --bg-secondary: #1e293b;
+        --border: #334155;
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+    }
+}
+
+/* =========================================
+   2. Global Resets & Base Styles
+   ========================================= */
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); }
+body { background: var(--bg-secondary); color: var(--text-primary); line-height: 1.6; padding: 2rem 1rem; }
+
+.tool-container { max-width: 1200px; margin: 0 auto; }
+.page-header { text-align: center; margin-bottom: 2rem; }
+.page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
+.page-header p { color: var(--text-secondary); font-size: 1.1rem; max-width: 800px; margin: 0 auto; }
+
+.placeholder-text { color: var(--text-secondary); font-style: italic; padding: 2rem 0; text-align: center; }
+
+/* =========================================
+   3. Tab Navigation
+   ========================================= */
+.tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; background: var(--bg-primary); padding: 0.5rem; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap; box-shadow: var(--shadow); }
+.tool-tab { flex: 1; min-width: 140px; padding: 0.75rem; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; }
+.tool-tab:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.tool-tab.active { background: var(--accent); color: #fff; box-shadow: var(--shadow); }
+
+/* Tab Panels */
+.tab-panel { display: none; animation: fadeIn 0.3s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* =========================================
+   4. Cards & Grid Layouts
+   ========================================= */
+.card { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow); }
+.card h3 { margin-top: 0; color: var(--accent); font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border); padding-bottom: 0.75rem; }
+
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media (max-width: 768px) { .calc-grid { grid-template-columns: 1fr; } }
+
+/* =========================================
+   5. Form Elements (Prep for Phase 2)
+   ========================================= */
+.form-group { margin-bottom: 1.25rem; }
+.form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.4rem; }
+.form-group select, .form-group input, .form-group textarea { width: 100%; padding: 0.7rem; background: var(--bg-secondary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; transition: border-color 0.2s; }
+.form-group select:focus, .form-group input:focus { outline: none; border-color: var(--accent); }
+.form-group .hint { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem; }
+
+/* =========================================
+   6. Buttons
+   ========================================= */
+.btn { padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s; border: none; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
+.btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--text-primary); }
+.btn-secondary:hover { background: var(--bg-secondary); border-color: var(--accent); color: var(--accent); }
