@@ -5,7 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Universal Dehydration Science Engine</title>
     <meta name="description" content="Scientific dehydration planner using composite food matrix archetypes, multi-phase kinetics, and international hygiene standards.">
+    
+    <!-- Link to our modular CSS -->
     <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Google Fonts (Optional, but makes it look professional) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -17,81 +24,92 @@
 
         <!-- Tab Navigation -->
         <nav class="tool-tabs" role="tablist">
-            <button class="tool-tab active" data-tab="planner">🧭 Process Planner</button>
-            <button class="tool-tab" data-tab="environment">🌡️ Environment & Airflow</button>
-            <button class="tool-tab" data-tab="quality">🔍 Quality & Sensory</button>
-            <button class="tool-tab" data-tab="hygiene">🧼 Facility & Hygiene</button>
-            <button class="tool-tab" data-tab="batchlog">📋 Batch Log & QA</button>
+            <button class="tool-tab active" data-tab="planner" role="tab" aria-selected="true">🧭 Process Planner</button>
+            <button class="tool-tab" data-tab="environment" role="tab" aria-selected="false">🌡️ Environment & Airflow</button>
+            <button class="tool-tab" data-tab="quality" role="tab" aria-selected="false">🔍 Quality & Sensory</button>
+            <button class="tool-tab" data-tab="hygiene" role="tab" aria-selected="false">🧼 Facility & Hygiene</button>
+            <button class="tool-tab" data-tab="batchlog" role="tab" aria-selected="false">📋 Batch Log & QA</button>
         </nav>
 
-        <!-- TAB 1: Process Planner -->
-        <section class="tab-panel active" id="panel-planner">
-            <div class="calc-grid">
+        <main>
+            <!-- TAB 1: Process Planner -->
+            <section class="tab-panel active" id="panel-planner" role="tabpanel">
+                <div class="calc-grid">
+                    <div class="card">
+                        <h3>📥 Input Parameters</h3>
+                        <p class="placeholder-text">Inputs for Matrix Class, Weight, Moisture, Thickness, and Exhaust Control will go here.</p>
+                    </div>
+                    <div class="card">
+                        <h3>📊 Scientific Results</h3>
+                        <p class="placeholder-text">Yield, Time, and Phase Schedule results will go here.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: Environment & Airflow -->
+            <section class="tab-panel" id="panel-environment" role="tabpanel">
+                <div class="calc-grid">
+                    <div class="card">
+                        <h3>🌡️ Room & Machine Environment</h3>
+                        <p class="placeholder-text">Inputs for Altitude, Temp, RH, and VPD calculations will go here.</p>
+                    </div>
+                    <div class="card">
+                        <h3>⚙️ Room Climate Adjustment Strategy</h3>
+                        <p class="placeholder-text">Equipment recommendations (Heater/Dehumidifier) will go here.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: Quality & Sensory -->
+            <section class="tab-panel" id="panel-quality" role="tabpanel">
                 <div class="card">
-                    <h3>📥 Input Parameters</h3>
-                    <p class="placeholder-text">Inputs for Matrix Class, Weight, Moisture, Thickness, and Exhaust Control will go here.</p>
+                    <h3>🔍 Interactive Sensory Verification</h3>
+                    <p class="placeholder-text">Sensory input dropdowns and diagnosis engine will go here.</p>
                 </div>
                 <div class="card">
-                    <h3>📊 Scientific Results</h3>
-                    <p class="placeholder-text">Yield, Time, and Phase Schedule results will go here.</p>
+                    <h3>👅 Advanced Mouthfeel Profile</h3>
+                    <p class="placeholder-text">Klosse model inputs (Sugar, Fiber, Acid, Fat) and predictions will go here.</p>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- TAB 2: Environment & Airflow -->
-        <section class="tab-panel" id="panel-environment">
-            <div class="calc-grid">
+            <!-- TAB 4: Facility & Hygiene -->
+            <section class="tab-panel" id="panel-hygiene" role="tabpanel">
                 <div class="card">
-                    <h3>🌡️ Room & Machine Environment</h3>
-                    <p class="placeholder-text">Inputs for Altitude, Temp, RH, and VPD calculations will go here.</p>
+                    <h3>🧼 Facility & Worker Hygiene Practice (Codex CAC/RCP 5-1971)</h3>
+                    <p class="placeholder-text">Interactive hygiene checklists will go here.</p>
+                </div>
+            </section>
+
+            <!-- TAB 5: Batch Log & QA -->
+            <section class="tab-panel" id="panel-batchlog" role="tabpanel">
+                <div class="card">
+                    <h3>📋 Batch Processing Log & Post-Mortem</h3>
+                    <p class="placeholder-text">Batch input forms and post-mortem diagnosis will go here.</p>
                 </div>
                 <div class="card">
-                    <h3>⚙️ Room Climate Adjustment Strategy</h3>
-                    <p class="placeholder-text">Equipment recommendations (Heater/Dehumidifier) will go here.</p>
+                    <h3>📚 Saved Batches</h3>
+                    <p class="placeholder-text">Batch history and export buttons will go here.</p>
                 </div>
-            </div>
-        </section>
-
-        <!-- TAB 3: Quality & Sensory -->
-        <section class="tab-panel" id="panel-quality">
-            <div class="card">
-                <h3>🔍 Interactive Sensory Verification</h3>
-                <p class="placeholder-text">Sensory input dropdowns and diagnosis engine will go here.</p>
-            </div>
-            <div class="card">
-                <h3>👅 Advanced Mouthfeel Profile</h3>
-                <p class="placeholder-text">Klosse model inputs (Sugar, Fiber, Acid, Fat) and predictions will go here.</p>
-            </div>
-        </section>
-
-        <!-- TAB 4: Facility & Hygiene -->
-        <section class="tab-panel" id="panel-hygiene">
-            <div class="card">
-                <h3>🧼 Facility & Worker Hygiene Practice (Codex CAC/RCP 5-1971)</h3>
-                <p class="placeholder-text">Interactive hygiene checklists will go here.</p>
-            </div>
-        </section>
-
-        <!-- TAB 5: Batch Log & QA -->
-        <section class="tab-panel" id="panel-batchlog">
-            <div class="card">
-                <h3>📋 Batch Processing Log & Post-Mortem</h3>
-                <p class="placeholder-text">Batch input forms and post-mortem diagnosis will go here.</p>
-            </div>
-            <div class="card">
-                <h3>📚 Saved Batches</h3>
-                <p class="placeholder-text">Batch history and export buttons will go here.</p>
-            </div>
-        </section>
+            </section>
+        </main>
     </div>
 
-    <!-- JavaScript Modules (To be built in Phase 2 & 3) -->
-    <!-- <script src="js/data/matrices.js"></script> -->
-    <!-- <script src="js/core/mass_balance.js"></script> -->
-    <!-- <script src="js/core/psychrometrics.js"></script> -->
-    <!-- <script src="js/core/kinetics.js"></script> -->
-    <!-- <script src="js/ui/planner.js"></script> -->
-    <!-- <script src="js/main.js"></script> -->
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT MODULES (To be built in Phase 2)-->
+    <!-- ========================================== -->
+    <!-- 
+    <script type="module" src="js/data/matrices.js"></script>
+    <script type="module" src="js/core/mass_balance.js"></script>
+    <script type="module" src="js/core/psychrometrics.js"></script>
+    <script type="module" src="js/core/kinetics.js"></script>
+    <script type="module" src="js/core/validation.js"></script>
+    <script type="module" src="js/ui/planner_ui.js"></script>
+    <script type="module" src="js/ui/environment_ui.js"></script>
+    <script type="module" src="js/ui/quality_ui.js"></script>
+    <script type="module" src="js/ui/hygiene_ui.js"></script>
+    <script type="module" src="js/ui/batch_ui.js"></script>
+    <script type="module" src="js/app.js"></script>
+    -->
 
 </body>
 </html>
