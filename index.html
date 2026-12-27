@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Dehydration Science Engine</title>
+    <meta name="description" content="Advanced dehydration planning tool using composite food matrix archetypes, multi-phase kinetics, and international hygiene standards.">
+    <link rel="stylesheet" href="css/dehydration-engine.css">
+</head>
+<body>
+    <!-- Standalone mount container: integrate this #dehydration-engine block into your main website later -->
+    <div id="dehydration-engine">
+        <div class="tool-container">
+            <div class="page-header">
+                <h1>🔬 Universal Dehydration Science Engine</h1>
+                <p>Advanced planning tool using composite food matrix archetypes, multi-phase kinetics, and international hygiene standards.</p>
+            </div>
+
+            <div class="tool-tabs" role="tablist">
+                <button class="tool-tab active" data-tab="planner">🧭 Process Planner</button>
+                <button class="tool-tab" data-tab="environment">🌡️ Environment & Airflow</button>
+                <button class="tool-tab" data-tab="quality">🔍 Quality & Sensory</button>
+                <button class="tool-tab" data-tab="hygiene">🧼 Facility & Hygiene</button>
+                <button class="tool-tab" data-tab="batchlog">📋 Batch Log & QA</button>
+            </div>
+
+            <!-- TAB 1: PROCESS PLANNER -->
+            <div class="tab-panel active" id="panel-planner">
+                <div class="calc-grid">
+                    <div class="card">
+                        <h3>📥 Input Parameters</h3>
+                        
+                        <div class="form-group">
+                            <label for="matrixClass">Composite Food Matrix Archetype (Category)</label>
+                            <select id="matrixClass">
+                                <option value="1">Class 1: High-Moisture, High-Sugar, Acidic (Mango, Apple, Citrus)</option>
+                                <option value="2">Class 2: High-Moisture, High-Sugar, Sub-Acid (Banana, Persimmon, Fig)</option>
+                                <option value="3">Class 3: Very-High-Moisture, Low-Sugar, Acidic (Tomato, Strawberry, Lapsi)</option>
+                                <option value="4">Class 4: Very-High-Moisture, Low-Sugar, Low-Acid (Cucumber, Spinach, Cabbage)</option>
+                                <option value="5">Class 5: Moderate-Moisture, Starch-Dominant (Potato, Cassava, Carrot)</option>
+                                <option value="6">Class 6: Low-Moisture, Aromatic/Oleoresin (Ginger, Turmeric, Herbs, Chili)</option>
+                                <option value="7">Class 7: Non-Plant Cellular / Fungi (Mushroom, Yangben)</option>
+                                <option value="8">Class 8: High-Protein, Pre-Fermented (Masaura, Legumes)</option>
+                            </select>
+                            <div class="hint" id="matrixHint">Selecting a class auto-loads scientific defaults for physics and safety.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="customCropName">Custom Crop Name (Optional)</label>
+                            <input type="text" id="customCropName" placeholder="e.g., Dragon Fruit, Jackfruit...">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="enzymeGate">🛑 Pre-treatment Applied?</label>
+                            <select id="enzymeGate">
+                                <option value="yes">Yes — Applied (Blanching, Citric Acid, Sulfite, etc.)</option>
+                                <option value="no">No — Skipping Pre-treatment</option>
+                            </select>
+                            <div class="hint">Skipping pre-treatment on high-phenol/sugar crops requires a specific initial drying phase to deactivate enzymes.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="initialWeight">Initial Edible Weight (kg) <span style="font-weight:400; font-size:0.8rem;">(Trimmed/prepared; mass balance assumes 0% peel/trim loss)</span></label>
+                            <input type="number" id="initialWeight" value="10" min="0.1" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Initial Moisture Content (Wet Basis %): <span id="mcInitVal" style="font-weight:bold; color:var(--accent);">85%</span></label>
+                            <input type="range" id="mcInit" min="30" max="98" value="85" step="0.5" style="width:100%; accent-color: var(--accent);">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Target Final Moisture (Wet Basis %): <span id="mcFinalVal" style="font-weight:bold; color:var(--accent);">15%</span></label>
+                            <input type="range" id="mcFinal" min="5" max="30" value="15" step="0.5" style="width:100%; accent-color: var(--accent);">
+                            <div class="hint" id="mcFinalHint">Safe storage usually requires &lt; 20% WB.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mcEq">Equilibrium Moisture Content, M<sub>e</sub> (Wet Basis %)</label>
+                            <input type="number" id="mcEq" value="3.5" min="0" max="15" step="0.5">
+                            <div class="hint">Lowest moisture reachable in typical warm dryer air (~10–15% RH). Target must exceed M<sub>e</sub>.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sliceThickness">Slice Thickness (mm)</label>
+                            <input type="number" id="sliceThickness" value="5" min="1" max="50" step="1">
+                        </div>
+
+                        <div class="toggle-group">
+                            <input type="checkbox" id="hasExhaustControl" checked>
+                            <label for="hasExhaustControl">My dehydrator has adjustable air intake/exhaust (Damper/Recirculation)</label>
+                        </div>
+
+                        <div id="phaseBuilder" style="display:block;">
+                            <div class="form-group">
+                                <label for="numPhases">Number of Drying Phases</label>
+                                <select id="numPhases">
+                                    <option value="1">1 Phase (Constant Temperature)</option>
+                                    <option value="2">2 Phases (Standard for High-Sugar)</option>
+                                    <option value="3">3 Phases (Advanced Multi-Stage)</option>
+                                    <option value="4">4 Phases (Complex Protocols like Lapsi/Orange)</option>
+                                </select>
+                            </div>
+                            <div id="phaseInputsContainer"></div>
+                        </div>
+
+                        <button class="btn btn-primary" id="calcKineticsBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">🧮 Calculate Drying Plan</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>📊 Scientific Results</h3>
+                        <div class="result-grid">
+                            <div class="result-card success">
+                                <div class="label">Final Dried Weight</div>
+                                <div class="value" id="resFinalWeight">—</div>
+                                <div class="unit">kg</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="label">Water Removed</div>
+                                <div class="value" id="resWaterRemoved">—</div>
+                                <div class="unit">kg</div>
+                            </div>
+                            <div class="result-card warning">
+                                <div class="label">Yield Percentage</div>
+                                <div class="value" id="resYield">—</div>
+                                <div class="unit">%</div>
+                            </div>
+                            <div class="result-card info">
+                                <div class="label">Total Est. Drying Time</div>
+                                <div class="value" id="resTime">—</div>
+                                <div class="unit">hours</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="label">Min. Evap. Energy</div>
+                                <div class="value" id="resMinEnergy">—</div>
+                                <div class="unit">kWh (100% eff.)</div>
+                            </div>
+                        </div>
+
+                        <div id="phaseSchedule" style="margin-top: 1.5rem;"></div>
+
+                        <div class="recommendation-box" id="kineticsRecommendations">
+                            <h4>💡 Scientific Recommendations</h4>
+                            <ul id="recList">
+                                <li>Run calculations to see personalized recommendations.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: ENVIRONMENT -->
+            <div class="tab-panel" id="panel-environment">
+                <div class="calc-grid">
+                    <div class="card">
+                        <h3>🌡️ Room & Machine Environment</h3>
+                        <div class="form-group">
+                            <label for="altitude">Altitude (meters above sea level)</label>
+                            <input type="number" id="altitude" value="1350" min="0" max="9000" step="10">
+                            <div class="hint">Kathmandu ≈ 1350m, Pokhara ≈ 800m, Terai ≈ 100m</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="ambientTemp">Ambient Outdoor/Room Temperature (°C)</label>
+                            <input type="number" id="ambientTemp" value="25" min="0" max="50" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label for="ambientRH">Ambient Relative Humidity (%)</label>
+                            <input type="number" id="ambientRH" value="60" min="0" max="100" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="targetRoomTemp">Target Drying Room Temperature (°C)</label>
+                            <input type="number" id="targetRoomTemp" value="30" min="15" max="50" step="0.5">
+                        </div>
+                        <button class="btn btn-primary" id="calcEnvBtn" style="width: 100%; justify-content: center;">🌡️ Calculate Air Thirst & Equipment Needs</button>
+                        <div class="result-grid" style="margin-top: 1.5rem;">
+                            <div class="result-card">
+                                <div class="label">Barometric Pressure</div>
+                                <div class="value" id="resPressure">—</div>
+                                <div class="unit">kPa (ISA)</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="label">Dew Point</div>
+                                <div class="value" id="resDewPoint">—</div>
+                                <div class="unit">°C</div>
+                            </div>
+                            <div class="result-card warning">
+                                <div class="label">VPD (at Target Temp)</div>
+                                <div class="value" id="resVPD">—</div>
+                                <div class="unit">kPa (Air Thirst)</div>
+                            </div>
+                            <div class="result-card info">
+                                <div class="label">Heated Air RH</div>
+                                <div class="value" id="resHeatedRH">—</div>
+                                <div class="unit">% (no dehum.)</div>
+                            </div>
+                            <div class="result-card info">
+                                <div class="label">Humidity Ratio (W)</div>
+                                <div class="value" id="resAbsHumidity">—</div>
+                                <div class="unit">g/kg dry air</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="label">Abs. Humidity (ρ<sub>v</sub>)</div>
+                                <div class="value" id="resVolHumidity">—</div>
+                                <div class="unit">g/m³</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>⚙️ Room Climate Adjustment Strategy</h3>
+                        <div id="roomAdvice" class="recommendation-box">
+                            <h4>🏠 Equipment & Action Recommendations</h4>
+                            <ul id="roomList">
+                                <li>Calculate environment to see recommendations.</li>
+                            </ul>
+                        </div>
+                        <div class="info-note" style="margin-top: 1rem;">
+                            <strong>Why this matters:</strong> If room humidity is higher than the equilibrium RH of your drying food, the food will <em>absorb</em> moisture instead of drying. The VPD tells you how "thirsty" your air is. Higher VPD = faster drying.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: QUALITY & SENSORY -->
+            <div class="tab-panel" id="panel-quality">
+                <div class="card">
+                    <h3>🔍 Interactive Sensory Verification</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Input your observations below to get a scientific diagnosis of your product's current state.</p>
+                    <div class="calc-grid">
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">Visual Appearance:</label>
+                            <select id="sensoryVisual">
+                                <option value="uniform">Uniform color, matte surface</option>
+                                <option value="darkened">Darkened / Brown spots</option>
+                                <option value="glossy">Glossy / Wet looking surface</option>
+                                <option value="mold">Visible mold / Fuzzy spots</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">Tactile / Bend Test:</label>
+                            <select id="sensoryTactile">
+                                <option value="springs_back">Springs back slowly (Pliable)</option>
+                                <option value="sticky">Sticky / Leaves moisture on fingers</option>
+                                <option value="brittle">Snaps cleanly (Brittle/Crisp)</option>
+                                <option value="hard_outside">Hard outside, soft inside (Case Hardened)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">Aroma / Smell:</label>
+                            <select id="sensoryAroma">
+                                <option value="pleasant">Concentrated, pleasant fresh aroma</option>
+                                <option value="cooked">Cooked / Burnt sugar smell</option>
+                                <option value="sour">Sour / Fermented / Off-odor</option>
+                                <option value="none">No distinct aroma</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">Jar Test (24h sealed):</label>
+                            <select id="sensoryJar">
+                                <option value="clear">Glass remains clear, no condensation</option>
+                                <option value="foggy">Foggy glass / Condensation droplets</option>
+                                <option value="not_done">Haven't done the jar test yet</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" id="calcSensoryBtn" style="margin-top: 1rem;">🔍 Analyze Sensory Input</button>
+                    <div class="recommendation-box" id="sensoryResult" style="display:none; margin-top: 1rem;">
+                        <h4>🧠 Sensory Diagnosis</h4>
+                        <p id="sensoryText"></p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>👅 Advanced Mouthfeel Profile (Klosse & Szczesniak Models)</h3>
+                    <div class="calc-grid">
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">Sugar / Soluble Solids Content:</label>
+                            <select id="sugarLevel">
+                                <option value="low">Low (Most Vegetables, Herbs)</option>
+                                <option value="medium" selected>Medium (Apples, Pears, Mango)</option>
+                                <option value="high">High (Dates, Figs, Grapes, Lapsi)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">Fiber / Starch / Cell Wall Type:</label>
+                            <select id="fiberLevel">
+                                <option value="low">Low (Peeled fruits, Juicy flesh)</option>
+                                <option value="medium" selected>Medium (Roots, Flesh with some fiber)</option>
+                                <option value="high">High (Skins, Seeds, Leaves, Spices, Fungi)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">Acidity / Tannin Level:</label>
+                            <select id="acidLevel">
+                                <option value="low">Low (Sweet fruits, Roots)</option>
+                                <option value="medium" selected>Medium (Most fruits)</option>
+                                <option value="high">High (Lapsi, Amla, Timbur, Citrus)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">Fat / Oil Content:</label>
+                            <select id="fatLevel">
+                                <option value="low" selected>Low (Most fruits & vegetables)</option>
+                                <option value="medium">Medium (Nuts, Seeds, Coconut)</option>
+                                <option value="high">High (Olives, Avocado, Oil seeds)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" id="calcMouthfeelBtn" style="margin-top: 1rem;">Predict Mouthfeel</button>
+                    <div class="recommendation-box" id="mouthfeelResult" style="display:none; margin-top: 1rem;">
+                        <h4>🧠 Predicted Sensory Experience</h4>
+                        <p id="mouthfeelText"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: FACILITY & HYGIENE -->
+            <div class="tab-panel" id="panel-hygiene">
+                <div class="card">
+                    <h3>🧼 Facility & Worker Hygiene Practice (Codex CAC/RCP 5-1971)</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Use this checklist to ensure your processing facility meets international standards for dehydrated fruits, vegetables, and edible fungi. Check off items as you verify them in your facility.</p>
+                    
+                    <div class="hygiene-section">
+                        <h4>1. Personal Hygiene & Health</h4>
+                        <div class="checklist-item"><input type="checkbox" id="hyg1"><label for="hyg1">Workers maintain high personal cleanliness and wear clean, light-colored uniforms/smocks.<span class="desc">Light colors make stains and spills immediately visible.</span></label></div>
+                        <div class="checklist-item"><input type="checkbox" id="hyg2"><label for="hyg2">Hairnets and beard nets are worn by all personnel in processing areas.<span class="desc">Prevents hair contamination of the dried product.</span></label></div>
+                        <div class="checklist-item"><input type="checkbox" id="hyg3"><label for="hyg3">Hand-washing stations with warm potable water, soap, and single-use towels are accessible.<span class="desc">Must be in full view of the processing floor. Workers must wash hands before handling food, after using the toilet, and after touching cuts/sores.</span></label></div>
+                        <div class="checklist-item"><input type="checkbox" id="hyg4"><label for="hyg4">Workers with infected wounds, sores, diarrhea, or known infectious diseases are excluded from food handling.<span class="desc">Minor cuts on hands must be covered with a waterproof dressing and a glove.</span></label></div>
+                        <div class="checklist-item"><input type="checkbox" id="hyg5"><label for="hyg5">Spitting, eating, chewing gum, and smoking are strictly prohibited in food handling areas.</label></div>
+                    </div>
+
+                    <div class="hygiene-section">
+                        <h4>2. Facility Sanitation & Pest Control</h4>
+                        <div class="checklist-item"><input type="checkbox" id="hyg6"><label for="hyg6">Building is free of objectionable odors, smoke, dust, and air-borne pollutants.<span class="desc">In high-pollution areas, air filters must be used on dryer intakes.</span></label></div>
+                        <div class="checklist-item"><input type="checkbox" id="hyg7"><label for="hyg7">Raw material receiving areas are physically separated from finished product packaging areas.<span class="desc">Prevents cross-contamination from dirt/pests on raw crops.</span></label></div>
+                        <div class="checklist-item"><input type="checkbox" id="hyg8"><label for="hyg8">Effective measures are in place to exclude insects, rodents, birds, and domestic animals.</label></div>
+                        <div class="checklist-item"><input type="checkbox" id="hyg9"><label for="hyg9">Toilet rooms do not open directly into food handling areas and have self-closing doors.</label></div>
+                        <div class="checklist-item"><input type="checkbox" id="hyg10"><label for="hyg10">Waste materials are removed continuously from the working area during operation.</label></div>
+                    </div>
+
+                    <div class="hygiene-section">
+                        <h4>3. Equipment & Water Quality</h4>
+                        <div class="checklist-item"><input type="checkbox" id="hyg11"><label for="hyg11">All food-contact surfaces are smooth, non-toxic, corrosion-resistant (e.g., SUS304 Stainless Steel), and free from pits/crevices.</label></div>
+                        <div class="checklist-item"><input type="checkbox" id="hyg12"><label for="hyg12">An ample supply of potable (drinkable) hot and cold water is available for washing and sanitizing.</label></div>
+                        <div class="checklist-item"><input type="checkbox" id="hyg13"><label for="hyg13">Detergents and disinfectants are appropriate for food use and stored separately from food products.</label></div>
+                        <div class="checklist-item"><input type="checkbox" id="hyg14"><label for="hyg14">Dryer equipment is constructed so that the product cannot be adversely affected by the drying medium (e.g., no exhaust fumes from gas heaters entering the chamber).</label></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: BATCH LOG -->
+            <div class="tab-panel" id="panel-batchlog">
+                <div class="card">
+                    <h3>📋 Batch Processing Log & Post-Mortem</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Record your actual results. The tool will compare them against predictions and provide a diagnosis. <strong>Note:</strong> The diagnosis is for your immediate review and is NOT saved to the permanent log history.</p>
+                    
+                    <div class="calc-grid">
+                        <div class="form-group">
+                            <label for="logCropName">Crop Name</label>
+                            <input type="text" id="logCropName" placeholder="e.g., Mango Slices">
+                        </div>
+                        <div class="form-group">
+                            <label for="logInitialWeight">Initial Weight (kg)</label>
+                            <input type="number" id="logInitialWeight" placeholder="e.g., 10" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="logFinalWeight">Actual Final Weight (kg)</label>
+                            <input type="number" id="logFinalWeight" placeholder="e.g., 1.2" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label for="logActualTime">Actual Drying Time (Hours)</label>
+                            <input type="number" id="logActualTime" placeholder="e.g., 14" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label for="logTemp">Actual Drying Temp (°C)</label>
+                            <input type="number" id="logTemp" placeholder="e.g., 55" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="logThickness">Actual Slice Thickness (mm)</label>
+                            <input type="number" id="logThickness" placeholder="e.g., 5" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="logEnergy">Actual Energy Consumed (kWh)</label>
+                            <input type="number" id="logEnergy" placeholder="e.g., 45" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="logRoomRH">Room RH During Drying (%)</label>
+                            <input type="number" id="logRoomRH" placeholder="e.g., 55" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="logPreTreatment">Pre-treatment Used</label>
+                            <select id="logPreTreatment">
+                                <option value="none">None</option>
+                                <option value="blanching">Steam Blanching</option>
+                                <option value="citric">Citric Acid Dip</option>
+                                <option value="ascorbic">Ascorbic Acid Dip</option>
+                                <option value="sulfite">Sulfite Dip</option>
+                                <option value="sugar">Sugar Osmosis</option>
+                                <option value="salt">Salt Brine</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="logFinalTexture">Final Texture / Mouthfeel</label>
+                            <select id="logFinalTexture">
+                                <option value="perfect">Perfect (As desired)</option>
+                                <option value="sticky">Sticky / Soggy / Under-dried</option>
+                                <option value="brittle">Too Brittle / Burnt / Over-dried</option>
+                                <option value="casehardened">Case Hardened (dry outside, wet inside)</option>
+                                <option value="moldy">Moldy / Spoiled</option>
+                                <option value="discolored">Discolored / Browned</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="logQualityGrade">Quality Grade</label>
+                            <select id="logQualityGrade">
+                                <option value="A">Grade A — Export/Premium</option>
+                                <option value="B">Grade B — Good quality</option>
+                                <option value="C">Grade C — Acceptable</option>
+                                <option value="D">Grade D — Below standard</option>
+                                <option value="F">Grade F — Rejected</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="logNotes">Notes / Observations</label>
+                            <textarea id="logNotes" rows="3" placeholder="Any observations, issues, or learnings from this batch..."></textarea>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="saveBatchBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">💾 Save Batch & Analyze</button>
+                    
+                    <div id="troubleshootResult" class="recommendation-box" style="display:none; margin-top: 1.5rem;">
+                        <h4>🔍 Post-Mortem Diagnosis (Not Saved to Log)</h4>
+                        <p id="troubleshootText"></p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📚 Saved Batches</h3>
+                    <div id="batchLogList">
+                        <div style="text-align:center; color:var(--text-secondary); padding:2rem;">No batches saved yet.</div>
+                    </div>
+                    <div style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button class="btn btn-secondary" id="exportBatchLog">📥 Export All Batches (CSV)</button>
+                        <button class="btn btn-secondary" id="exportBatchJSON">📦 Export All Batches (JSON)</button>
+                        <button class="btn btn-danger" id="clearBatchLog">🗑️ Clear All</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="toast" class="toast"></div>
+
+        <footer style="text-align: center; padding: 2rem; color: var(--text-secondary); font-size: 0.9rem; border-top: 1px solid var(--border); margin-top: 2rem;">
+            <p>&copy; <span id="currentYear"></span> Universal Dehydration Science Engine. Built from peer-reviewed food science and field-tested protocols.</p>
+        </footer>
+    </div>
+
+    <script type="module" src="js/dehydration-engine-ui.js"></script>
+</body>
+</html>
