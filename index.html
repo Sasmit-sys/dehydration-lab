@@ -159,76 +159,74 @@
                 </div>
             </div>
 
-            <!-- TAB 2: ENVIRONMENT -->
-            <div class="tab-panel" id="panel-environment">
-                <div class="calc-grid">
-                    <div class="card">
-                        <h3>🌡️ Room & Machine Environment</h3>
-                        <div class="form-group">
-                            <label for="altitude">Altitude (meters above sea level)</label>
-                            <input type="number" id="altitude" value="1350" min="0" max="9000" step="10">
-                            <div class="hint">Kathmandu ≈ 1350m, Pokhara ≈ 800m, Terai ≈ 100m</div>
-                        </div>
-                        <div class="form-group">
-                            <label for="ambientTemp">Ambient Outdoor/Room Temperature (°C)</label>
-                            <input type="number" id="ambientTemp" value="25" min="0" max="50" step="0.5">
-                        </div>
-                        <div class="form-group">
-                            <label for="ambientRH">Ambient Relative Humidity (%)</label>
-                            <input type="number" id="ambientRH" value="60" min="0" max="100" step="1">
-                        </div>
-                        <div class="form-group">
-                            <label for="targetRoomTemp">Target Drying Room Temperature (°C)</label>
-                            <input type="number" id="targetRoomTemp" value="30" min="15" max="50" step="0.5">
-                        </div>
-                        <button class="btn btn-primary" id="calcEnvBtn" style="width: 100%; justify-content: center;">🌡️ Calculate Air Thirst & Equipment Needs</button>
-                        <div class="result-grid" style="margin-top: 1.5rem;">
-                            <div class="result-card">
-                                <div class="label">Barometric Pressure</div>
-                                <div class="value" id="resPressure">—</div>
-                                <div class="unit">kPa (ISA)</div>
-                            </div>
-                            <div class="result-card">
-                                <div class="label">Dew Point</div>
-                                <div class="value" id="resDewPoint">—</div>
-                                <div class="unit">°C</div>
-                            </div>
-                            <div class="result-card warning">
-                                <div class="label">VPD (at Target Temp)</div>
-                                <div class="value" id="resVPD">—</div>
-                                <div class="unit">kPa (Air Thirst)</div>
-                            </div>
-                            <div class="result-card info">
-                                <div class="label">Heated Air RH</div>
-                                <div class="value" id="resHeatedRH">—</div>
-                                <div class="unit">% (no dehum.)</div>
-                            </div>
-                            <div class="result-card info">
-                                <div class="label">Humidity Ratio (W)</div>
-                                <div class="value" id="resAbsHumidity">—</div>
-                                <div class="unit">g/kg dry air</div>
-                            </div>
-                            <div class="result-card">
-                                <div class="label">Abs. Humidity (ρ<sub>v</sub>)</div>
-                                <div class="value" id="resVolHumidity">—</div>
-                                <div class="unit">g/m³</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card">
-                        <h3>⚙️ Room Climate Adjustment Strategy</h3>
-                        <div id="roomAdvice" class="recommendation-box">
-                            <h4>🏠 Equipment & Action Recommendations</h4>
-                            <ul id="roomList">
-                                <li>Calculate environment to see recommendations.</li>
-                            </ul>
-                        </div>
-                        <div class="info-note" style="margin-top: 1rem;">
-                            <strong>Why this matters:</strong> If room humidity is higher than the equilibrium RH of your drying food, the food will <em>absorb</em> moisture instead of drying. The VPD tells you how "thirsty" your air is. Higher VPD = faster drying.
-                        </div>
-                    </div>
+<!-- TAB 2: ENVIRONMENT -->
+<div class="tab-panel" id="panel-environment">
+    <div class="calc-grid">
+        <div class="card">
+            <h3>🌡️ Drying Room Conditions</h3>
+            <div class="form-group">
+                <label for="altitude">Altitude (meters above sea level)</label>
+                <input type="number" id="altitude" value="1350" min="0" max="9000" step="10">
+                <div class="hint">Kathmandu ≈ 1350m, Pokhara ≈ 800m, Terai ≈ 100m</div>
+            </div>
+            <div class="form-group">
+                <label for="roomTemp">Drying Room Temperature (°C)</label>
+                <input type="number" id="roomTemp" value="45" min="20" max="80" step="0.5">
+                <div class="hint">Current temperature inside your drying room (measure with a thermometer).</div>
+            </div>
+            <div class="form-group">
+                <label for="roomRH">Drying Room Relative Humidity (%)</label>
+                <input type="number" id="roomRH" value="40" min="0" max="100" step="1">
+                <div class="hint">Current humidity inside your drying room (measure with a hygrometer).</div>
+            </div>
+            <button class="btn btn-primary" id="calcEnvBtn" style="width: 100%; justify-content: center;">🌡️ Analyze Room Air Thirst</button>
+            <div class="result-grid" style="margin-top: 1.5rem;">
+                <div class="result-card">
+                    <div class="label">Barometric Pressure</div>
+                    <div class="value" id="resPressure">—</div>
+                    <div class="unit">kPa</div>
+                </div>
+                <div class="result-card">
+                    <div class="label">Dew Point</div>
+                    <div class="value" id="resDewPoint">—</div>
+                    <div class="unit">°C</div>
+                </div>
+                <div class="result-card warning">
+                    <div class="label">VPD (Air Thirst)</div>
+                    <div class="value" id="resVPD">—</div>
+                    <div class="unit">kPa</div>
+                </div>
+                <div class="result-card info">
+                    <div class="label">Humidity Ratio (W)</div>
+                    <div class="value" id="resAbsHumidity">—</div>
+                    <div class="unit">g/kg dry air</div>
+                </div>
+                <div class="result-card">
+                    <div class="label">Abs. Humidity (ρ<sub>v</sub>)</div>
+                    <div class="value" id="resVolHumidity">—</div>
+                    <div class="unit">g/m³</div>
+                </div>
+                <div class="result-card">
+                    <div class="label">Specific Enthalpy</div>
+                    <div class="value" id="resEnthalpy">—</div>
+                    <div class="unit">kJ/kg</div>
                 </div>
             </div>
+        </div>
+        <div class="card">
+            <h3>⚙️ Equipment Recommendations</h3>
+            <div id="roomAdvice" class="recommendation-box">
+                <h4>🏠 What You Can Do (Pick ONE)</h4>
+                <ul id="roomList">
+                    <li>Enter your drying room conditions to see recommendations.</li>
+                </ul>
+            </div>
+            <div class="info-note" style="margin-top: 1rem;">
+                <strong>Why this matters:</strong> The VPD (Vapor Pressure Deficit) tells you how "thirsty" your drying room air is. Higher VPD = faster drying. If VPD is too low, your food will dry very slowly or may even re-absorb moisture. You don't need all the equipment below — just ONE solution can fix the problem.
+            </div>
+        </div>
+    </div>
+</div>
 
             <!-- TAB 3: QUALITY & SENSORY -->
             <div class="tab-panel" id="panel-quality">
