@@ -78,7 +78,12 @@
                         <div class="form-group">
                             <label for="mcEq">Equilibrium Moisture Content, M<sub>e</sub> (Wet Basis %)</label>
                             <input type="number" id="mcEq" value="3.5" min="0" max="15" step="0.5">
-                            <div class="hint">Lowest moisture reachable in typical warm dryer air (~10–15% RH). Target must exceed M<sub>e</sub>.</div>
+                            <div class="hint">
+                                <strong>What is this?</strong> The lowest moisture level your product can reach in your current drying environment. 
+                                Below this point, the food stops drying and may start re-absorbing moisture from the air.<br>
+                                <strong>Default values:</strong> Auto-filled based on your selected food matrix (typically 2.5–4.0% for most foods in warm, dry air).<br>
+                                <strong>When to change:</strong> Only adjust if you know your room humidity is very high (>60% RH) or very low (<30% RH), or if you have lab-measured sorption data for your specific crop.
+                            </div>
                         </div>
 
                         <div class="form-group">
