@@ -1,4 +1,4 @@
-name: CI
+name: CI Tests
 
 on:
   push:
@@ -16,7 +16,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '20'
+
+      - name: List files (for debugging)
+        run: ls -la && ls -la js/ && ls -la tests/
 
       - name: Run automated tests
         run: node --test tests/engine.test.mjs
