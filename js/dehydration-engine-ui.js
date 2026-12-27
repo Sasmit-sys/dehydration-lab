@@ -1,29 +1,77 @@
 // js/dehydration-engine-ui.js
 import { CONSTANTS, Physics } from './dehydration-engine-math.js';
-import { MATRIX_CLASSES } from './dehydration-engine-data.js'; // <-- Direct import, no fetch needed
+import { MATRIX_CLASSES } from './dehydration-engine-data.js';
 
 const root = document.getElementById('dehydration-engine');
 
 export function initDehydrationEngine() {
-    if (!root) return;
+    if (!root) {
+        console.error('Dehydration Engine: #dehydration-engine container not found.');
+        return;
+    }
 
-    // 1. Initialize Matrix Data (Synchronous, no fetch errors)
-    populateMatrixDropdown(MATRIX_CLASSES);
+    console.log('Dehydration Engine initializing...');
 
-    // 2. Bind Tab Switching
-    const tabs = root.querySelectorAll('.tool-tab');
-    const panels = root.querySelectorAll('.tab-panel');
-    tabs.forEach(tab => {
+    populateMatrixDropdown();
+    bindTabSwitching();
+    bindExhaustToggle();
+    bindPhaseBuilder();
+    bindCalculationButtons();
+    renderPhaseInputs();
+    renderBatchLogList();
+
+    console.log('Dehydration Engine initialized successfully.');
+}
+
+function populateMatrixDropdown() {
+    const select = root.querySelector('#matrixClass');
+    if (!select) {
+        console.error('Matrix dropdown not found');
+        return;
+    }
+
+    select.innerHTML = '';
+    for (const [key, value] of Object.entries(MATRIX_CLASSES)) {
+        const option = document.createElement('option');
+        option.value = key;
+        option.textContent = `Class ${key}: ${value.name}`;
+        select.appendChild(option);
+    }
+
+    select.addEventListener('change', () => {
+        const matrix = MATRIX_CLASSES[select.value];
+        if (!matrix) return;
+
+        const mcInit = root.querySelector('#mcInit');
+        const mcInitVal = root.querySelector('#mcInitVal');
+        const mcFinal = root.querySelector('#mcFinal');
+        const mcFinalVal = root.querySelector('#mcFinalVal');
+        const mcEq = root.querySelector('#mcEq');
+        const mcFinalHint = root.querySelector('#mcFinalHint');
+
+        if (mcInit) mcInit.value = matrix.defaultMC;
+        if (mcInitVal) mcInitVal.textContent = matrix.defaultMC + '%';
+        if (mcFinal) mcFinal.value = matrix.smc_max - 2;
+        if (mcFinalVal) mcFinalVal.textContent = (matrix.smc_max - 2) + '%';
+        if (mcEq) mcEq.value = matrix.eq_mc_wb;
+        if (mcFinalHint) mcFinalHint.textContent = `Safe storage for this category requires ≤ ${matrix.smc_max}% WB.`;
+    });
+}
+
+function bindTabSwitching() {
+    root.querySelectorAll('.tool-tab').forEach(tab => {
         tab.addEventListener('click', () => {
-            tabs.forEach(t => t.classList.remove('active'));
-            panels.forEach(p => p.classList.remove('active'));
+            root.querySelectorAll('.tool-tab').forEach(t => t.classList.remove('active'));
+            root.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
             tab.classList.add('active');
             const targetId = tab.getAttribute('data-tab');
-            root.querySelector(`#panel-${targetId}`).classList.add('active');
+            const panel = root.querySelector(`#panel-${targetId}`);
+            if (panel) panel.classList.add('active');
         });
     });
+}
 
-    // 3. Bind Exhaust Control Toggle
+function bindExhaustToggle() {
     const exhaustControl = root.querySelector('#hasExhaustControl');
     const phaseBuilder = root.querySelector('#phaseBuilder');
     if (exhaustControl && phaseBuilder) {
@@ -31,15 +79,16 @@ export function initDehydrationEngine() {
             phaseBuilder.style.display = e.target.checked ? 'block' : 'none';
         });
     }
+}
 
-    // 4. Bind Phase Builder Dropdown
+function bindPhaseBuilder() {
     const numPhasesSelect = root.querySelector('#numPhases');
     if (numPhasesSelect) {
         numPhasesSelect.addEventListener('change', renderPhaseInputs);
-        renderPhaseInputs(); // Initial render
     }
+}
 
-    // 5. Bind Calculate Buttons
+function bindCalculationButtons() {
     const calcBtn = root.querySelector('#calcKineticsBtn');
     if (calcBtn) calcBtn.addEventListener('click', runCalculation);
 
@@ -63,54 +112,33 @@ export function initDehydrationEngine() {
 
     const clearBatchBtn = root.querySelector('#clearBatchLog');
     if (clearBatchBtn) clearBatchBtn.addEventListener('click', clearBatchLog);
-
-    // Initial render of saved batches
-    renderBatchLogList();
-}
-
-function populateMatrixDropdown(data) {
-    const select = root.querySelector('#matrixClass');
-    if (!select) return;
-    select.innerHTML = '';
-    for (const [key, value] of Object.entries(data)) {
-        const option = document.createElement('option');
-        option.value = key;
-        option.textContent = `Class ${key}: ${value.name}`;
-        select.appendChild(option);
-    }
-    
-    // Auto-fill defaults on change
-    select.addEventListener('change', () => {
-        const matrix = data[select.value];
-        if (!matrix) return;
-        root.querySelector('#mcInit').value = matrix.defaultMC;
-        root.querySelector('#mcInitVal').textContent = matrix.defaultMC + '%';
-        root.querySelector('#mcFinal').value = matrix.smc_max - 2; // Slightly below max for safety
-        root.querySelector('#mcFinalVal').textContent = (matrix.smc_max - 2) + '%';
-        root.querySelector('#mcEq').value = matrix.eq_mc_wb;
-        root.querySelector('#mcFinalHint').textContent = `Safe storage for this category requires ≤ ${matrix.smc_max}% WB.`;
-    });
 }
 
 function renderPhaseInputs() {
-    const num = parseInt(root.querySelector('#numPhases').value);
+    const numPhasesSelect = root.querySelector('#numPhases');
+    if (!numPhasesSelect) return;
+
+    const num = parseInt(numPhasesSelect.value);
     const container = root.querySelector('#phaseInputsContainer');
     if (!container) return;
-    
+
     let html = '';
     for (let i = 1; i <= num; i++) {
         let defaultTemp = 55;
         let defaultDamper = 50;
-        
-        const enzymeGate = root.querySelector('#enzymeGate').value;
-        // CRITICAL FIX: If no pretreatment, Phase 1 needs high temp and CLOSED exhaust (25% open = 75% recirculation)
-        // to trap heat and raise product core temp > 60°C to denature enzymes.
-        if (i === 1 && enzymeGate === 'no') {
+        let defaultDuration = 4;
+
+        const enzymeGate = root.querySelector('#enzymeGate');
+        const enzymeGateValue = enzymeGate ? enzymeGate.value : 'yes';
+
+        if (i === 1 && enzymeGateValue === 'no') {
             defaultTemp = 65;
-            defaultDamper = 25; 
+            defaultDamper = 25;
+            defaultDuration = 2;
         } else if (i === num) {
-            defaultTemp = 45; // Finishing phase to prevent Maillard browning
+            defaultTemp = 45;
             defaultDamper = 75;
+            defaultDuration = 3;
         }
 
         html += `
@@ -119,46 +147,46 @@ function renderPhaseInputs() {
                 <div class="phase-grid">
                     <div class="form-group" style="margin:0;">
                         <label>Temp (°C)</label>
-                        <input type="number" class="phase-temp" value="${defaultTemp}" min="30" max="90">
+                        <input type="number" class="phase-temp" value="${defaultTemp}" min="30" max="90" step="1">
                     </div>
                     <div class="form-group" style="margin:0;">
-                        <label>Duration (%)</label>
-                        <input type="number" class="phase-duration" value="${Math.round(100/num)}" min="1" max="100">
+                        <label>Duration (hours)</label>
+                        <input type="number" class="phase-duration" value="${defaultDuration}" min="0.5" max="24" step="0.5">
                     </div>
                     <div class="form-group" style="margin:0;">
-                        <label>Exhaust Open (%)</label>
-                        <select class="phase-damper">
-                            <option value="100">100% (Max airflow)</option>
-                            <option value="75">75%</option>
-                            <option value="50" ${defaultDamper === 50 ? 'selected' : ''}>50%</option>
-                            <option value="25" ${defaultDamper === 25 ? 'selected' : ''}>25% (75% recirculation)</option>
-                            <option value="0">0% (100% recirculation)</option>
-                        </select>
+                        <label>Exhaust: <span class="exhaust-value">${defaultDamper}%</span> Open</label>
+                        <input type="range" class="phase-damper" min="0" max="100" value="${defaultDamper}" step="5" 
+                               style="width: 100%; accent-color: var(--accent);">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                            <span>Closed (0%)</span>
+                            <span>Open (100%)</span>
+                        </div>
                     </div>
                 </div>
             </div>
         `;
     }
     container.innerHTML = html;
+
+    container.querySelectorAll('.phase-damper').forEach(slider => {
+        slider.addEventListener('input', (e) => {
+            const valueSpan = e.target.closest('.form-group').querySelector('.exhaust-value');
+            if (valueSpan) {
+                valueSpan.textContent = e.target.value + '%';
+            }
+        });
+    });
 }
 
 function runCalculation() {
     try {
-        // ... gather all variables ...
-        const mcEq = parseFloat(root.querySelector('#mcEq').value);
-        const finalMC = parseFloat(root.querySelector('#mcFinal').value);
-        
-        // Add this safety check
-        if (finalMC <= mcEq) {
-            const proceed = confirm(
-                `⚠️ Warning: Your Target Final Moisture (${finalMC}%) is lower than the Equilibrium Moisture (${mcEq}%).\n\n` +
-                `The product will likely not reach this dryness and may re-absorb moisture from the air.\n\n` +
-                `Do you want to continue anyway?`
-            );
-            if (!proceed) return;
-        }
         const classId = root.querySelector('#matrixClass').value;
-        const matrix = MATRIX_CLASSES[classId]; // <-- Direct access, no matrixData variable needed
+        const matrix = MATRIX_CLASSES[classId];
+        if (!matrix) {
+            alert('Please select a matrix class');
+            return;
+        }
+
         const cropName = root.querySelector('#customCropName').value.trim() || matrix.name;
         const enzymeGate = root.querySelector('#enzymeGate').value;
         const initWeight = parseFloat(root.querySelector('#initialWeight').value);
@@ -168,32 +196,35 @@ function runCalculation() {
         const thickness = parseFloat(root.querySelector('#sliceThickness').value);
         const hasExhaust = root.querySelector('#hasExhaustControl').checked;
 
-        // 1. Mass Balance
+        if (finalMC <= mcEq) {
+            alert(`⚠️ Warning: Your Target Final Moisture (${finalMC}%) is lower than the Equilibrium Moisture (${mcEq}%).\n\nThe product will likely not reach this dryness. Please raise your target moisture.`);
+            return;
+        }
+
         const yieldData = Physics.calculateYield(initWeight, initMC, finalMC);
 
-        // 2. Kinetics & Phase Schedule
         let totalTime = 0;
         let scheduleHtml = '';
+        let actualFinalMC = initMC;
         let phases = [];
 
         if (!hasExhaust) {
-            // Fallback single phase if no exhaust control
             const kEff = Physics.effectiveRateConstant(matrix.k_base, thickness, 55, matrix.ea_kj_mol);
             totalTime = Physics.calculateTime(initMC, finalMC, kEff, 1, 1, mcEq);
-            scheduleHtml = `<div class="recommendation-box" style="border-color: var(--warning); background: rgba(245, 158, 11, 0.05);"><h4 style="color: var(--warning);">⚠️ Fixed Exhaust Limitation</h4><p>Without adjustable exhaust, you cannot trap heat for enzyme deactivation. Drying time is estimated at <strong>${totalTime.toFixed(1)} hours</strong> at a constant 55°C. <strong>Recommendation:</strong> You MUST use chemical pre-treatment to prevent browning.</p></div>`;
+            actualFinalMC = finalMC;
+            scheduleHtml = `<div class="recommendation-box" style="border-color: var(--warning); background: rgba(245, 158, 11, 0.05);"><h4 style="color: var(--warning);">⚠️ Fixed Exhaust Limitation</h4><p>Without adjustable exhaust, you cannot trap heat for enzyme neutralization. Estimated drying time: <strong>${totalTime.toFixed(1)} hours</strong> at 55°C. <strong>Recommendation:</strong> Use chemical pre-treatment to prevent browning.</p></div>`;
         } else {
             const phaseElements = root.querySelectorAll('.phase-card');
             phaseElements.forEach(el => {
                 phases.push({
                     tempC: parseFloat(el.querySelector('.phase-temp').value),
-                    durationPct: parseFloat(el.querySelector('.phase-duration').value),
+                    durationHours: parseFloat(el.querySelector('.phase-duration').value),
                     damper: el.querySelector('.phase-damper').value
                 });
             });
 
             const scheduleData = Physics.calculateMultiPhaseSchedule({
                 mc0_wb: initMC,
-                mcFinal_wb: finalMC,
                 me_wb: mcEq,
                 kRef: matrix.k_base,
                 thicknessMm: thickness,
@@ -202,7 +233,8 @@ function runCalculation() {
             });
 
             totalTime = scheduleData.totalTime;
-            
+            actualFinalMC = scheduleData.finalMcWb;
+
             scheduleHtml = `<h4 style="color: var(--accent); margin-bottom: 0.75rem;">📋 Multi-Phase Drying Schedule</h4>`;
             scheduleData.schedule.forEach((p, i) => {
                 scheduleHtml += `
@@ -210,19 +242,27 @@ function runCalculation() {
                         <h5>Phase ${i + 1}</h5>
                         <div class="phase-grid">
                             <div><strong>Temp:</strong> ${p.tempC}°C</div>
-                            <div><strong>Duration:</strong> ${p.timeHours.toFixed(1)} hrs</div>
+                            <div><strong>Duration:</strong> ${p.durationHours} hrs</div>
                             <div><strong>Exhaust:</strong> ${p.damper}% Open</div>
-                            <div><strong>Moisture Drop:</strong> ${p.startMcWb.toFixed(1)}% → ${p.endMcWb.toFixed(1)}%</div>
+                            <div><strong>Moisture:</strong> ${p.startMcWb.toFixed(1)}% → ${p.endMcWb.toFixed(1)}%</div>
                         </div>
                     </div>
                 `;
             });
+
+            if (Math.abs(actualFinalMC - finalMC) > 0.5) {
+                scheduleHtml += `
+                    <div class="recommendation-box" style="border-color: var(--warning); background: rgba(245, 158, 11, 0.05); margin-top: 1rem;">
+                        <h4 style="color: var(--warning);">⚠️ Target Moisture Not Achieved</h4>
+                        <p>Your phase schedule will result in <strong>${actualFinalMC.toFixed(1)}%</strong> moisture, but your target is <strong>${finalMC}%</strong>.</p>
+                        <p><strong>Suggestion:</strong> Adjust phase durations or temperatures to reach your target.</p>
+                    </div>
+                `;
+            }
         }
 
-        // 3. Energy
         const minEnergy = Physics.theoreticalMinEnergyKwh(yieldData.waterRemoved, 55);
 
-        // 4. Update DOM Results
         root.querySelector('#resFinalWeight').textContent = yieldData.finalWeight.toFixed(2);
         root.querySelector('#resWaterRemoved').textContent = yieldData.waterRemoved.toFixed(2);
         root.querySelector('#resYield').textContent = yieldData.yieldPct.toFixed(1);
@@ -230,26 +270,19 @@ function runCalculation() {
         root.querySelector('#resMinEnergy').textContent = minEnergy.toFixed(1);
         root.querySelector('#phaseSchedule').innerHTML = scheduleHtml;
 
-        // 5. Validation & Recommendations
         const alertsDiv = root.querySelector('#kineticsRecommendations');
         let recs = [];
 
-        // SMC Check
         if (finalMC > matrix.smc_max) {
             recs.push(`🚨 <strong>Safety Warning:</strong> Target moisture (${finalMC}%) exceeds the Safe Moisture Content limit (${matrix.smc_max}%) for this matrix class. High risk of microbial spoilage.`);
         }
 
-        // Enzyme Risk Check (Using EXACT requested phrasing)
         if (enzymeGate === 'no' && (matrix.name.includes('High-Sugar') || matrix.name.includes('Very-High-Moisture, Low-Sugar, Low-Acid'))) {
             recs.push(`⚠️ <strong>Pretreatment Not Verified:</strong> For this crop category, skipping pretreatment carries a high risk of browning. <strong>Recommendation:</strong> At the start, dry with high temperature with exhaust closed or 20-25% open for 1-2 hours to allow the product core to reach >60°C.`);
         }
 
-        // Category-specific physics warnings
         if (matrix.name.includes('Starch-Dominant') && thickness > 6) {
             recs.push(`🥔 <strong>Starch Gelatinization Risk:</strong> Slices thicker than 6mm may trap water if overheated. Keep uniform thin slicing (3-5mm) and do not exceed 65°C.`);
-        }
-        if (matrix.name.includes('Aromatic') && parseFloat(root.querySelector('.phase-temp')?.value || 55) > 45) {
-            recs.push(`🌿 <strong>Volatile Oil Loss:</strong> High heat evaporates flavor compounds. Keep temperature below 42°C for delicate leaves/petals.`);
         }
 
         if (recs.length === 0) {
@@ -417,7 +450,6 @@ function saveBatchLog() {
     const predictedTime = parseFloat(root.querySelector('#resTime').textContent) || actualTime;
     const predictedYield = parseFloat(root.querySelector('#resYield').textContent) || actualYield;
 
-    // Generate Diagnosis (SHOWN ON SCREEN ONLY, NOT SAVED)
     let diagnosis = '';
     const timeRatio = actualTime / predictedTime;
     const yieldRatio = actualYield / predictedYield;
@@ -433,13 +465,11 @@ function saveBatchLog() {
     else if (yieldRatio < 0.8) diagnosis = `📊 <strong>Lower Yield Than Expected:</strong> Actual yield ${actualYield.toFixed(1)}% vs predicted ${predictedYield.toFixed(1)}%. Product may be over-dried, or there was significant waste during preparation.`;
     else diagnosis = '✅ <strong>Successful Batch:</strong> Results align with scientific predictions. Maintain these parameters for future runs.';
 
-    // Show diagnosis on screen
     const troubleshootDiv = root.querySelector('#troubleshootResult');
     troubleshootDiv.style.display = 'block';
     troubleshootDiv.querySelector('#troubleshootText').innerHTML = diagnosis;
     troubleshootDiv.className = 'recommendation-box ' + (texture === 'moldy' || texture === 'casehardened' ? 'danger' : texture === 'perfect' ? 'success' : '');
 
-    // Save RAW DATA ONLY (Diagnosis is intentionally excluded)
     const batch = {
         id: Date.now(),
         date: new Date().toLocaleString(),
@@ -558,7 +588,6 @@ function showToast(msg, type = 'info') {
     setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
-// Auto-initialize when DOM is ready
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initDehydrationEngine);
 } else {
