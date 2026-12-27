@@ -1,7 +1,5 @@
 // js/dehydration-engine-ui.js
 import { CONSTANTS, Physics } from './dehydration-engine-math.js';
-import { MATRIX_CLASSES } from './dehydration-engine-data.js';
-import { CONSTANTS, Physics } from './dehydration-engine-math.js';
 import { MATRIX_CLASSES, AW_ESTIMATION_TABLES, RR_BENCHMARKS, DEFECT_DIAGNOSIS, MOUTHFEEL_DIAGNOSIS, MICROBIAL_THRESHOLDS } from './dehydration-engine-data.js';
 
 const root = document.getElementById('dehydration-engine');
