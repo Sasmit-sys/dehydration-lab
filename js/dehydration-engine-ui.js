@@ -144,6 +144,19 @@ function renderPhaseInputs() {
 
 function runCalculation() {
     try {
+        // ... gather all variables ...
+        const mcEq = parseFloat(root.querySelector('#mcEq').value);
+        const finalMC = parseFloat(root.querySelector('#mcFinal').value);
+        
+        // Add this safety check
+        if (finalMC <= mcEq) {
+            const proceed = confirm(
+                `⚠️ Warning: Your Target Final Moisture (${finalMC}%) is lower than the Equilibrium Moisture (${mcEq}%).\n\n` +
+                `The product will likely not reach this dryness and may re-absorb moisture from the air.\n\n` +
+                `Do you want to continue anyway?`
+            );
+            if (!proceed) return;
+        }
         const classId = root.querySelector('#matrixClass').value;
         const matrix = MATRIX_CLASSES[classId]; // <-- Direct access, no matrixData variable needed
         const cropName = root.querySelector('#customCropName').value.trim() || matrix.name;
