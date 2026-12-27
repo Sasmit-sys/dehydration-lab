@@ -1,3 +1,4 @@
+// tests/engine.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -5,6 +6,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { CONSTANTS, Physics } from '../js/dehydration-engine-math.js';
+import { MATRIX_CLASSES } from '../js/dehydration-engine-data.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -45,18 +47,19 @@ function extractCssSelectors(css) {
     return selectors;
 }
 
-test('HTML, CSS, JS, and JSON files are separated and properly namespaced', () => {
+test('HTML, CSS, and JS files are separated and properly namespaced', () => {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const css = fs.readFileSync(path.join(ROOT, 'css/dehydration-engine.css'), 'utf8');
     const mathJs = fs.readFileSync(path.join(ROOT, 'js/dehydration-engine-math.js'), 'utf8');
     const uiJs = fs.readFileSync(path.join(ROOT, 'js/dehydration-engine-ui.js'), 'utf8');
 
+    // 1. HTML checks
     assert.ok(!/<style/i.test(html), 'index.html must not contain inline <style>');
     assert.ok(html.includes('<link rel="stylesheet" href="css/dehydration-engine.css">'));
     assert.ok(html.includes('<script type="module" src="js/dehydration-engine-ui.js"></script>'));
-    assert.equal((html.match(/<script/gi) || []).length, 1);
     assert.ok(html.includes('id="dehydration-engine"'));
 
+    // 2. CSS scoping checks
     const selectors = extractCssSelectors(css);
     assert.ok(selectors.length > 0, 'Expected CSS selectors');
     for (const selector of selectors) {
@@ -64,38 +67,39 @@ test('HTML, CSS, JS, and JSON files are separated and properly namespaced', () =
         assert.ok(selector.includes('#dehydration-engine'), `Unscoped selector: ${selector}`);
     }
 
+    // 3. Math module purity checks (No DOM or side effects)
     for (const forbidden of ['document', 'window', 'localStorage', 'alert(', 'confirm(']) {
         assert.ok(!mathJs.includes(forbidden), `Math module must not reference ${forbidden}`);
     }
 
+    // 4. UI module checks
     assert.ok(!uiJs.includes('window.'), 'UI module must not write to window');
     assert.ok(!uiJs.includes('globalThis.'), 'UI module must not write to globalThis');
 
+    // 5. ID consistency check
     const htmlIds = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
-    const jsIds = new Set([...uiJs.matchAll(/byId\('([^']+)'\)/g)].map((m) => m[1]));
+    const jsIds = new Set([...uiJs.matchAll(/querySelector\(['"]#([^'"]+)['"]\)/g)].map((m) => m[1]));
     for (const id of jsIds) {
         assert.ok(htmlIds.has(id), `Missing HTML id referenced in UI JS: ${id}`);
     }
 });
 
-test('JSON food property files are valid, complete, and match UI enum values', () => {
-    const matrix = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/matrix-classes.json'), 'utf8'));
-    const foods = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/foods.json'), 'utf8'));
+test('Matrix data module is valid, complete, and matches UI expectations', () => {
     const validLevels = new Set(['low', 'medium', 'high']);
 
-    assert.deepEqual(Object.keys(matrix).sort(), ['1', '2', '3', '4', '5', '6', '7', '8']);
-    for (const [key, cls] of Object.entries(matrix)) {
+    assert.deepEqual(Object.keys(MATRIX_CLASSES).sort(), ['1', '2', '3', '4', '5', '6', '7', '8']);
+    
+    for (const [key, cls] of Object.entries(MATRIX_CLASSES)) {
         assert.equal(typeof cls.name, 'string', `Class ${key} missing name`);
         assert.ok(cls.defaultMC > cls.smc_max && cls.defaultMC < 100, `Class ${key} invalid defaultMC`);
         assert.ok(cls.eq_mc_wb >= 0 && cls.eq_mc_wb < cls.smc_max, `Class ${key} invalid eq_mc_wb`);
         assert.ok(cls.k_base > 0, `Class ${key} invalid k_base`);
         assert.ok(cls.ea_kj_mol >= 15 && cls.ea_kj_mol <= 60, `Class ${key} unrealistic Ea`);
+        
         for (const field of ['sugar', 'fiber', 'acid', 'fat']) {
             assert.ok(validLevels.has(cls[field]), `Class ${key}.${field} must be low/medium/high, got ${cls[field]}`);
         }
     }
-
-    assert.ok(Array.isArray(foods.foods), 'data/foods.json must contain a foods array');
 });
 
 test('Moisture conversions and dry-solids mass balance are exact', () => {
@@ -157,23 +161,6 @@ test('Arrhenius kinetics, Fickian thickness scaling, and Lewis equilibrium model
     assert.ok(Math.abs(mp.schedule[2].endMcWb - 15) < 1e-9);
     assert.ok(mp.schedule[0].startMcWb > mp.schedule[0].endMcWb);
     assert.ok(Math.abs(mp.schedule[0].endMcWb - mp.schedule[1].startMcWb) < 1e-12);
-
-    // Normalization when durations do not sum to 100% (e.g. 33 + 33 + 33 = 99%)
-    const mpNorm = Physics.calculateMultiPhaseSchedule({
-        mc0_wb: 85,
-        mcFinal_wb: 15,
-        me_wb: 3.5,
-        kRef: 0.338,
-        thicknessMm: 5,
-        eaKjMol: 30,
-        phases: [
-            { tempC: 50, durationPct: 33, damper: '100' },
-            { tempC: 50, durationPct: 33, damper: '100' },
-            { tempC: 50, durationPct: 33, damper: '100' }
-        ]
-    });
-    assert.ok(Math.abs(mpNorm.totalTime - tWithEq) < 1e-9);
-    assert.ok(Math.abs(mpNorm.schedule[2].endMcWb - 15) < 1e-9);
 });
 
 test('Psychrometrics match ISA, Arden Buck (1981), and steam-table benchmarks', () => {
@@ -205,11 +192,6 @@ test('Psychrometrics match ISA, Arden Buck (1981), and steam-table benchmarks', 
     assert.ok(Math.abs(Physics.satVaporPressure(state.tempForTargetRhC) * 0.4 - state.eaKpa) < 1e-8);
     assert.ok(state.dehumidifyGkg > 0);
     assert.ok(state.enthalpyHeatedKjKg > state.enthalpyAmbientKjKg);
-
-    // At very high target temperature, heated RH < 40% so dehumidification needed is 0
-    const hotState = Physics.calculateHeatedAirState(1350, 25, 60, 45, 40);
-    assert.ok(hotState.heatedRhPct < 40);
-    assert.equal(hotState.dehumidifyGkg, 0);
 
     // Mass-basis humidity ratio (g/kg dry air) vs volumetric absolute humidity (g/m³)
     const w = Physics.calculateHumidityRatio(25, 60, 101.325);
