@@ -86,17 +86,17 @@ function renderPhaseInputs() {
     let html = '';
     for (let i = 1; i <= num; i++) {
         let defaultTemp = 55;
-        let defaultDamper = 50;
+        let defaultExhaust = 50; // Default 50% open
         
         const enzymeGate = root.querySelector('#enzymeGate').value;
-        // CRITICAL: If no pretreatment, Phase 1 needs high temp and CLOSED exhaust (25% open = 75% recirculation)
-        // to trap heat and raise product core temp > 60°C to denature enzymes.
+        // CRITICAL: If no pretreatment, Phase 1 needs high temp and CLOSED exhaust (20-25% open)
+        // to trap heat and raise product core temp > 60°C to neutralize enzymes.
         if (i === 1 && enzymeGate === 'no') {
             defaultTemp = 65;
-            defaultDamper = 25; 
+            defaultExhaust = 25; 
         } else if (i === num) {
             defaultTemp = 45; // Finishing phase to prevent Maillard browning
-            defaultDamper = 75;
+            defaultExhaust = 75;
         }
 
         html += `
@@ -113,11 +113,11 @@ function renderPhaseInputs() {
                     </div>
                     <div class="form-group" style="margin:0;">
                         <label>Exhaust Open (%)</label>
-                        <select class="phase-damper">
+                        <select class="phase-exhaust">
                             <option value="100">100% (Max airflow)</option>
                             <option value="75">75%</option>
-                            <option value="50" ${defaultDamper === 50 ? 'selected' : ''}>50%</option>
-                            <option value="25" ${defaultDamper === 25 ? 'selected' : ''}>25% (75% recirculation)</option>
+                            <option value="50" ${defaultExhaust === 50 ? 'selected' : ''}>50%</option>
+                            <option value="25" ${defaultExhaust === 25 ? 'selected' : ''}>25% (75% recirculation)</option>
                             <option value="0">0% (100% recirculation)</option>
                         </select>
                     </div>
@@ -151,7 +151,7 @@ function runCalculation() {
         if (!hasExhaust) {
             const kEff = Physics.effectiveRateConstant(matrix.k_base, thickness, 55, matrix.ea_kj_mol);
             totalTime = Physics.calculateTime(initMC, finalMC, kEff, 1, 1, mcEq);
-            scheduleHtml = `<div class="recommendation-box" style="border-color: var(--warning); background: rgba(245, 158, 11, 0.05);"><h4 style="color: var(--warning);">⚠️ Fixed Exhaust Limitation</h4><p>Without adjustable exhaust, you cannot trap heat for enzyme deactivation. Drying time is estimated at <strong>${totalTime.toFixed(1)} hours</strong> at a constant 55°C. <strong>Recommendation:</strong> You MUST use chemical pre-treatment to prevent browning.</p></div>`;
+            scheduleHtml = `<div class="recommendation-box" style="border-color: var(--warning); background: rgba(245, 158, 11, 0.05);"><h4 style="color: var(--warning);">⚠️ Fixed Exhaust Limitation</h4><p>Without adjustable exhaust, you cannot trap heat for enzyme neutralization. Drying time is estimated at <strong>${totalTime.toFixed(1)} hours</strong> at a constant 55°C. <strong>Recommendation:</strong> You MUST use chemical pre-treatment to prevent browning.</p></div>`;
         } else {
             const phaseElements = root.querySelectorAll('.phase-card');
             let phases = [];
@@ -159,7 +159,7 @@ function runCalculation() {
                 phases.push({
                     tempC: parseFloat(el.querySelector('.phase-temp').value),
                     durationPct: parseFloat(el.querySelector('.phase-duration').value),
-                    damper: el.querySelector('.phase-damper').value
+                    exhaust: el.querySelector('.phase-exhaust').value
                 });
             });
 
@@ -182,7 +182,7 @@ function runCalculation() {
                         <div class="phase-grid">
                             <div><strong>Temp:</strong> ${p.tempC}°C</div>
                             <div><strong>Duration:</strong> ${p.timeHours.toFixed(1)} hrs</div>
-                            <div><strong>Exhaust:</strong> ${p.damper}% Open</div>
+                            <div><strong>Exhaust:</strong> ${p.exhaust}% Open</div>
                             <div><strong>Moisture Drop:</strong> ${p.startMcWb.toFixed(1)}% → ${p.endMcWb.toFixed(1)}%</div>
                         </div>
                     </div>
