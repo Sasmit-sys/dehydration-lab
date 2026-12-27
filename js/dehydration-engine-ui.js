@@ -115,6 +115,18 @@ function bindCalculationButtons() {
 
     const clearBatchBtn = root.querySelector('#clearBatchLog');
     if (clearBatchBtn) clearBatchBtn.addEventListener('click', clearBatchLog);
+
+    const defectBtn = root.querySelector('#calcDefectBtn');
+if (defectBtn) defectBtn.addEventListener('click', runDefectDiagnosis);
+
+const awBtn = root.querySelector('#calcAwBtn');
+if (awBtn) awBtn.addEventListener('click', runAwEstimation);
+
+const rrBtn = root.querySelector('#calcRRBtn');
+if (rrBtn) rrBtn.addEventListener('click', runRehydrationCalc);
+
+const mouthfeelBtn = root.querySelector('#calcMouthfeelBtn');
+if (mouthfeelBtn) mouthfeelBtn.addEventListener('click', runMouthfeelDiagnosis);
 }
 
 function getDamperDescription(value) {
