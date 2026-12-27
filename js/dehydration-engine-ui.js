@@ -34,7 +34,8 @@ function populateMatrixDropdown() {
     for (const [key, value] of Object.entries(MATRIX_CLASSES)) {
         const option = document.createElement('option');
         option.value = key;
-        option.textContent = `Class ${key}: ${value.name}`;
+        // Show scientific name + examples in dropdown
+        option.textContent = `Class ${key}: ${value.name} (${value.examples.substring(0, 100)}...)`;
         select.appendChild(option);
     }
 
@@ -298,7 +299,7 @@ function runCalculation() {
             recs.push(`🚨 <strong>Safety Warning:</strong> Target moisture (${finalMC}%) exceeds the Safe Moisture Content limit (${matrix.smc_max}%) for this matrix class. High risk of microbial spoilage.`);
         }
 
-        if (enzymeGate === 'no' && (matrix.name.includes('High-Sugar') || matrix.name.includes('Very-High-Moisture, Low-Sugar, Low-Acid'))) {
+        if (enzymeGate === 'no' && (matrix.name.includes('High Soluble Solids') || matrix.name.includes('Very High Moisture, Low Soluble Solids, Low Acids'))) {
             recs.push(`⚠️ <strong>Pretreatment Not Verified:</strong> For this crop category, skipping pretreatment carries a high risk of browning. <strong>Recommendation:</strong> At the start, dry with high temperature with exhaust closed or 20-25% open for 1-2 hours to allow the product core to reach >60°C.`);
         }
 
@@ -430,13 +431,13 @@ function runMouthfeelPrediction() {
     const maxDim = Math.max(dimensions.contracting, dimensions.coating, dimensions.drying, dimensions.crunch);
     
     if (maxDim === dimensions.contracting) {
-        description = `<strong>Contracting (Pucker/Cleansing):</strong> Creates a puckering, refreshing sensation. Driven by high acidity and/or tannins (e.g., dried Lapsi, Timbur, Citrus). <em>Best used as flavoring agent or balanced with sugar.</em>`;
+        description = `<strong>Contracting (Pucker/Cleansing):</strong> Creates a puckering, refreshing sensation. Driven by high acidity and/or tannins. <em>Best used as flavoring agent or balanced with sugar.</em>`;
     } else if (maxDim === dimensions.coating) {
-        description = `<strong>Coating (Rich/Film-forming):</strong> Leaves a residual film on the palate, feeling rich and lingering. Driven by high sugar and/or fat (e.g., dried Mango, Dates, Coconut). <em>Best as standalone snack or paired with contracting elements.</em>`;
+        description = `<strong>Coating (Rich/Film-forming):</strong> Leaves a residual film on the palate, feeling rich and lingering. Driven by high sugar and/or fat. <em>Best as standalone snack or paired with contracting elements.</em>`;
     } else if (maxDim === dimensions.crunch) {
-        description = `<strong>Crunchy / Brittle:</strong> Shatters cleanly when bitten. Driven by low sugar, low moisture, and high fiber/starch (e.g., dried Ginger, Cassava chips, Vegetable crisps). <em>Best as savory snacks or soup garnishes.</em>`;
+        description = `<strong>Crunchy / Brittle:</strong> Shatters cleanly when bitten. Driven by low sugar, low moisture, and high fiber/starch. <em>Best as savory snacks or soup garnishes.</em>`;
     } else {
-        description = `<strong>Drying / Pliable (Absorbent/Chewy):</strong> Absorbs saliva, creating a chewy or powdery finish. Driven by high fiber, starch, and low sugar/fat (e.g., dried Apple, Peach, Herbs). <em>Versatile for baking, rehydration, or teas.</em>`;
+        description = `<strong>Drying / Pliable (Absorbent/Chewy):</strong> Absorbs saliva, creating a chewy or powdery finish. Driven by high fiber, starch, and low sugar/fat. <em>Versatile for baking, rehydration, or teas.</em>`;
     }
 
     if (fat === 'high' || fat === 'medium') {
