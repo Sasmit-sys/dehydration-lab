@@ -25,16 +25,12 @@ export function initDehydrationEngine() {
 
 function populateMatrixDropdown() {
     const select = root.querySelector('#matrixClass');
-    if (!select) {
-        console.error('Matrix dropdown not found');
-        return;
-    }
+    if (!select) return;
 
     select.innerHTML = '';
     for (const [key, value] of Object.entries(MATRIX_CLASSES)) {
         const option = document.createElement('option');
         option.value = key;
-        // Show scientific name + examples in dropdown
         option.textContent = `Class ${key}: ${value.name} (${value.examples.substring(0, 100)}...)`;
         select.appendChild(option);
     }
@@ -90,18 +86,28 @@ function bindPhaseBuilder() {
 }
 
 function bindCalculationButtons() {
+    // Tab 1: Process Planner
     const calcBtn = root.querySelector('#calcKineticsBtn');
     if (calcBtn) calcBtn.addEventListener('click', runCalculation);
 
+    // Tab 2: Environment
     const envBtn = root.querySelector('#calcEnvBtn');
     if (envBtn) envBtn.addEventListener('click', runEnvironmentCalculation);
 
-    const sensoryBtn = root.querySelector('#calcSensoryBtn');
-    if (sensoryBtn) sensoryBtn.addEventListener('click', runSensoryDiagnosis);
+    // Tab 3: Quality & Sensory (Advanced Modules)
+    const defectBtn = root.querySelector('#calcDefectBtn');
+    if (defectBtn) defectBtn.addEventListener('click', runDefectDiagnosis);
+
+    const awBtn = root.querySelector('#calcAwBtn');
+    if (awBtn) awBtn.addEventListener('click', runAwEstimation);
+
+    const rrBtn = root.querySelector('#calcRRBtn');
+    if (rrBtn) rrBtn.addEventListener('click', runRehydrationCalc);
 
     const mouthfeelBtn = root.querySelector('#calcMouthfeelBtn');
-    if (mouthfeelBtn) mouthfeelBtn.addEventListener('click', runMouthfeelPrediction);
+    if (mouthfeelBtn) mouthfeelBtn.addEventListener('click', runMouthfeelDiagnosis);
 
+    // Tab 5: Batch Log
     const saveBatchBtn = root.querySelector('#saveBatchBtn');
     if (saveBatchBtn) saveBatchBtn.addEventListener('click', saveBatchLog);
 
@@ -113,18 +119,6 @@ function bindCalculationButtons() {
 
     const clearBatchBtn = root.querySelector('#clearBatchLog');
     if (clearBatchBtn) clearBatchBtn.addEventListener('click', clearBatchLog);
-
-    const defectBtn = root.querySelector('#calcDefectBtn');
-if (defectBtn) defectBtn.addEventListener('click', runDefectDiagnosis);
-
-const awBtn = root.querySelector('#calcAwBtn');
-if (awBtn) awBtn.addEventListener('click', runAwEstimation);
-
-const rrBtn = root.querySelector('#calcRRBtn');
-if (rrBtn) rrBtn.addEventListener('click', runRehydrationCalc);
-
-const mouthfeelBtn = root.querySelector('#calcMouthfeelBtn');
-if (mouthfeelBtn) mouthfeelBtn.addEventListener('click', runMouthfeelDiagnosis);
 }
 
 function getDamperDescription(value) {
@@ -202,12 +196,8 @@ function renderPhaseInputs() {
             const descDiv = formGroup.querySelector('.exhaust-description');
             const currentValue = parseInt(e.target.value);
             
-            if (valueSpan) {
-                valueSpan.textContent = currentValue + '%';
-            }
-            if (descDiv) {
-                descDiv.textContent = getDamperDescription(currentValue);
-            }
+            if (valueSpan) valueSpan.textContent = currentValue + '%';
+            if (descDiv) descDiv.textContent = getDamperDescription(currentValue);
         });
     });
 }
@@ -236,7 +226,6 @@ function runCalculation() {
         }
 
         const yieldData = Physics.calculateYield(initWeight, initMC, finalMC);
-
         let totalTime = 0;
         let scheduleHtml = '';
         let actualFinalMC = initMC;
@@ -337,7 +326,6 @@ function runEnvironmentCalculation() {
         const roomTemp = parseFloat(root.querySelector('#roomTemp').value) || 45;
         const roomRH = parseFloat(root.querySelector('#roomRH').value) || 40;
 
-        // Calculate current room air properties
         const pressureKpa = Physics.calculatePressure(altitude);
         const dewPointC = Physics.calculateDewPoint(roomTemp, roomRH);
         const vpdKpa = Physics.calculateVPD(roomTemp, roomRH);
@@ -345,7 +333,6 @@ function runEnvironmentCalculation() {
         const absHumidityGm3 = Physics.calculateAbsoluteHumidity(roomTemp, roomRH);
         const enthalpyKjKg = Physics.calculateEnthalpy(roomTemp, humidityRatioGkg);
 
-        // Update results display
         root.querySelector('#resPressure').textContent = pressureKpa.toFixed(1);
         root.querySelector('#resDewPoint').textContent = dewPointC !== null ? dewPointC.toFixed(1) : 'N/A';
         root.querySelector('#resVPD').textContent = vpdKpa.toFixed(3);
@@ -353,11 +340,9 @@ function runEnvironmentCalculation() {
         root.querySelector('#resVolHumidity').textContent = absHumidityGm3.toFixed(1);
         root.querySelector('#resEnthalpy').textContent = enthalpyKjKg.toFixed(1);
 
-        // Generate recommendations based on current room conditions
         const recsDiv = root.querySelector('#roomList');
         let recs = [];
 
-        // Critical check: room temp below dew point
         if (roomTemp <= dewPointC) {
             recs.push(`🚨 <strong>CRITICAL: Condensation is happening!</strong> Your room temperature (${roomTemp}°C) is at or below the dew point (${dewPointC.toFixed(1)}°C). Water is condensing on surfaces and your food is re-absorbing moisture instead of drying.`);
             recs.push(`<strong>Immediate Action Required:</strong>
@@ -367,52 +352,32 @@ function runEnvironmentCalculation() {
                 </ul>`);
         }
 
-        // VPD-based recommendations
         if (vpdKpa < 0.5) {
             recs.push(`🚨 <strong>Very Low Air Thirst:</strong> VPD is only ${vpdKpa.toFixed(3)} kPa. Your room air is nearly saturated and cannot absorb much more moisture. Drying will be extremely slow or may stop entirely.`);
-            
             recs.push(`<strong>Pick ONE solution to fix this:</strong>
                 <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
-                    <li><strong>🔥 Option A — Use a Heater:</strong> Raise room temperature to <strong>${Math.ceil(roomTemp + 15)}°C</strong>. This will increase VPD to ~1.5 kPa without changing humidity. <em>Best if: Your room is cool but humidity is already low.</em></li>
-                    <li><strong>💧 Option B — Use a Dehumidifier:</strong> Run a dehumidifier to reduce room humidity to <strong>${Math.max(20, Math.round(roomRH - 30))}%</strong>. This will increase VPD to ~1.5 kPa without changing temperature. <em>Best if: Your room is warm but very humid.</em></li>
-                    <li><strong>❄️ Option C — Use AC (Dry Mode):</strong> Run your AC in "Dry" or "Dehumidify" mode to reduce humidity to <strong>${Math.max(20, Math.round(roomRH - 30))}%</strong>, then reheat the room to <strong>${Math.ceil(roomTemp + 5)}°C</strong>. <em>Best if: You have an AC with dry mode and it's very humid outside.</em></li>
+                    <li><strong>🔥 Option A — Use a Heater:</strong> Raise room temperature to <strong>${Math.ceil(roomTemp + 15)}°C</strong>. This will increase VPD to ~1.5 kPa without changing humidity.</li>
+                    <li><strong>💧 Option B — Use a Dehumidifier:</strong> Run a dehumidifier to reduce room humidity to <strong>${Math.max(20, Math.round(roomRH - 30))}%</strong>. This will increase VPD to ~1.5 kPa without changing temperature.</li>
+                    <li><strong>❄️ Option C — Use AC (Dry Mode):</strong> Run your AC in "Dry" mode to reduce humidity to <strong>${Math.max(20, Math.round(roomRH - 30))}%</strong>, then reheat the room to <strong>${Math.ceil(roomTemp + 5)}°C</strong>.</li>
                 </ul>`);
         } else if (vpdKpa < 1.0) {
             recs.push(`🟡 <strong>Moderate Air Thirst:</strong> VPD is ${vpdKpa.toFixed(3)} kPa. Drying will work but may be slower than optimal. For faster drying, aim for VPD > 1.5 kPa.`);
-            
             recs.push(`<strong>Pick ONE solution to improve:</strong>
                 <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
-                    <li><strong>🔥 Option A — Use a Heater:</strong> Raise room temperature by <strong>5-10°C</strong> to reach ~55°C. This will boost VPD to ~1.5-2.0 kPa.</li>
-                    <li><strong>💧 Option B — Use a Dehumidifier:</strong> Reduce room humidity by <strong>10-15%</strong> to reach ~25-30% RH. This will boost VPD to ~1.5-2.0 kPa.</li>
-                    <li><strong>💨 Option C — Improve Airflow:</strong> Add fans to circulate air and prevent localized humidity pockets. This won't change VPD but will speed up drying by 20-30%.</li>
+                    <li><strong>🔥 Option A — Use a Heater:</strong> Raise room temperature by <strong>5-10°C</strong> to reach ~55°C.</li>
+                    <li><strong>💧 Option B — Use a Dehumidifier:</strong> Reduce room humidity by <strong>10-15%</strong> to reach ~25-30% RH.</li>
+                    <li><strong>💨 Option C — Improve Airflow:</strong> Add fans to circulate air and prevent localized humidity pockets.</li>
                 </ul>`);
         } else if (vpdKpa < 2.0) {
             recs.push(`🟢 <strong>Good Air Thirst:</strong> VPD is ${vpdKpa.toFixed(3)} kPa. Your drying room conditions are suitable for efficient drying of most products. No equipment changes needed.`);
-            recs.push(`<strong>Maintenance Tips:</strong>
-                <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
-                    <li>Keep temperature and humidity stable throughout the drying cycle.</li>
-                    <li>Monitor product regularly to avoid over-drying.</li>
-                    <li>Ensure good air circulation with fans if needed.</li>
-                </ul>`);
         } else if (vpdKpa < 3.5) {
             recs.push(`🟢 <strong>Excellent Air Thirst:</strong> VPD is ${vpdKpa.toFixed(3)} kPa. Your drying room has very efficient conditions. Drying will be fast.`);
-            recs.push(`<strong>Caution:</strong>
-                <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
-                    <li>Monitor product closely to avoid over-drying or case hardening.</li>
-                    <li>For high-sugar fruits, consider reducing temperature in the final phase to prevent Maillard browning.</li>
-                    <li>For delicate herbs/flowers, reduce temperature to 35-42°C to preserve volatile oils.</li>
-                </ul>`);
+            recs.push(`<strong>Caution:</strong> Monitor product closely to avoid over-drying or case hardening.`);
         } else {
-            recs.push(`⚠️ <strong>Very High Air Thirst:</strong> VPD is ${vpdKpa.toFixed(3)} kPa. Drying will be very fast, which may cause case hardening (dry outside, wet inside) in some products.`);
-            recs.push(`<strong>Recommended Actions:</strong>
-                <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
-                    <li><strong>Reduce Temperature:</strong> Lower room temperature by 5-10°C to slow down drying and prevent case hardening.</li>
-                    <li><strong>Increase Humidity Slightly:</strong> If possible, allow some moisture to accumulate (close exhaust vents slightly) to reduce VPD to ~2.0-2.5 kPa.</li>
-                    <li><strong>Monitor Closely:</strong> Check product every 1-2 hours to ensure even drying.</li>
-                </ul>`);
+            recs.push(`⚠️ <strong>Very High Air Thirst:</strong> VPD is ${vpdKpa.toFixed(3)} kPa. Drying will be very fast, which may cause case hardening.`);
+            recs.push(`<strong>Recommended Actions:</strong> Reduce temperature by 5-10°C or allow some moisture to accumulate (close exhaust vents slightly) to reduce VPD to ~2.0-2.5 kPa.`);
         }
 
-        // Additional context based on humidity level
         if (roomRH > 70) {
             recs.push(`<strong>💡 Note:</strong> Your room humidity is very high (${roomRH}%). A <strong>dehumidifier</strong> will be most effective for your situation.`);
         } else if (roomRH < 25 && roomTemp < 40) {
@@ -427,88 +392,6 @@ function runEnvironmentCalculation() {
     }
 }
 
-function runSensoryDiagnosis() {
-    const visual = root.querySelector('#sensoryVisual').value;
-    const tactile = root.querySelector('#sensoryTactile').value;
-    const aroma = root.querySelector('#sensoryAroma').value;
-    const jar = root.querySelector('#sensoryJar').value;
-
-    const explanations = [];
-    const verifications = [];
-
-    if (visual === 'glossy' || tactile === 'sticky') {
-        explanations.push("Residual surface moisture or high soluble-solids concentration (hygroscopicity).");
-        explanations.push("Moisture redistribution from the core to the surface during cooling.");
-        verifications.push("Measure water activity ($a_w$) directly using a meter.");
-        verifications.push("Perform the 24-hour Jar Test to check for condensation.");
-    }
-    if (tactile === 'hard_outside') {
-        explanations.push("Case hardening: Surface dried too rapidly, trapping moisture inside.");
-        verifications.push("Cut the thickest piece in half to check the core moisture.");
-    }
-    if (visual === 'darkened' && aroma === 'cooked') {
-        explanations.push("Non-enzymatic browning (Maillard reaction): Final temperature was too high for the sugar content.");
-        verifications.push("Drop temperature to 40-45°C in the final 20% of drying time.");
-    }
-    if (visual === 'mold') {
-        explanations.push("Microbial spoilage: Target moisture was too high, or product was packaged while still warm.");
-        verifications.push("Discard batch. Ensure $a_w$ < 0.65 and cool completely before sealing.");
-    }
-
-    if (explanations.length === 0) {
-        explanations.push("Observations align with standard drying progression.");
-        verifications.push("Verify final moisture content against target specifications.");
-    }
-
-    const resultDiv = root.querySelector('#sensoryResult');
-    resultDiv.style.display = 'block';
-    resultDiv.innerHTML = `
-        <h4>🧠 Sensory Diagnosis</h4>
-        <p><strong>Possible Explanations:</strong></p>
-        <ul>${explanations.map(e => `<li>${e}</li>`).join('')}</ul>
-        <p style="margin-top: 0.75rem;"><strong>Recommended Verification:</strong></p>
-        <ul>${verifications.map(v => `<li>${v}</li>`).join('')}</ul>
-    `;
-}
-
-function runMouthfeelPrediction() {
-    const sugar = root.querySelector('#sugarLevel').value;
-    const fiber = root.querySelector('#fiberLevel').value;
-    const acid = root.querySelector('#acidLevel').value;
-    const fat = root.querySelector('#fatLevel').value;
-
-    let dimensions = { contracting: 0, coating: 0, drying: 0, crunch: 0 };
-    let description = '';
-
-    if (acid === 'high') dimensions.contracting += 3; else if (acid === 'medium') dimensions.contracting += 1.5;
-    if (fiber === 'high') dimensions.contracting += 1;
-    if (sugar === 'high') dimensions.coating += 3; else if (sugar === 'medium') dimensions.coating += 1.5;
-    if (fat === 'high') dimensions.coating += 3; else if (fat === 'medium') dimensions.coating += 1.5;
-    if (fiber === 'high') dimensions.drying += 3; else if (fiber === 'medium') dimensions.drying += 1.5;
-    if (sugar === 'low') dimensions.drying += 1;
-    if (fiber === 'high' && sugar === 'low') dimensions.crunch += 3;
-
-    const maxDim = Math.max(dimensions.contracting, dimensions.coating, dimensions.drying, dimensions.crunch);
-    
-    if (maxDim === dimensions.contracting) {
-        description = `<strong>Contracting (Pucker/Cleansing):</strong> Creates a puckering, refreshing sensation. Driven by high acidity and/or tannins. <em>Best used as flavoring agent or balanced with sugar.</em>`;
-    } else if (maxDim === dimensions.coating) {
-        description = `<strong>Coating (Rich/Film-forming):</strong> Leaves a residual film on the palate, feeling rich and lingering. Driven by high sugar and/or fat. <em>Best as standalone snack or paired with contracting elements.</em>`;
-    } else if (maxDim === dimensions.crunch) {
-        description = `<strong>Crunchy / Brittle:</strong> Shatters cleanly when bitten. Driven by low sugar, low moisture, and high fiber/starch. <em>Best as savory snacks or soup garnishes.</em>`;
-    } else {
-        description = `<strong>Drying / Pliable (Absorbent/Chewy):</strong> Absorbs saliva, creating a chewy or powdery finish. Driven by high fiber, starch, and low sugar/fat. <em>Versatile for baking, rehydration, or teas.</em>`;
-    }
-
-    if (fat === 'high' || fat === 'medium') {
-        description += `<br><br>🛡️ <strong>Packaging Alert:</strong> Moderate-to-high fat content increases risk of lipid oxidation (rancidity). Use oxygen-barrier packaging (foil-lined, vacuum seal, or oxygen absorber). Store in cool, dark place.`;
-    }
-
-    const resultDiv = root.querySelector('#mouthfeelResult');
-    resultDiv.style.display = 'block';
-    resultDiv.querySelector('#mouthfeelText').innerHTML = description;
-}
-
 // ==========================================
 // QUALITY MODULE 1: DEFECT DIAGNOSTIC
 // ==========================================
@@ -521,7 +404,6 @@ function runDefectDiagnosis() {
     const issues = [];
     const hasCritical = [];
 
-    // Analyze each observation
     const observations = [
         { type: 'Visual', value: visual, data: DEFECT_DIAGNOSIS.visual[visual] },
         { type: 'Tactile', value: tactile, data: DEFECT_DIAGNOSIS.tactile[tactile] },
@@ -531,15 +413,8 @@ function runDefectDiagnosis() {
 
     observations.forEach(obs => {
         if (obs.data && obs.data.cause) {
-            const isCritical = obs.value === 'mold' || obs.value === 'sour' || obs.value === 'rancid' || 
-                             obs.value === 'chemical' || obs.value === 'foggy';
-            const issue = {
-                type: obs.type,
-                observation: obs.value.replace(/_/g, ' '),
-                cause: obs.data.cause,
-                fix: obs.data.fix,
-                critical: isCritical
-            };
+            const isCritical = obs.value === 'mold' || obs.value === 'sour' || obs.value === 'rancid' || obs.value === 'chemical' || obs.value === 'foggy';
+            const issue = { type: obs.type, observation: obs.value.replace(/_/g, ' '), cause: obs.data.cause, fix: obs.data.fix, critical: isCritical };
             issues.push(issue);
             if (isCritical) hasCritical.push(issue);
         }
@@ -550,17 +425,13 @@ function runDefectDiagnosis() {
     resultDiv.style.display = 'block';
 
     if (issues.length === 0) {
-        contentDiv.innerHTML = `
-            <p style="color: var(--success); font-weight: 700;">✅ <strong>Excellent Quality!</strong></p>
-            <p>No defects detected. Your product meets high-quality standards. Maintain current parameters for future batches.</p>
-        `;
+        contentDiv.innerHTML = `<p style="color: var(--success); font-weight: 700;">✅ <strong>Excellent Quality!</strong></p><p>No defects detected. Your product meets high-quality standards. Maintain current parameters for future batches.</p>`;
         resultDiv.style.borderColor = 'var(--success)';
         resultDiv.style.background = 'rgba(16, 185, 129, 0.05)';
         return;
     }
 
     let html = '';
-    
     if (hasCritical.length > 0) {
         html += `<div style="background: rgba(239, 68, 68, 0.1); border-left: 4px solid var(--danger); padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
             <p style="color: var(--danger); font-weight: 700; margin: 0 0 0.5rem 0;">🚨 CRITICAL ISSUES DETECTED</p>
@@ -573,9 +444,7 @@ function runDefectDiagnosis() {
         const bgColor = issue.critical ? 'rgba(239, 68, 68, 0.05)' : 'rgba(245, 158, 11, 0.05)';
         html += `
             <div style="background: ${bgColor}; border-left: 4px solid ${borderColor}; padding: 1rem; border-radius: 6px; margin-bottom: 0.75rem;">
-                <p style="font-weight: 700; color: ${borderColor}; margin: 0 0 0.5rem 0;">
-                    ${issue.critical ? '🚨' : '⚠️'} Issue #${idx + 1}: ${issue.type} — ${issue.observation.replace(/_/g, ' ')}
-                </p>
+                <p style="font-weight: 700; color: ${borderColor}; margin: 0 0 0.5rem 0;">${issue.critical ? '🚨' : '⚠️'} Issue #${idx + 1}: ${issue.type} — ${issue.observation}</p>
                 <p style="margin: 0 0 0.5rem 0;"><strong>🔬 Root Cause:</strong> ${issue.cause}</p>
                 <p style="margin: 0;"><strong>🔧 Fix for Next Batch:</strong> ${issue.fix}</p>
             </div>
@@ -592,10 +461,8 @@ function runDefectDiagnosis() {
 // ==========================================
 function interpolateAw(table, mc) {
     const keys = Object.keys(table).map(Number).sort((a, b) => a - b);
-    
     if (mc <= keys[0]) return table[keys[0]];
     if (mc >= keys[keys.length - 1]) return table[keys[keys.length - 1]];
-    
     for (let i = 0; i < keys.length - 1; i++) {
         if (mc >= keys[i] && mc <= keys[i + 1]) {
             const ratio = (mc - keys[i]) / (keys[i + 1] - keys[i]);
@@ -618,27 +485,12 @@ function runAwEstimation() {
     const awTable = AW_ESTIMATION_TABLES[classId];
     const estimatedAw = interpolateAw(awTable, finalMC);
 
-    // Determine risk level
     let riskLevel, riskColor, riskIcon;
-    if (estimatedAw <= MICROBIAL_THRESHOLDS.safe.max) {
-        riskLevel = MICROBIAL_THRESHOLDS.safe;
-        riskColor = 'var(--success)';
-        riskIcon = '🟢';
-    } else if (estimatedAw <= MICROBIAL_THRESHOLDS.caution.max) {
-        riskLevel = MICROBIAL_THRESHOLDS.caution;
-        riskColor = 'var(--warning)';
-        riskIcon = '🟡';
-    } else if (estimatedAw <= MICROBIAL_THRESHOLDS.risk.max) {
-        riskLevel = MICROBIAL_THRESHOLDS.risk;
-        riskColor = 'var(--warning)';
-        riskIcon = '🟠';
-    } else {
-        riskLevel = MICROBIAL_THRESHOLDS.danger;
-        riskColor = 'var(--danger)';
-        riskIcon = '🔴';
-    }
+    if (estimatedAw <= MICROBIAL_THRESHOLDS.safe.max) { riskLevel = MICROBIAL_THRESHOLDS.safe; riskColor = 'var(--success)'; riskIcon = '🟢'; }
+    else if (estimatedAw <= MICROBIAL_THRESHOLDS.caution.max) { riskLevel = MICROBIAL_THRESHOLDS.caution; riskColor = 'var(--warning)'; riskIcon = '🟡'; }
+    else if (estimatedAw <= MICROBIAL_THRESHOLDS.risk.max) { riskLevel = MICROBIAL_THRESHOLDS.risk; riskColor = 'var(--warning)'; riskIcon = '🟠'; }
+    else { riskLevel = MICROBIAL_THRESHOLDS.danger; riskColor = 'var(--danger)'; riskIcon = '🔴'; }
 
-    // Shelf life estimate
     let shelfLife;
     if (estimatedAw <= 0.40) shelfLife = '12-24 months';
     else if (estimatedAw <= 0.55) shelfLife = '6-12 months';
@@ -653,17 +505,13 @@ function runAwEstimation() {
     contentDiv.innerHTML = `
         <div style="text-align: center; padding: 1rem; background: ${riskColor}15; border-radius: 8px; margin-bottom: 1rem;">
             <div style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Estimated Water Activity (a<sub>w</sub>)</div>
-            <div style="font-size: 2.5rem; font-weight: 800; color: ${riskColor}; font-family: var(--font-mono); margin: 0.25rem 0;">
-                ${estimatedAw.toFixed(3)}
-            </div>
+            <div style="font-size: 2.5rem; font-weight: 800; color: ${riskColor}; font-family: var(--font-mono); margin: 0.25rem 0;">${estimatedAw.toFixed(3)}</div>
             <div style="font-size: 0.8rem; color: var(--text-secondary);">Based on ${matrix.name} at ${finalMC}% MC</div>
         </div>
-
         <div style="background: ${riskColor}15; border-left: 4px solid ${riskColor}; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
             <p style="font-weight: 700; color: ${riskColor}; margin: 0 0 0.5rem 0;">${riskIcon} Microbial Risk: ${riskLevel.label}</p>
             <p style="margin: 0; color: var(--text-primary);">${riskLevel.description}</p>
         </div>
-
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
             <div style="background: var(--bg-secondary); padding: 0.75rem; border-radius: 6px;">
                 <div style="font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Est. Shelf Life</div>
@@ -673,21 +521,6 @@ function runAwEstimation() {
                 <div style="font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Safe Moisture Limit</div>
                 <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent);">≤ ${matrix.smc_max}% WB</div>
             </div>
-        </div>
-
-        <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; font-size: 0.85rem;">
-            <p style="font-weight: 700; margin: 0 0 0.5rem 0;">📊 Water Activity Reference Scale:</p>
-            <div style="display: grid; gap: 0.3rem;">
-                <div><span style="color: var(--success);">●</span> <strong>0.00 - 0.60:</strong> Bacteria, yeast, mold all inhibited (safest)</div>
-                <div><span style="color: var(--warning);">●</span> <strong>0.60 - 0.70:</strong> Xerophilic molds & osmophilic yeasts possible</div>
-                <div><span style="color: var(--warning);">●</span> <strong>0.70 - 0.85:</strong> Most molds, many yeasts can grow</div>
-                <div><span style="color: var(--danger);">●</span> <strong>0.85 - 0.90:</strong> Most bacteria begin to grow</div>
-                <div><span style="color: var(--danger);">●</span> <strong>0.90+:</strong> Full microbial risk — pathogenic bacteria possible</div>
-            </div>
-        </div>
-
-        <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(59, 130, 246, 0.05); border-left: 3px solid var(--info); border-radius: 0 6px 6px 0; font-size: 0.8rem; color: var(--text-secondary);">
-            <strong>⚠️ Note:</strong> This is an <em>estimate</em> based on typical sorption isotherms. For critical applications (export, commercial sale), verify with a calibrated water activity meter.
         </div>
     `;
 }
@@ -703,7 +536,6 @@ function runRehydrationCalc() {
         alert('Please enter valid weights for both dried and rehydrated samples.');
         return;
     }
-
     if (wetWeight < dryWeight) {
         alert('Rehydrated weight cannot be less than dried weight. Please check your measurements.');
         return;
@@ -715,27 +547,10 @@ function runRehydrationCalc() {
     const benchmark = RR_BENCHMARKS[classId];
 
     let grade, gradeColor, gradeIcon, message;
-    if (rr >= benchmark.excellent) {
-        grade = 'Excellent';
-        gradeColor = 'var(--success)';
-        gradeIcon = '🟢';
-        message = `Outstanding rehydration! Your drying process preserved the cellular structure beautifully. The product will perform well in culinary applications.`;
-    } else if (rr >= benchmark.good) {
-        grade = 'Good';
-        gradeColor = 'var(--success)';
-        gradeIcon = '🟢';
-        message = `Good rehydration quality. Minor improvements possible but product is commercially acceptable.`;
-    } else if (rr >= benchmark.acceptable) {
-        grade = 'Acceptable';
-        gradeColor = 'var(--warning)';
-        gradeIcon = '🟡';
-        message = `Acceptable but below optimal. Some cellular damage occurred during drying. Consider adjusting process for next batch.`;
-    } else {
-        grade = 'Poor';
-        gradeColor = 'var(--danger)';
-        gradeIcon = '🔴';
-        message = `Poor rehydration — indicates severe case hardening, over-drying, or cellular collapse. Product will perform poorly in cooking.`;
-    }
+    if (rr >= benchmark.excellent) { grade = 'Excellent'; gradeColor = 'var(--success)'; gradeIcon = '🟢'; message = "Outstanding rehydration! Your drying process preserved the cellular structure beautifully."; }
+    else if (rr >= benchmark.good) { grade = 'Good'; gradeColor = 'var(--success)'; gradeIcon = '🟢'; message = "Good rehydration quality. Minor improvements possible but product is commercially acceptable."; }
+    else if (rr >= benchmark.acceptable) { grade = 'Acceptable'; gradeColor = 'var(--warning)'; gradeIcon = '🟡'; message = "Acceptable but below optimal. Some cellular damage occurred during drying."; }
+    else { grade = 'Poor'; gradeColor = 'var(--danger)'; gradeIcon = '🔴'; message = "Poor rehydration — indicates severe case hardening, over-drying, or cellular collapse."; }
 
     const resultDiv = root.querySelector('#rrResult');
     const contentDiv = root.querySelector('#rrResultContent');
@@ -744,35 +559,21 @@ function runRehydrationCalc() {
     contentDiv.innerHTML = `
         <div style="text-align: center; padding: 1rem; background: ${gradeColor}15; border-radius: 8px; margin-bottom: 1rem;">
             <div style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Rehydration Ratio (RR)</div>
-            <div style="font-size: 2.5rem; font-weight: 800; color: ${gradeColor}; font-family: var(--font-mono); margin: 0.25rem 0;">
-                ${rr.toFixed(2)}
-            </div>
+            <div style="font-size: 2.5rem; font-weight: 800; color: ${gradeColor}; font-family: var(--font-mono); margin: 0.25rem 0;">${rr.toFixed(2)}</div>
             <div style="font-size: 0.9rem; font-weight: 700; color: ${gradeColor};">${gradeIcon} Grade: ${grade}</div>
         </div>
-
         <div style="background: ${gradeColor}15; border-left: 4px solid ${gradeColor}; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
             <p style="margin: 0; color: var(--text-primary);">${message}</p>
         </div>
-
         <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
             <p style="font-weight: 700; margin: 0 0 0.5rem 0;">📊 Benchmarks for ${matrix.name}:</p>
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; font-size: 0.85rem;">
-                <div style="text-align: center; padding: 0.5rem; background: rgba(16, 185, 129, 0.1); border-radius: 4px;">
-                    <div style="font-weight: 700; color: var(--success);">Excellent</div>
-                    <div style="font-family: var(--font-mono);">≥ ${benchmark.excellent}</div>
-                </div>
-                <div style="text-align: center; padding: 0.5rem; background: rgba(16, 185, 129, 0.05); border-radius: 4px;">
-                    <div style="font-weight: 700; color: var(--success);">Good</div>
-                    <div style="font-family: var(--font-mono);">≥ ${benchmark.good}</div>
-                </div>
-                <div style="text-align: center; padding: 0.5rem; background: rgba(245, 158, 11, 0.1); border-radius: 4px;">
-                    <div style="font-weight: 700; color: var(--warning);">Acceptable</div>
-                    <div style="font-family: var(--font-mono);">≥ ${benchmark.acceptable}</div>
-                </div>
+                <div style="text-align: center; padding: 0.5rem; background: rgba(16, 185, 129, 0.1); border-radius: 4px;"><div style="font-weight: 700; color: var(--success);">Excellent</div><div style="font-family: var(--font-mono);">≥ ${benchmark.excellent}</div></div>
+                <div style="text-align: center; padding: 0.5rem; background: rgba(16, 185, 129, 0.05); border-radius: 4px;"><div style="font-weight: 700; color: var(--success);">Good</div><div style="font-family: var(--font-mono);">≥ ${benchmark.good}</div></div>
+                <div style="text-align: center; padding: 0.5rem; background: rgba(245, 158, 11, 0.1); border-radius: 4px;"><div style="font-weight: 700; color: var(--warning);">Acceptable</div><div style="font-family: var(--font-mono);">≥ ${benchmark.acceptable}</div></div>
             </div>
             <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0.75rem 0 0 0; font-style: italic;">${benchmark.note}</p>
         </div>
-
         ${rr < benchmark.acceptable ? `
         <div style="background: rgba(239, 68, 68, 0.05); border-left: 4px solid var(--danger); padding: 1rem; border-radius: 6px;">
             <p style="font-weight: 700; color: var(--danger); margin: 0 0 0.5rem 0;">🔧 How to Improve Rehydration:</p>
@@ -780,11 +581,8 @@ function runRehydrationCalc() {
                 <li>Reduce initial drying temperature (start at 45-50°C with 100% exhaust)</li>
                 <li>Slice thinner (3-5mm) for more uniform drying</li>
                 <li>Blanch before drying to soften cell walls (90-100°C water, 3-5 min)</li>
-                <li>Reduce total drying time to avoid over-drying</li>
-                <li>Ensure good air circulation — avoid overcrowding trays</li>
             </ul>
-        </div>
-        ` : ''}
+        </div>` : ''}
     `;
 }
 
@@ -810,24 +608,17 @@ function runMouthfeelDiagnosis() {
 
     contentDiv.innerHTML = `
         <div style="background: ${bgColor}; border-left: 4px solid ${borderColor}; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
-            <p style="font-weight: 700; color: ${borderColor}; margin: 0 0 0.5rem 0; font-size: 1.1rem;">
-                ${isDefect ? '⚠️' : '✅'} ${data.label}
-            </p>
-            <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: var(--text-secondary); font-style: italic;">
-                Scientific State: <strong style="color: var(--text-primary);">${data.science}</strong>
-            </p>
+            <p style="font-weight: 700; color: ${borderColor}; margin: 0 0 0.5rem 0; font-size: 1.1rem;">${isDefect ? '⚠️' : '✅'} ${data.label}</p>
+            <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: var(--text-secondary); font-style: italic;">Scientific State: <strong style="color: var(--text-primary);">${data.science}</strong></p>
         </div>
-
         <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; margin-bottom: 0.75rem;">
             <p style="font-weight: 700; margin: 0 0 0.5rem 0; color: var(--info);">🔬 What's Happening:</p>
             <p style="margin: 0; color: var(--text-primary); line-height: 1.6;">${data.explanation}</p>
         </div>
-
         <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; margin-bottom: 0.75rem;">
             <p style="font-weight: 700; margin: 0 0 0.5rem 0; color: var(--accent);">🔧 Process Adjustment:</p>
             <p style="margin: 0; color: var(--text-primary); line-height: 1.6;">${data.fix}</p>
         </div>
-
         <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px;">
             <p style="font-weight: 700; margin: 0 0 0.5rem 0; color: var(--text-primary);">📦 Expected Shelf Life:</p>
             <p style="margin: 0; color: var(--accent); font-weight: 700; font-size: 1.1rem;">${data.shelfLife}</p>
@@ -835,6 +626,9 @@ function runMouthfeelDiagnosis() {
     `;
 }
 
+// ==========================================
+// BATCH LOG FUNCTIONS
+// ==========================================
 function saveBatchLog() {
     const cropName = root.querySelector('#logCropName').value.trim();
     const initW = parseFloat(root.querySelector('#logInitialWeight').value);
@@ -858,20 +652,16 @@ function saveBatchLog() {
     const predictedTime = parseFloat(root.querySelector('#resTime').textContent) || actualTime;
     const predictedYield = parseFloat(root.querySelector('#resYield').textContent) || actualYield;
 
-    let diagnosis = '';
+    let diagnosis = '✅ <strong>Successful Batch:</strong> Results align with scientific predictions.';
     const timeRatio = actualTime / predictedTime;
     const yieldRatio = actualYield / predictedYield;
 
-    if (texture === 'sticky') diagnosis = '⚠️ <strong>Sticky/Soggy:</strong> Final temperature was likely too high, causing sugar degradation. Or, humidity was too high in the final phase. <strong>Fix:</strong> Next batch, drop temp to 45-48°C in final 20% of drying. Increase recirculation (exhaust 25% open) in final phase.';
-    else if (texture === 'brittle') diagnosis = '⚠️ <strong>Too Brittle/Burnt:</strong> Temperature was too high or time too long. <strong>Fix:</strong> Reduce temp by 5-10°C.';
-    else if (texture === 'casehardened') diagnosis = '🛡️ <strong>Case Hardening:</strong> Outer layer dried too fast, trapping moisture inside. <strong>Fix:</strong> Start at lower temp (45-50°C) for first 2 hours, then increase. Ensure high airflow (exhaust 100% open) in early phase.';
-    else if (texture === 'moldy') diagnosis = '🦠 <strong>Mold/Spoilage:</strong> Target moisture was too high, or product was packaged while still warm. <strong>Fix:</strong> Ensure $a_w$ < 0.65. Cool completely before sealing.';
-    else if (texture === 'discolored') diagnosis = '🎨 <strong>Discoloration/Browning:</strong> Enzymatic or non-enzymatic browning occurred. <strong>Fix:</strong> If enzymatic: add pre-treatment or add initial phase at 60-65°C with exhaust closed (20-25% open) for 1-2 hrs. If non-enzymatic: reduce final phase temperature to 40-45°C.';
-    else if (timeRatio > 1.3) diagnosis = `⏳ <strong>Slow Drying:</strong> Took ${timeRatio.toFixed(1)}x longer than predicted. Likely causes: ambient humidity too high (check: room RH was ${roomRh || 'unknown'}%), trays overloaded, or airflow blocked. <strong>Fix:</strong> Reduce load by 20%, ensure uniform airflow.`;
-    else if (timeRatio < 0.7) diagnosis = `⚡ <strong>Faster Than Expected:</strong> Dried ${timeRatio.toFixed(1)}x faster than predicted. Likely causes: slices thinner than specified, or ambient air very dry. <strong>Note:</strong> Verify final moisture — may be over-dried.`;
-    else if (yieldRatio > 1.2) diagnosis = `📊 <strong>Higher Yield Than Expected:</strong> Actual yield ${actualYield.toFixed(1)}% vs predicted ${predictedYield.toFixed(1)}%. Product may be under-dried (still contains excess moisture). Verify with jar test.`;
-    else if (yieldRatio < 0.8) diagnosis = `📊 <strong>Lower Yield Than Expected:</strong> Actual yield ${actualYield.toFixed(1)}% vs predicted ${predictedYield.toFixed(1)}%. Product may be over-dried, or there was significant waste during preparation.`;
-    else diagnosis = '✅ <strong>Successful Batch:</strong> Results align with scientific predictions. Maintain these parameters for future runs.';
+    if (texture === 'sticky') diagnosis = '⚠️ <strong>Sticky/Soggy:</strong> Final temperature was likely too high. <strong>Fix:</strong> Drop temp to 45-48°C in final 20% of drying.';
+    else if (texture === 'brittle') diagnosis = '⚠️ <strong>Too Brittle:</strong> Temperature was too high or time too long. <strong>Fix:</strong> Reduce temp by 5-10°C.';
+    else if (texture === 'casehardened') diagnosis = '🛡️ <strong>Case Hardening:</strong> Outer layer dried too fast. <strong>Fix:</strong> Start at lower temp (45-50°C) with high airflow.';
+    else if (texture === 'moldy') diagnosis = '🦠 <strong>Mold/Spoilage:</strong> Target moisture was too high. <strong>Fix:</strong> Ensure a_w < 0.65. Cool completely before sealing.';
+    else if (timeRatio > 1.3) diagnosis = `⏳ <strong>Slow Drying:</strong> Took ${timeRatio.toFixed(1)}x longer than predicted. <strong>Fix:</strong> Reduce load by 20%, ensure uniform airflow.`;
+    else if (yieldRatio > 1.2) diagnosis = `📊 <strong>Higher Yield:</strong> Actual yield ${actualYield.toFixed(1)}% vs predicted ${predictedYield.toFixed(1)}%. Product may be under-dried.`;
 
     const troubleshootDiv = root.querySelector('#troubleshootResult');
     troubleshootDiv.style.display = 'block';
@@ -879,23 +669,10 @@ function saveBatchLog() {
     troubleshootDiv.className = 'recommendation-box ' + (texture === 'moldy' || texture === 'casehardened' ? 'danger' : texture === 'perfect' ? 'success' : '');
 
     const batch = {
-        id: Date.now(),
-        date: new Date().toLocaleString(),
-        crop: cropName,
-        initialWeight: initW,
-        finalWeight: finalW,
-        actualYield: actualYield.toFixed(1),
-        predictedYield: predictedYield.toFixed(1),
-        actualTime: actualTime,
-        predictedTime: predictedTime.toFixed(1),
-        temp: temp,
-        thickness: thickness,
-        energy: energy,
-        roomRh: roomRh,
-        preTreatment: preTreatment,
-        texture: texture,
-        grade: grade,
-        notes: notes
+        id: Date.now(), date: new Date().toLocaleString(), crop: cropName, initialWeight: initW, finalWeight: finalW,
+        actualYield: actualYield.toFixed(1), predictedYield: predictedYield.toFixed(1), actualTime: actualTime,
+        predictedTime: predictedTime.toFixed(1), temp: temp, thickness: thickness, energy: energy,
+        roomRh: roomRh, preTreatment: preTreatment, texture: texture, grade: grade, notes: notes
     };
 
     const batches = JSON.parse(localStorage.getItem('dehydration_batches') || '[]');
@@ -910,6 +687,7 @@ function saveBatchLog() {
 function renderBatchLogList() {
     const batches = JSON.parse(localStorage.getItem('dehydration_batches') || '[]');
     const container = root.querySelector('#batchLogList');
+    if (!container) return;
     
     if (batches.length === 0) {
         container.innerHTML = '<div style="text-align:center; color:var(--text-secondary); padding:2rem;">No batches saved yet.</div>';
@@ -926,14 +704,8 @@ function renderBatchLogList() {
                 <div class="batch-detail-item"><div class="label">Initial Weight</div><div class="value">${b.initialWeight} kg</div></div>
                 <div class="batch-detail-item"><div class="label">Final Weight</div><div class="value">${b.finalWeight} kg</div></div>
                 <div class="batch-detail-item"><div class="label">Actual Yield</div><div class="value">${b.actualYield}%</div></div>
-                <div class="batch-detail-item"><div class="label">Predicted Yield</div><div class="value">${b.predictedYield}%</div></div>
                 <div class="batch-detail-item"><div class="label">Actual Time</div><div class="value">${b.actualTime}h</div></div>
-                <div class="batch-detail-item"><div class="label">Predicted Time</div><div class="value">${b.predictedTime}h</div></div>
                 <div class="batch-detail-item"><div class="label">Temp</div><div class="value">${b.temp || '—'}°C</div></div>
-                <div class="batch-detail-item"><div class="label">Thickness</div><div class="value">${b.thickness || '—'}mm</div></div>
-                <div class="batch-detail-item"><div class="label">Energy</div><div class="value">${b.energy || '—'} kWh</div></div>
-                <div class="batch-detail-item"><div class="label">Room RH</div><div class="value">${b.roomRh || '—'}%</div></div>
-                <div class="batch-detail-item"><div class="label">Pre-treatment</div><div class="value">${b.preTreatment || 'none'}</div></div>
                 <div class="batch-detail-item"><div class="label">Texture</div><div class="value">${b.texture}</div></div>
             </div>
             ${b.notes ? `<div style="font-size: 0.85rem; color: var(--text-primary); margin-bottom: 0.5rem; padding: 0.5rem; background: var(--bg-primary); border-radius: 6px;"><strong>Notes:</strong> ${b.notes}</div>` : ''}
@@ -949,12 +721,8 @@ function exportBatches(format) {
     }
 
     if (format === 'csv') {
-        const headers = ['Date', 'Crop', 'Grade', 'Initial Weight (kg)', 'Final Weight (kg)', 'Actual Yield (%)', 'Predicted Yield (%)', 'Actual Time (h)', 'Predicted Time (h)', 'Temp (°C)', 'Thickness (mm)', 'Energy (kWh)', 'Room RH (%)', 'Pre-treatment', 'Texture', 'Notes'];
-        const rows = batches.map(b => [
-            b.date, b.crop, b.grade || '', b.initialWeight, b.finalWeight, b.actualYield, b.predictedYield,
-            b.actualTime, b.predictedTime, b.temp || '', b.thickness || '', b.energy || '', b.roomRh || '',
-            b.preTreatment || 'none', b.texture, `"${(b.notes || '').replace(/"/g, '""')}"`
-        ]);
+        const headers = ['Date', 'Crop', 'Grade', 'Initial Weight (kg)', 'Final Weight (kg)', 'Actual Yield (%)', 'Actual Time (h)', 'Temp (°C)', 'Texture', 'Notes'];
+        const rows = batches.map(b => [b.date, b.crop, b.grade || '', b.initialWeight, b.finalWeight, b.actualYield, b.actualTime, b.temp || '', b.texture, `"${(b.notes || '').replace(/"/g, '""')}"`]);
         const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
         downloadFile(csv, `dehydration_batch_log_${Date.now()}.csv`, 'text/csv;charset=utf-8;');
     } else {
@@ -979,7 +747,8 @@ function clearBatchLog() {
     if (!confirm('Delete all batch logs? This cannot be undone.')) return;
     localStorage.removeItem('dehydration_batches');
     renderBatchLogList();
-    root.querySelector('#troubleshootResult').style.display = 'none';
+    const troubleshootDiv = root.querySelector('#troubleshootResult');
+    if (troubleshootDiv) troubleshootDiv.style.display = 'none';
     showToast('✓ Batch log cleared');
 }
 
