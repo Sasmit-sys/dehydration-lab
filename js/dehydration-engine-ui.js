@@ -168,7 +168,7 @@ function renderPhaseInputs() {
                             Airflow / Exhaust: <span class="exhaust-value" style="color: var(--accent); font-weight: 700;">${defaultDamper}%</span>
                         </label>
                         <input type="range" class="phase-damper" min="0" max="100" value="${defaultDamper}" step="5" 
-                               style="width: 100%; accent-color: var(--accent); cursor: pointer;">
+                               style="width: 100%; accent-color: var(--accent); cursor: pointer; direction: rtl;">
                         <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.25rem; font-weight: 600;">
                             <span>🌬️ Open (100% fresh air in, 100% exhaust out)</span>
                             <span>🔄 Closed (0% fresh air, 100% recirculation)</span>
