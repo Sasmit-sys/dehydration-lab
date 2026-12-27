@@ -227,99 +227,115 @@
         </div>
     </div>
 </div>
-
-            <!-- TAB 3: QUALITY & SENSORY -->
-            <div class="tab-panel" id="panel-quality">
-                <div class="card">
-                    <h3>🔍 Interactive Sensory Verification</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Input your observations below to get a scientific diagnosis of your product's current state.</p>
-                    <div class="calc-grid">
-                        <div class="form-group">
-                            <label style="font-size: 0.85rem; font-weight: 600;">Visual Appearance:</label>
-                            <select id="sensoryVisual">
-                                <option value="uniform">Uniform color, matte surface</option>
-                                <option value="darkened">Darkened / Brown spots</option>
-                                <option value="glossy">Glossy / Wet looking surface</option>
-                                <option value="mold">Visible mold / Fuzzy spots</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label style="font-size: 0.85rem; font-weight: 600;">Tactile / Bend Test:</label>
-                            <select id="sensoryTactile">
-                                <option value="springs_back">Springs back slowly (Pliable)</option>
-                                <option value="sticky">Sticky / Leaves moisture on fingers</option>
-                                <option value="brittle">Snaps cleanly (Brittle/Crisp)</option>
-                                <option value="hard_outside">Hard outside, soft inside (Case Hardened)</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label style="font-size: 0.85rem; font-weight: 600;">Aroma / Smell:</label>
-                            <select id="sensoryAroma">
-                                <option value="pleasant">Concentrated, pleasant fresh aroma</option>
-                                <option value="cooked">Cooked / Burnt sugar smell</option>
-                                <option value="sour">Sour / Fermented / Off-odor</option>
-                                <option value="none">No distinct aroma</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label style="font-size: 0.85rem; font-weight: 600;">Jar Test (24h sealed):</label>
-                            <select id="sensoryJar">
-                                <option value="clear">Glass remains clear, no condensation</option>
-                                <option value="foggy">Foggy glass / Condensation droplets</option>
-                                <option value="not_done">Haven't done the jar test yet</option>
-                            </select>
-                        </div>
-                    </div>
-                    <button class="btn btn-secondary" id="calcSensoryBtn" style="margin-top: 1rem;">🔍 Analyze Sensory Input</button>
-                    <div class="recommendation-box" id="sensoryResult" style="display:none; margin-top: 1rem;">
-                        <h4>🧠 Sensory Diagnosis</h4>
-                        <p id="sensoryText"></p>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <h3>👅 Advanced Mouthfeel Profile (Klosse & Szczesniak Models)</h3>
-                    <div class="calc-grid">
-                        <div class="form-group">
-                            <label style="font-size: 0.85rem; font-weight: 600;">Sugar / Soluble Solids Content:</label>
-                            <select id="sugarLevel">
-                                <option value="low">Low (Most Vegetables, Herbs)</option>
-                                <option value="medium" selected>Medium (Apples, Pears, Mango)</option>
-                                <option value="high">High (Dates, Figs, Grapes, Lapsi)</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label style="font-size: 0.85rem; font-weight: 600;">Fiber / Starch / Cell Wall Type:</label>
-                            <select id="fiberLevel">
-                                <option value="low">Low (Peeled fruits, Juicy flesh)</option>
-                                <option value="medium" selected>Medium (Roots, Flesh with some fiber)</option>
-                                <option value="high">High (Skins, Seeds, Leaves, Spices, Fungi)</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label style="font-size: 0.85rem; font-weight: 600;">Acidity / Tannin Level:</label>
-                            <select id="acidLevel">
-                                <option value="low">Low (Sweet fruits, Roots)</option>
-                                <option value="medium" selected>Medium (Most fruits)</option>
-                                <option value="high">High (Lapsi, Amla, Timbur, Citrus)</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label style="font-size: 0.85rem; font-weight: 600;">Fat / Oil Content:</label>
-                            <select id="fatLevel">
-                                <option value="low" selected>Low (Most fruits & vegetables)</option>
-                                <option value="medium">Medium (Nuts, Seeds, Coconut)</option>
-                                <option value="high">High (Olives, Avocado, Oil seeds)</option>
-                            </select>
-                        </div>
-                    </div>
-                    <button class="btn btn-secondary" id="calcMouthfeelBtn" style="margin-top: 1rem;">Predict Mouthfeel</button>
-                    <div class="recommendation-box" id="mouthfeelResult" style="display:none; margin-top: 1rem;">
-                        <h4>🧠 Predicted Sensory Experience</h4>
-                        <p id="mouthfeelText"></p>
-                    </div>
-                </div>
+<!-- TAB 3: QUALITY & SENSORY -->
+<div class="tab-panel" id="panel-quality">
+    
+    <!-- Module 1: Advanced Defect Diagnostic -->
+    <div class="card">
+        <h3>🔍 Advanced Defect Diagnostic</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Select what you observe in your dried product. The tool will identify the root cause and give you a specific fix for your next batch.</p>
+        <div class="calc-grid">
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">👁️ Visual Appearance:</label>
+                <select id="defectVisual">
+                    <option value="uniform">✓ Uniform color, matte surface (Good)</option>
+                    <option value="darkened">⚠ Darkened / Brown spots (Maillard browning)</option>
+                    <option value="enzymatic_brown">⚠ Enzymatic browning (raw, untreated look)</option>
+                    <option value="glossy">⚠ Glossy / Sweating / Wet-looking surface</option>
+                    <option value="mold">🚨 Visible mold / Fuzzy spots</option>
+                    <option value="spotted">⚠ Uneven color / Spotted patches</option>
+                    <option value="shriveled">⚠ Severely shriveled / Collapsed cells</option>
+                </select>
             </div>
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">✋ Tactile / Bend Test:</label>
+                <select id="defectTactile">
+                    <option value="perfect">✓ Perfect pliable / leathery texture</option>
+                    <option value="sticky">⚠ Sticky / Tacky / Adheres to fingers</option>
+                    <option value="hard_outside">⚠ Hard outside, soft inside (Case hardened)</option>
+                    <option value="brittle">⚠ Too brittle / Shatters easily</option>
+                    <option value="tough">⚠ Tough / Unpleasantly hard to chew</option>
+                    <option value="powdery">⚠ Powdery / Mealy / Chalky surface</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">👃 Aroma / Smell:</label>
+                <select id="defectAroma">
+                    <option value="pleasant">✓ Pleasant, concentrated fresh aroma</option>
+                    <option value="cooked">⚠ Cooked / Burnt sugar / Caramel smell</option>
+                    <option value="sour">🚨 Sour / Fermented / Off-odor</option>
+                    <option value="rancid">🚨 Rancid / Oily / Paint-like smell</option>
+                    <option value="none">⚠ No distinct aroma (flavor lost)</option>
+                    <option value="chemical">🚨 Chemical / Fuel / Cleaning agent smell</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">🫙 Jar Test (24h sealed):</label>
+                <select id="defectJar">
+                    <option value="clear">✓ Glass remains clear, no condensation</option>
+                    <option value="foggy">🚨 Foggy glass / Condensation droplets</option>
+                    <option value="not_done">? Haven't done the jar test yet</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn btn-primary" id="calcDefectBtn" style="margin-top: 1rem; width: 100%; justify-content: center;">🔍 Analyze Defects</button>
+        <div id="defectResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
+            <h4>🧠 Defect Diagnosis</h4>
+            <div id="defectResultContent"></div>
+        </div>
+    </div>
+
+    <!-- Module 2: Water Activity & Shelf Life -->
+    <div class="card">
+        <h3>🧪 Estimated Water Activity (a<sub>w</sub>) & Shelf-Life Risk</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Water activity (a<sub>w</sub>) — not just moisture % — determines microbial safety. This estimate is based on your selected matrix class and final moisture content from Tab 1.</p>
+        <button class="btn btn-primary" id="calcAwBtn" style="width: 100%; justify-content: center;">🧪 Estimate Water Activity</button>
+        <div id="awResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
+            <div id="awResultContent"></div>
+        </div>
+    </div>
+
+    <!-- Module 3: Rehydration Ratio Calculator -->
+    <div class="card">
+        <h3>💧 Rehydration Ratio (RR) Calculator</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">For vegetables, mushrooms, and legumes: the ultimate quality test is how well the product reabsorbs water. Soak a sample in boiling water for 10 minutes, then weigh.</p>
+        <div class="calc-grid">
+            <div class="form-group">
+                <label for="rrDryWeight">Weight of Dried Sample (g)</label>
+                <input type="number" id="rrDryWeight" placeholder="e.g., 10" min="0.1" step="0.1">
+            </div>
+            <div class="form-group">
+                <label for="rrWetWeight">Weight After Rehydration (g)</label>
+                <input type="number" id="rrWetWeight" placeholder="e.g., 35" min="0.1" step="0.1">
+            </div>
+        </div>
+        <button class="btn btn-primary" id="calcRRBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">💧 Calculate Rehydration Ratio</button>
+        <div id="rrResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
+            <div id="rrResultContent"></div>
+        </div>
+    </div>
+
+    <!-- Module 4: Practical Mouthfeel Diagnostic -->
+    <div class="card">
+        <h3>👅 Practical Mouthfeel Diagnostic</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Taste the dried product and select the dominant texture you experience. The tool will explain the underlying food science and how to adjust your process.</p>
+        <div class="form-group">
+            <label style="font-size: 0.85rem; font-weight: 600;">Dominant Mouthfeel:</label>
+            <select id="mouthfeelTexture">
+                <option value="crispy">Perfectly Crispy / Brittle — Shatters cleanly when bitten</option>
+                <option value="chewy">Perfectly Chewy / Leathery — Pliable, requires mastication (like fruit leather)</option>
+                <option value="sticky">Sticky / Tacky — Adheres to teeth or palate unpleasantly</option>
+                <option value="tough">Tough / Leathery (Negative) — Unpleasantly hard to chew, dense</option>
+                <option value="gritty">Gritty / Mealy / Chalky — Powdery or sandy sensation</option>
+            </select>
+        </div>
+        <button class="btn btn-primary" id="calcMouthfeelBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">👅 Analyze Mouthfeel</button>
+        <div id="mouthfeelResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
+            <div id="mouthfeelResultContent"></div>
+        </div>
+    </div>
+
+</div>
 
             <!-- TAB 4: FACILITY & HYGIENE -->
             <div class="tab-panel" id="panel-hygiene">
