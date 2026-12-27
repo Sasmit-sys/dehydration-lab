@@ -98,6 +98,23 @@ function bindCalculationButtons() {
     const defectBtn = root.querySelector('#calcDefectBtn');
     if (defectBtn) defectBtn.addEventListener('click', runDefectDiagnosis);
 
+    // Water Activity method dropdown - show/hide input fields
+    const awMethodSelect = root.querySelector('#awMethod');
+    if (awMethodSelect) {
+        awMethodSelect.addEventListener('change', () => {
+            const method = awMethodSelect.value;
+            const analyzerInput = root.querySelector('#awAnalyzerInput');
+            const directInput = root.querySelector('#awDirectInput');
+            
+            analyzerInput.style.display = method === 'analyzer' ? 'block' : 'none';
+            directInput.style.display = method === 'direct' ? 'block' : 'none';
+            
+            // Clear result when method changes
+            const awResult = root.querySelector('#awResult');
+            if (awResult) awResult.style.display = 'none';
+        });
+    }
+
     const awBtn = root.querySelector('#calcAwBtn');
     if (awBtn) awBtn.addEventListener('click', runAwEstimation);
 
@@ -457,7 +474,7 @@ function runDefectDiagnosis() {
 }
 
 // ==========================================
-// QUALITY MODULE 2: WATER ACTIVITY ESTIMATION
+// QUALITY MODULE 2: WATER ACTIVITY (3 METHODS)
 // ==========================================
 function interpolateAw(table, mc) {
     const keys = Object.keys(table).map(Number).sort((a, b) => a - b);
@@ -473,45 +490,121 @@ function interpolateAw(table, mc) {
 }
 
 function runAwEstimation() {
+    const method = root.querySelector('#awMethod').value;
     const classId = root.querySelector('#matrixClass').value;
     const matrix = MATRIX_CLASSES[classId];
-    const finalMC = parseFloat(root.querySelector('#mcFinal').value);
     
-    if (!matrix || isNaN(finalMC)) {
-        alert('Please select a matrix class and enter a final moisture content in Tab 1.');
+    if (!matrix) {
+        alert('Please select a matrix class in Tab 1.');
         return;
     }
-
-    const awTable = AW_ESTIMATION_TABLES[classId];
-    const estimatedAw = interpolateAw(awTable, finalMC);
-
+    
+    let estimatedAw;
+    let methodLabel;
+    let methodNote;
+    let mcUsed = null;
+    
+    // ===== METHOD 1: Quick Estimate from Planner =====
+    if (method === 'estimate') {
+        const finalMC = parseFloat(root.querySelector('#mcFinal').value);
+        if (isNaN(finalMC)) {
+            alert('Please enter a final moisture content in Tab 1 (Process Planner).');
+            return;
+        }
+        const awTable = AW_ESTIMATION_TABLES[classId];
+        estimatedAw = interpolateAw(awTable, finalMC);
+        methodLabel = '📊 Quick Estimate (Planner Data)';
+        methodNote = `Based on ${matrix.name} at ${finalMC}% MC (from Tab 1). This is an estimate using typical sorption isotherms for this matrix class.`;
+        mcUsed = finalMC;
+    }
+    // ===== METHOD 2: Moisture Analyzer =====
+    else if (method === 'analyzer') {
+        const measuredMC = parseFloat(root.querySelector('#awMeasuredMC').value);
+        if (isNaN(measuredMC) || measuredMC <= 0 || measuredMC >= 100) {
+            alert('Please enter a valid measured moisture content (between 0 and 100%).');
+            return;
+        }
+        const awTable = AW_ESTIMATION_TABLES[classId];
+        estimatedAw = interpolateAw(awTable, measuredMC);
+        methodLabel = '⚖️ Moisture Analyzer Method';
+        methodNote = `Based on ${matrix.name} at ${measuredMC}% MC (your measured value). More accurate than planner estimate because it uses the actual batch measurement.`;
+        mcUsed = measuredMC;
+    }
+    // ===== METHOD 3: Direct a_w Measurement =====
+    else if (method === 'direct') {
+        const directAw = parseFloat(root.querySelector('#awDirectValue').value);
+        if (isNaN(directAw) || directAw < 0 || directAw > 1) {
+            alert('Please enter a valid water activity value between 0.00 and 1.00.');
+            return;
+        }
+        estimatedAw = directAw;
+        methodLabel = '🧪 Direct Measurement';
+        methodNote = `Using your direct a_w reading. This is the most accurate method — no matrix class assumptions needed.`;
+        mcUsed = null;
+    }
+    
+    // ===== Determine Risk Level =====
     let riskLevel, riskColor, riskIcon;
-    if (estimatedAw <= MICROBIAL_THRESHOLDS.safe.max) { riskLevel = MICROBIAL_THRESHOLDS.safe; riskColor = 'var(--success)'; riskIcon = '🟢'; }
-    else if (estimatedAw <= MICROBIAL_THRESHOLDS.caution.max) { riskLevel = MICROBIAL_THRESHOLDS.caution; riskColor = 'var(--warning)'; riskIcon = '🟡'; }
-    else if (estimatedAw <= MICROBIAL_THRESHOLDS.risk.max) { riskLevel = MICROBIAL_THRESHOLDS.risk; riskColor = 'var(--warning)'; riskIcon = '🟠'; }
-    else { riskLevel = MICROBIAL_THRESHOLDS.danger; riskColor = 'var(--danger)'; riskIcon = '🔴'; }
-
+    if (estimatedAw <= MICROBIAL_THRESHOLDS.safe.max) {
+        riskLevel = MICROBIAL_THRESHOLDS.safe;
+        riskColor = 'var(--success)';
+        riskIcon = '🟢';
+    } else if (estimatedAw <= MICROBIAL_THRESHOLDS.caution.max) {
+        riskLevel = MICROBIAL_THRESHOLDS.caution;
+        riskColor = 'var(--warning)';
+        riskIcon = '🟡';
+    } else if (estimatedAw <= MICROBIAL_THRESHOLDS.risk.max) {
+        riskLevel = MICROBIAL_THRESHOLDS.risk;
+        riskColor = 'var(--warning)';
+        riskIcon = '🟠';
+    } else {
+        riskLevel = MICROBIAL_THRESHOLDS.danger;
+        riskColor = 'var(--danger)';
+        riskIcon = '🔴';
+    }
+    
+    // ===== Shelf Life Estimate =====
     let shelfLife;
     if (estimatedAw <= 0.40) shelfLife = '12-24 months';
     else if (estimatedAw <= 0.55) shelfLife = '6-12 months';
     else if (estimatedAw <= 0.65) shelfLife = '3-6 months';
     else if (estimatedAw <= 0.75) shelfLife = '1-3 months';
     else shelfLife = '< 1 month (high risk)';
-
+    
+    // ===== Render Output =====
     const resultDiv = root.querySelector('#awResult');
     const contentDiv = root.querySelector('#awResultContent');
     resultDiv.style.display = 'block';
-
+    
+    let mcDisplay = '';
+    if (mcUsed !== null) {
+        mcDisplay = `
+            <div style="background: var(--bg-secondary); padding: 0.75rem; border-radius: 6px; margin-bottom: 0.75rem;">
+                <div style="font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Moisture Content Used</div>
+                <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent);">${mcUsed.toFixed(1)}% WB</div>
+            </div>
+        `;
+    }
+    
     contentDiv.innerHTML = `
-        <div style="text-align: center; padding: 1rem; background: ${riskColor}15; border-radius: 8px; margin-bottom: 1rem;">
-            <div style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Estimated Water Activity (a<sub>w</sub>)</div>
-            <div style="font-size: 2.5rem; font-weight: 800; color: ${riskColor}; font-family: var(--font-mono); margin: 0.25rem 0;">${estimatedAw.toFixed(3)}</div>
-            <div style="font-size: 0.8rem; color: var(--text-secondary);">Based on ${matrix.name} at ${finalMC}% MC</div>
+        <div style="background: var(--bg-secondary); padding: 0.75rem; border-radius: 6px; margin-bottom: 0.75rem; border-left: 3px solid var(--info);">
+            <div style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;">Method Used</div>
+            <div style="font-size: 0.95rem; color: var(--text-primary); font-weight: 700;">${methodLabel}</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem; font-style: italic;">${methodNote}</div>
         </div>
+        
+        <div style="text-align: center; padding: 1rem; background: ${riskColor}15; border-radius: 8px; margin-bottom: 1rem;">
+            <div style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Water Activity (a<sub>w</sub>)</div>
+            <div style="font-size: 2.5rem; font-weight: 800; color: ${riskColor}; font-family: var(--font-mono); margin: 0.25rem 0;">${estimatedAw.toFixed(3)}</div>
+        </div>
+        
         <div style="background: ${riskColor}15; border-left: 4px solid ${riskColor}; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
             <p style="font-weight: 700; color: ${riskColor}; margin: 0 0 0.5rem 0;">${riskIcon} Microbial Risk: ${riskLevel.label}</p>
             <p style="margin: 0; color: var(--text-primary);">${riskLevel.description}</p>
         </div>
+        
+        ${mcDisplay}
+        
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
             <div style="background: var(--bg-secondary); padding: 0.75rem; border-radius: 6px;">
                 <div style="font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Est. Shelf Life</div>
@@ -521,6 +614,14 @@ function runAwEstimation() {
                 <div style="font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Safe Moisture Limit</div>
                 <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent);">≤ ${matrix.smc_max}% WB</div>
             </div>
+        </div>
+        
+        <div style="background: rgba(59, 130, 246, 0.05); border-left: 3px solid var(--info); padding: 0.75rem; border-radius: 0 6px 6px 0; font-size: 0.8rem; color: var(--text-secondary);">
+            <strong>📊 Water Activity Reference Scale:</strong><br>
+            <span style="color: var(--success);">●</span> <strong>0.00 - 0.60:</strong> All microbes inhibited (safest) · 
+            <span style="color: var(--warning);">●</span> <strong>0.60 - 0.70:</strong> Xerophilic molds possible · 
+            <span style="color: var(--warning);">●</span> <strong>0.70 - 0.85:</strong> Most molds/yeasts can grow · 
+            <span style="color: var(--danger);">●</span> <strong>0.85+:</strong> Bacterial growth possible
         </div>
     `;
 }
