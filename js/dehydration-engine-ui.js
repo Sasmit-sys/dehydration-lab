@@ -1,23 +1,14 @@
 // js/dehydration-engine-ui.js
-import { 
-    CONSTANTS, 
-    Physics 
-} from './dehydration-engine-math.js';
+import { CONSTANTS, Physics } from './dehydration-engine-math.js';
+import { MATRIX_CLASSES } from './dehydration-engine-data.js'; // <-- Direct import, no fetch needed
 
 const root = document.getElementById('dehydration-engine');
-let matrixData = {};
 
 export function initDehydrationEngine() {
     if (!root) return;
 
-    // 1. Load Matrix Data
-    fetch('data/matrix-classes.json')
-        .then(res => res.json())
-        .then(data => { 
-            matrixData = data; 
-            populateMatrixDropdown(data); 
-        })
-        .catch(err => console.error("Failed to load matrix data:", err));
+    // 1. Initialize Matrix Data (Synchronous, no fetch errors)
+    populateMatrixDropdown(MATRIX_CLASSES);
 
     // 2. Bind Tab Switching
     const tabs = root.querySelectorAll('.tool-tab');
@@ -154,7 +145,7 @@ function renderPhaseInputs() {
 function runCalculation() {
     try {
         const classId = root.querySelector('#matrixClass').value;
-        const matrix = matrixData[classId];
+        const matrix = MATRIX_CLASSES[classId]; // <-- Direct access, no matrixData variable needed
         const cropName = root.querySelector('#customCropName').value.trim() || matrix.name;
         const enzymeGate = root.querySelector('#enzymeGate').value;
         const initWeight = parseFloat(root.querySelector('#initialWeight').value);
@@ -176,7 +167,7 @@ function runCalculation() {
             // Fallback single phase if no exhaust control
             const kEff = Physics.effectiveRateConstant(matrix.k_base, thickness, 55, matrix.ea_kj_mol);
             totalTime = Physics.calculateTime(initMC, finalMC, kEff, 1, 1, mcEq);
-            scheduleHtml = `<div class="recommendation-box warning"><h4>⚠️ Fixed Exhaust Limitation</h4><p>Without adjustable exhaust, you cannot trap heat for enzyme deactivation. Drying time is estimated at <strong>${totalTime.toFixed(1)} hours</strong> at a constant 55°C. <strong>Recommendation:</strong> You MUST use chemical pre-treatment to prevent browning.</p></div>`;
+            scheduleHtml = `<div class="recommendation-box" style="border-color: var(--warning); background: rgba(245, 158, 11, 0.05);"><h4 style="color: var(--warning);">⚠️ Fixed Exhaust Limitation</h4><p>Without adjustable exhaust, you cannot trap heat for enzyme deactivation. Drying time is estimated at <strong>${totalTime.toFixed(1)} hours</strong> at a constant 55°C. <strong>Recommendation:</strong> You MUST use chemical pre-treatment to prevent browning.</p></div>`;
         } else {
             const phaseElements = root.querySelectorAll('.phase-card');
             phaseElements.forEach(el => {
@@ -244,7 +235,7 @@ function runCalculation() {
         if (matrix.name.includes('Starch-Dominant') && thickness > 6) {
             recs.push(`🥔 <strong>Starch Gelatinization Risk:</strong> Slices thicker than 6mm may trap water if overheated. Keep uniform thin slicing (3-5mm) and do not exceed 65°C.`);
         }
-        if (matrix.name.includes('Aromatic') && parseFloat(root.querySelector('#phase-temp')?.value || 55) > 45) {
+        if (matrix.name.includes('Aromatic') && parseFloat(root.querySelector('.phase-temp')?.value || 55) > 45) {
             recs.push(`🌿 <strong>Volatile Oil Loss:</strong> High heat evaporates flavor compounds. Keep temperature below 42°C for delicate leaves/petals.`);
         }
 
@@ -296,6 +287,7 @@ function runEnvironmentCalculation() {
             recs.push(`💧 <strong>High Humidity Strategy:</strong> Current RH is ${ambientRh}%. To reach an ideal ~40% RH, you must either:
                 <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
                     <li><strong>Option A (Heater):</strong> Raise the room temperature to at least <strong>${tempNeeded}°C</strong> (which will naturally drop RH to ~40%).</li>
+                    <li><strong>Option B (Dehumidifier/AC):</strong> Run a dehumidifier or AC in dry mode to actively remove moisture from the air.</li>
                 </ul>`);
         }
 
@@ -303,7 +295,6 @@ function runEnvironmentCalculation() {
 
     } catch (error) {
         console.error("Environment Error:", error);
-        alert("Environment calculation error: " + error.message);
         root.querySelector('#roomList').innerHTML = `<li style="color: var(--danger);">Error: ${error.message}</li>`;
     }
 }
