@@ -114,6 +114,15 @@ function bindCalculationButtons() {
     if (clearBatchBtn) clearBatchBtn.addEventListener('click', clearBatchLog);
 }
 
+function getDamperDescription(value) {
+    if (value == 100) return "Fully Open — 100% fresh air in, 100% moist air out";
+    if (value == 0) return "Fully Closed — 0% fresh air, 100% internal recirculation";
+    if (value >= 75) return `Mostly Open — ${value}% fresh air in, ${value}% moist air out`;
+    if (value >= 50) return `Balanced — ${value}% fresh air in, ${value}% moist air out`;
+    if (value >= 25) return `Mostly Closed — ${value}% fresh air in, ${100-value}% recirculation`;
+    return `Nearly Closed — ${value}% fresh air in, ${100-value}% recirculation`;
+}
+
 function renderPhaseInputs() {
     const numPhasesSelect = root.querySelector('#numPhases');
     if (!numPhasesSelect) return;
@@ -154,12 +163,17 @@ function renderPhaseInputs() {
                         <input type="number" class="phase-duration" value="${defaultDuration}" min="0.5" max="24" step="0.5">
                     </div>
                     <div class="form-group" style="margin:0;">
-                        <label>Exhaust: <span class="exhaust-value">${defaultDamper}%</span> Open</label>
+                        <label>
+                            Airflow / Exhaust: <span class="exhaust-value" style="color: var(--accent); font-weight: 700;">${defaultDamper}%</span>
+                        </label>
                         <input type="range" class="phase-damper" min="0" max="100" value="${defaultDamper}" step="5" 
-                               style="width: 100%; accent-color: var(--accent);">
-                        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.25rem;">
-                            <span>Closed (0%)</span>
-                            <span>Open (100%)</span>
+                               style="width: 100%; accent-color: var(--accent); cursor: pointer;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.25rem; font-weight: 600;">
+                            <span>🌬️ Open (100% fresh air in, 100% exhaust out)</span>
+                            <span>🔄 Closed (0% fresh air, 100% recirculation)</span>
+                        </div>
+                        <div class="exhaust-description" style="font-size: 0.75rem; color: var(--info); margin-top: 0.35rem; font-style: italic;">
+                            ${getDamperDescription(defaultDamper)}
                         </div>
                     </div>
                 </div>
@@ -170,9 +184,16 @@ function renderPhaseInputs() {
 
     container.querySelectorAll('.phase-damper').forEach(slider => {
         slider.addEventListener('input', (e) => {
-            const valueSpan = e.target.closest('.form-group').querySelector('.exhaust-value');
+            const formGroup = e.target.closest('.form-group');
+            const valueSpan = formGroup.querySelector('.exhaust-value');
+            const descDiv = formGroup.querySelector('.exhaust-description');
+            const currentValue = parseInt(e.target.value);
+            
             if (valueSpan) {
-                valueSpan.textContent = e.target.value + '%';
+                valueSpan.textContent = currentValue + '%';
+            }
+            if (descDiv) {
+                descDiv.textContent = getDamperDescription(currentValue);
             }
         });
     });
