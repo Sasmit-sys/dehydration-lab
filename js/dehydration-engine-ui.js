@@ -322,41 +322,89 @@ function runCalculation() {
 function runEnvironmentCalculation() {
     try {
         const altitude = parseFloat(root.querySelector('#altitude').value) || 0;
-        const ambientTemp = parseFloat(root.querySelector('#ambientTemp').value) || 25;
-        const ambientRh = parseFloat(root.querySelector('#ambientRH').value) || 60;
-        const targetTemp = parseFloat(root.querySelector('#targetRoomTemp').value) || 30;
+        const roomTemp = parseFloat(root.querySelector('#roomTemp').value) || 45;
+        const roomRH = parseFloat(root.querySelector('#roomRH').value) || 40;
 
-        const state = Physics.calculateHeatedAirState(altitude, ambientTemp, ambientRh, targetTemp, 40);
+        // Calculate current room air properties
+        const pressureKpa = Physics.calculatePressure(altitude);
+        const dewPointC = Physics.calculateDewPoint(roomTemp, roomRH);
+        const vpdKpa = Physics.calculateVPD(roomTemp, roomRH);
+        const humidityRatioGkg = Physics.calculateHumidityRatio(roomTemp, roomRH, pressureKpa);
+        const absHumidityGm3 = Physics.calculateAbsoluteHumidity(roomTemp, roomRH);
+        const enthalpyKjKg = Physics.calculateEnthalpy(roomTemp, humidityRatioGkg);
 
-        root.querySelector('#resPressure').textContent = state.pressureKpa.toFixed(1);
-        root.querySelector('#resDewPoint').textContent = state.dewPointC !== null ? state.dewPointC.toFixed(1) : 'N/A';
-        root.querySelector('#resVPD').textContent = state.heatedVpdKpa.toFixed(3);
-        root.querySelector('#resHeatedRH').textContent = state.heatedRhPct.toFixed(1);
-        root.querySelector('#resAbsHumidity').textContent = state.humidityRatioGkg.toFixed(1);
-        root.querySelector('#resVolHumidity').textContent = state.absHumidityGm3.toFixed(1);
+        // Update results display
+        root.querySelector('#resPressure').textContent = pressureKpa.toFixed(1);
+        root.querySelector('#resDewPoint').textContent = dewPointC !== null ? dewPointC.toFixed(1) : 'N/A';
+        root.querySelector('#resVPD').textContent = vpdKpa.toFixed(3);
+        root.querySelector('#resAbsHumidity').textContent = humidityRatioGkg.toFixed(1);
+        root.querySelector('#resVolHumidity').textContent = absHumidityGm3.toFixed(1);
+        root.querySelector('#resEnthalpy').textContent = enthalpyKjKg.toFixed(1);
 
+        // Generate recommendations based on current room conditions
         const recsDiv = root.querySelector('#roomList');
         let recs = [];
 
-        if (ambientTemp <= state.dewPointC) {
-            recs.push(`🚨 <strong>CRITICAL:</strong> Room temperature (${ambientTemp}°C) is at or below the dew point (${state.dewPointC.toFixed(1)}°C). Condensation will occur, and the product will re-absorb moisture. <strong>Action:</strong> Heat the room immediately.`);
-        }
-
-        if (state.heatedVpdKpa < 0.5) {
-            recs.push(`⚠️ <strong>Low Air Thirst:</strong> VPD is ${state.heatedVpdKpa.toFixed(3)} kPa (below 0.5). The air is too saturated to dry effectively.`);
-        } else if (state.heatedVpdKpa < 1.0) {
-            recs.push(`🟡 <strong>Moderate Air Thirst:</strong> VPD is ${state.heatedVpdKpa.toFixed(3)} kPa. Acceptable, but consider raising the room temperature to improve drying speed.`);
-        } else {
-            recs.push(`🟢 <strong>Excellent Air Thirst:</strong> VPD is ${state.heatedVpdKpa.toFixed(3)} kPa. The air is "thirsty" enough for highly efficient drying.`);
-        }
-
-        if (ambientRh > 50) {
-            const tempNeeded = state.tempForTargetRhC !== null ? state.tempForTargetRhC.toFixed(1) : 'N/A';
-            recs.push(`💧 <strong>High Humidity Strategy:</strong> Current RH is ${ambientRh}%. To reach an ideal ~40% RH, you must either:
+        // Critical check: room temp below dew point
+        if (roomTemp <= dewPointC) {
+            recs.push(`🚨 <strong>CRITICAL: Condensation is happening!</strong> Your room temperature (${roomTemp}°C) is at or below the dew point (${dewPointC.toFixed(1)}°C). Water is condensing on surfaces and your food is re-absorbing moisture instead of drying.`);
+            recs.push(`<strong>Immediate Action Required:</strong>
                 <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
-                    <li><strong>Option A (Heater):</strong> Raise the room temperature to at least <strong>${tempNeeded}°C</strong> (which will naturally drop RH to ~40%).</li>
-                    <li><strong>Option B (Dehumidifier/AC):</strong> Run a dehumidifier or AC in dry mode to actively remove moisture from the air.</li>
+                    <li><strong>🔥 Use a Heater:</strong> Raise room temperature to at least <strong>${Math.ceil(dewPointC + 5)}°C</strong> (5°C above dew point) to stop condensation immediately.</li>
+                    <li><strong>💨 Increase Ventilation:</strong> Open exhaust vents wider to remove humid air and bring in drier air.</li>
                 </ul>`);
+        }
+
+        // VPD-based recommendations
+        if (vpdKpa < 0.5) {
+            recs.push(`🚨 <strong>Very Low Air Thirst:</strong> VPD is only ${vpdKpa.toFixed(3)} kPa. Your room air is nearly saturated and cannot absorb much more moisture. Drying will be extremely slow or may stop entirely.`);
+            
+            recs.push(`<strong>Pick ONE solution to fix this:</strong>
+                <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
+                    <li><strong>🔥 Option A — Use a Heater:</strong> Raise room temperature to <strong>${Math.ceil(roomTemp + 15)}°C</strong>. This will increase VPD to ~1.5 kPa without changing humidity. <em>Best if: Your room is cool but humidity is already low.</em></li>
+                    <li><strong>💧 Option B — Use a Dehumidifier:</strong> Run a dehumidifier to reduce room humidity to <strong>${Math.max(20, Math.round(roomRH - 30))}%</strong>. This will increase VPD to ~1.5 kPa without changing temperature. <em>Best if: Your room is warm but very humid.</em></li>
+                    <li><strong>❄️ Option C — Use AC (Dry Mode):</strong> Run your AC in "Dry" or "Dehumidify" mode to reduce humidity to <strong>${Math.max(20, Math.round(roomRH - 30))}%</strong>, then reheat the room to <strong>${Math.ceil(roomTemp + 5)}°C</strong>. <em>Best if: You have an AC with dry mode and it's very humid outside.</em></li>
+                </ul>`);
+        } else if (vpdKpa < 1.0) {
+            recs.push(`🟡 <strong>Moderate Air Thirst:</strong> VPD is ${vpdKpa.toFixed(3)} kPa. Drying will work but may be slower than optimal. For faster drying, aim for VPD > 1.5 kPa.`);
+            
+            recs.push(`<strong>Pick ONE solution to improve:</strong>
+                <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
+                    <li><strong>🔥 Option A — Use a Heater:</strong> Raise room temperature by <strong>5-10°C</strong> to reach ~55°C. This will boost VPD to ~1.5-2.0 kPa.</li>
+                    <li><strong>💧 Option B — Use a Dehumidifier:</strong> Reduce room humidity by <strong>10-15%</strong> to reach ~25-30% RH. This will boost VPD to ~1.5-2.0 kPa.</li>
+                    <li><strong>💨 Option C — Improve Airflow:</strong> Add fans to circulate air and prevent localized humidity pockets. This won't change VPD but will speed up drying by 20-30%.</li>
+                </ul>`);
+        } else if (vpdKpa < 2.0) {
+            recs.push(`🟢 <strong>Good Air Thirst:</strong> VPD is ${vpdKpa.toFixed(3)} kPa. Your drying room conditions are suitable for efficient drying of most products. No equipment changes needed.`);
+            recs.push(`<strong>Maintenance Tips:</strong>
+                <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
+                    <li>Keep temperature and humidity stable throughout the drying cycle.</li>
+                    <li>Monitor product regularly to avoid over-drying.</li>
+                    <li>Ensure good air circulation with fans if needed.</li>
+                </ul>`);
+        } else if (vpdKpa < 3.5) {
+            recs.push(`🟢 <strong>Excellent Air Thirst:</strong> VPD is ${vpdKpa.toFixed(3)} kPa. Your drying room has very efficient conditions. Drying will be fast.`);
+            recs.push(`<strong>Caution:</strong>
+                <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
+                    <li>Monitor product closely to avoid over-drying or case hardening.</li>
+                    <li>For high-sugar fruits, consider reducing temperature in the final phase to prevent Maillard browning.</li>
+                    <li>For delicate herbs/flowers, reduce temperature to 35-42°C to preserve volatile oils.</li>
+                </ul>`);
+        } else {
+            recs.push(`⚠️ <strong>Very High Air Thirst:</strong> VPD is ${vpdKpa.toFixed(3)} kPa. Drying will be very fast, which may cause case hardening (dry outside, wet inside) in some products.`);
+            recs.push(`<strong>Recommended Actions:</strong>
+                <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
+                    <li><strong>Reduce Temperature:</strong> Lower room temperature by 5-10°C to slow down drying and prevent case hardening.</li>
+                    <li><strong>Increase Humidity Slightly:</strong> If possible, allow some moisture to accumulate (close exhaust vents slightly) to reduce VPD to ~2.0-2.5 kPa.</li>
+                    <li><strong>Monitor Closely:</strong> Check product every 1-2 hours to ensure even drying.</li>
+                </ul>`);
+        }
+
+        // Additional context based on humidity level
+        if (roomRH > 70) {
+            recs.push(`<strong>💡 Note:</strong> Your room humidity is very high (${roomRH}%). A <strong>dehumidifier</strong> will be most effective for your situation.`);
+        } else if (roomRH < 25 && roomTemp < 40) {
+            recs.push(`<strong>💡 Note:</strong> Your room humidity is already low (${roomRH}%) but temperature is cool. A <strong>heater</strong> will be most effective for your situation.`);
         }
 
         recsDiv.innerHTML = recs.map(r => `<li>${r}</li>`).join('');
