@@ -285,15 +285,44 @@
         </div>
     </div>
 
-    <!-- Module 2: Water Activity & Shelf Life -->
-    <div class="card">
-        <h3>🧪 Estimated Water Activity (a<sub>w</sub>) & Shelf-Life Risk</h3>
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Water activity (a<sub>w</sub>) — not just moisture % — determines microbial safety. This estimate is based on your selected matrix class and final moisture content from Tab 1.</p>
-        <button class="btn btn-primary" id="calcAwBtn" style="width: 100%; justify-content: center;">🧪 Estimate Water Activity</button>
-        <div id="awResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
-            <div id="awResultContent"></div>
+ <!-- Module 2: Water Activity & Shelf Life (3 Methods) -->
+<div class="card">
+    <h3>🧪 Water Activity (a<sub>w</sub>) & Shelf-Life Risk</h3>
+    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Water activity (a<sub>w</sub>) — not just moisture % — determines microbial safety. Choose the method that matches your equipment.</p>
+    
+    <div class="form-group">
+        <label for="awMethod">Determine a<sub>w</sub> Using:</label>
+        <select id="awMethod">
+            <option value="estimate">📊 Method 1: Quick Estimate (uses Planner data from Tab 1)</option>
+            <option value="analyzer">⚖️ Method 2: Moisture Analyzer (enter measured MC %)</option>
+            <option value="direct">🧪 Method 3: Direct a<sub>w</sub> Meter or Jar Test</option>
+        </select>
+        <div class="hint">Select the method that matches the equipment you have available.</div>
+    </div>
+    
+    <!-- Method 2 input (hidden by default) -->
+    <div id="awAnalyzerInput" class="form-group" style="display:none;">
+        <label for="awMeasuredMC">Measured Moisture Content (%)</label>
+        <input type="number" id="awMeasuredMC" placeholder="e.g., 12.5" min="0" max="100" step="0.1">
+        <div class="hint">Enter the MC % reading from your moisture analyzer. The tool will use your matrix class (from Tab 1) to estimate a<sub>w</sub> from this measured value.</div>
+    </div>
+    
+    <!-- Method 3 input (hidden by default) -->
+    <div id="awDirectInput" class="form-group" style="display:none;">
+        <label for="awDirectValue">Water Activity (a<sub>w</sub>) Reading</label>
+        <input type="number" id="awDirectValue" placeholder="e.g., 0.62" min="0" max="1" step="0.001">
+        <div class="hint">
+            Enter directly from your a<sub>w</sub> meter.<br>
+            <strong>💡 Don't have an a<sub>w</sub> meter?</strong> Seal a sample in a glass jar with a hygrometer for 24 hours. Enter the jar's RH % ÷ 100 (e.g., 62% RH = 0.62 a<sub>w</sub>). This is called the ERH (Equilibrium Relative Humidity) method.
         </div>
     </div>
+    
+    <button class="btn btn-primary" id="calcAwBtn" style="width: 100%; justify-content: center; margin-top: 0.5rem;">🧪 Analyze Water Activity</button>
+    
+    <div id="awResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
+        <div id="awResultContent"></div>
+    </div>
+</div>
 
     <!-- Module 3: Rehydration Ratio Calculator -->
     <div class="card">
