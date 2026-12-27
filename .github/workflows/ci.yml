@@ -9,6 +9,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10   # ← Added this line
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -17,9 +18,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: List files (for debugging)
-        run: ls -la && ls -la js/ && ls -la tests/
 
       - name: Run automated tests
         run: node --test tests/engine.test.mjs
