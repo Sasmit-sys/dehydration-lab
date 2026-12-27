@@ -101,13 +101,18 @@
                                 <label for="numPhases">Number of Drying Phases</label>
                                 <select id="numPhases">
                                     <option value="1">1 Phase (Constant Temperature)</option>
-                                    <option value="2">2 Phases (Standard for High-Sugar)</option>
+                                    <option value="2">2 Phases (Standard Two-Stage)</option>
                                     <option value="3">3 Phases (Advanced Multi-Stage)</option>
-                                    <option value="4">4 Phases (Complex Protocols like Lapsi/Orange)</option>
+                                    <option value="4">4 Phases (Complex Protocol)</option>
+                                    <option value="5">5 Phases (Precision Control)</option>
+                                    <option value="6">6 Phases (High-Precision)</option>
+                                    <option value="7">7 Phases (Research-Grade)</option>
+                                    <option value="8">8 Phases (Maximum Control)</option>
                                 </select>
+                                <div class="hint">More phases allow finer control over temperature and airflow throughout the drying process.</div>
                             </div>
-                            <div id="phaseInputsContainer"></div>
-                        </div>
+                        <div id="phaseInputsContainer"></div>
+                    </div>
 
                         <button class="btn btn-primary" id="calcKineticsBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">🧮 Calculate Drying Plan</button>
                     </div>
