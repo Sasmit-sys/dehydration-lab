@@ -511,6 +511,332 @@ function runMouthfeelPrediction() {
     resultDiv.querySelector('#mouthfeelText').innerHTML = description;
 }
 
+// ==========================================
+// QUALITY MODULE 1: DEFECT DIAGNOSTIC
+// ==========================================
+function runDefectDiagnosis() {
+    const visual = root.querySelector('#defectVisual').value;
+    const tactile = root.querySelector('#defectTactile').value;
+    const aroma = root.querySelector('#defectAroma').value;
+    const jar = root.querySelector('#defectJar').value;
+
+    const issues = [];
+    const hasCritical = [];
+
+    // Analyze each observation
+    const observations = [
+        { type: 'Visual', value: visual, data: DEFECT_DIAGNOSIS.visual[visual] },
+        { type: 'Tactile', value: tactile, data: DEFECT_DIAGNOSIS.tactile[tactile] },
+        { type: 'Aroma', value: aroma, data: DEFECT_DIAGNOSIS.aroma[aroma] },
+        { type: 'Jar Test', value: jar, data: DEFECT_DIAGNOSIS.jar[jar] }
+    ];
+
+    observations.forEach(obs => {
+        if (obs.data && obs.data.cause) {
+            const isCritical = obs.value === 'mold' || obs.value === 'sour' || obs.value === 'rancid' || 
+                             obs.value === 'chemical' || obs.value === 'foggy';
+            const issue = {
+                type: obs.type,
+                observation: obs.value.replace(/_/g, ' '),
+                cause: obs.data.cause,
+                fix: obs.data.fix,
+                critical: isCritical
+            };
+            issues.push(issue);
+            if (isCritical) hasCritical.push(issue);
+        }
+    });
+
+    const resultDiv = root.querySelector('#defectResult');
+    const contentDiv = root.querySelector('#defectResultContent');
+    resultDiv.style.display = 'block';
+
+    if (issues.length === 0) {
+        contentDiv.innerHTML = `
+            <p style="color: var(--success); font-weight: 700;">✅ <strong>Excellent Quality!</strong></p>
+            <p>No defects detected. Your product meets high-quality standards. Maintain current parameters for future batches.</p>
+        `;
+        resultDiv.style.borderColor = 'var(--success)';
+        resultDiv.style.background = 'rgba(16, 185, 129, 0.05)';
+        return;
+    }
+
+    let html = '';
+    
+    if (hasCritical.length > 0) {
+        html += `<div style="background: rgba(239, 68, 68, 0.1); border-left: 4px solid var(--danger); padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+            <p style="color: var(--danger); font-weight: 700; margin: 0 0 0.5rem 0;">🚨 CRITICAL ISSUES DETECTED</p>
+            <p style="margin: 0; color: var(--text-primary);">The following issues make this batch <strong>unsafe or unsellable</strong>. Take immediate corrective action.</p>
+        </div>`;
+    }
+
+    issues.forEach((issue, idx) => {
+        const borderColor = issue.critical ? 'var(--danger)' : 'var(--warning)';
+        const bgColor = issue.critical ? 'rgba(239, 68, 68, 0.05)' : 'rgba(245, 158, 11, 0.05)';
+        html += `
+            <div style="background: ${bgColor}; border-left: 4px solid ${borderColor}; padding: 1rem; border-radius: 6px; margin-bottom: 0.75rem;">
+                <p style="font-weight: 700; color: ${borderColor}; margin: 0 0 0.5rem 0;">
+                    ${issue.critical ? '🚨' : '⚠️'} Issue #${idx + 1}: ${issue.type} — ${issue.observation.replace(/_/g, ' ')}
+                </p>
+                <p style="margin: 0 0 0.5rem 0;"><strong>🔬 Root Cause:</strong> ${issue.cause}</p>
+                <p style="margin: 0;"><strong>🔧 Fix for Next Batch:</strong> ${issue.fix}</p>
+            </div>
+        `;
+    });
+
+    contentDiv.innerHTML = html;
+    resultDiv.style.borderColor = hasCritical.length > 0 ? 'var(--danger)' : 'var(--warning)';
+    resultDiv.style.background = 'transparent';
+}
+
+// ==========================================
+// QUALITY MODULE 2: WATER ACTIVITY ESTIMATION
+// ==========================================
+function interpolateAw(table, mc) {
+    const keys = Object.keys(table).map(Number).sort((a, b) => a - b);
+    
+    if (mc <= keys[0]) return table[keys[0]];
+    if (mc >= keys[keys.length - 1]) return table[keys[keys.length - 1]];
+    
+    for (let i = 0; i < keys.length - 1; i++) {
+        if (mc >= keys[i] && mc <= keys[i + 1]) {
+            const ratio = (mc - keys[i]) / (keys[i + 1] - keys[i]);
+            return table[keys[i]] + ratio * (table[keys[i + 1]] - table[keys[i]]);
+        }
+    }
+    return table[keys[0]];
+}
+
+function runAwEstimation() {
+    const classId = root.querySelector('#matrixClass').value;
+    const matrix = MATRIX_CLASSES[classId];
+    const finalMC = parseFloat(root.querySelector('#mcFinal').value);
+    
+    if (!matrix || isNaN(finalMC)) {
+        alert('Please select a matrix class and enter a final moisture content in Tab 1.');
+        return;
+    }
+
+    const awTable = AW_ESTIMATION_TABLES[classId];
+    const estimatedAw = interpolateAw(awTable, finalMC);
+
+    // Determine risk level
+    let riskLevel, riskColor, riskIcon;
+    if (estimatedAw <= MICROBIAL_THRESHOLDS.safe.max) {
+        riskLevel = MICROBIAL_THRESHOLDS.safe;
+        riskColor = 'var(--success)';
+        riskIcon = '🟢';
+    } else if (estimatedAw <= MICROBIAL_THRESHOLDS.caution.max) {
+        riskLevel = MICROBIAL_THRESHOLDS.caution;
+        riskColor = 'var(--warning)';
+        riskIcon = '🟡';
+    } else if (estimatedAw <= MICROBIAL_THRESHOLDS.risk.max) {
+        riskLevel = MICROBIAL_THRESHOLDS.risk;
+        riskColor = 'var(--warning)';
+        riskIcon = '🟠';
+    } else {
+        riskLevel = MICROBIAL_THRESHOLDS.danger;
+        riskColor = 'var(--danger)';
+        riskIcon = '🔴';
+    }
+
+    // Shelf life estimate
+    let shelfLife;
+    if (estimatedAw <= 0.40) shelfLife = '12-24 months';
+    else if (estimatedAw <= 0.55) shelfLife = '6-12 months';
+    else if (estimatedAw <= 0.65) shelfLife = '3-6 months';
+    else if (estimatedAw <= 0.75) shelfLife = '1-3 months';
+    else shelfLife = '< 1 month (high risk)';
+
+    const resultDiv = root.querySelector('#awResult');
+    const contentDiv = root.querySelector('#awResultContent');
+    resultDiv.style.display = 'block';
+
+    contentDiv.innerHTML = `
+        <div style="text-align: center; padding: 1rem; background: ${riskColor}15; border-radius: 8px; margin-bottom: 1rem;">
+            <div style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Estimated Water Activity (a<sub>w</sub>)</div>
+            <div style="font-size: 2.5rem; font-weight: 800; color: ${riskColor}; font-family: var(--font-mono); margin: 0.25rem 0;">
+                ${estimatedAw.toFixed(3)}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary);">Based on ${matrix.name} at ${finalMC}% MC</div>
+        </div>
+
+        <div style="background: ${riskColor}15; border-left: 4px solid ${riskColor}; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+            <p style="font-weight: 700; color: ${riskColor}; margin: 0 0 0.5rem 0;">${riskIcon} Microbial Risk: ${riskLevel.label}</p>
+            <p style="margin: 0; color: var(--text-primary);">${riskLevel.description}</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+            <div style="background: var(--bg-secondary); padding: 0.75rem; border-radius: 6px;">
+                <div style="font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Est. Shelf Life</div>
+                <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent);">${shelfLife}</div>
+            </div>
+            <div style="background: var(--bg-secondary); padding: 0.75rem; border-radius: 6px;">
+                <div style="font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Safe Moisture Limit</div>
+                <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent);">≤ ${matrix.smc_max}% WB</div>
+            </div>
+        </div>
+
+        <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; font-size: 0.85rem;">
+            <p style="font-weight: 700; margin: 0 0 0.5rem 0;">📊 Water Activity Reference Scale:</p>
+            <div style="display: grid; gap: 0.3rem;">
+                <div><span style="color: var(--success);">●</span> <strong>0.00 - 0.60:</strong> Bacteria, yeast, mold all inhibited (safest)</div>
+                <div><span style="color: var(--warning);">●</span> <strong>0.60 - 0.70:</strong> Xerophilic molds & osmophilic yeasts possible</div>
+                <div><span style="color: var(--warning);">●</span> <strong>0.70 - 0.85:</strong> Most molds, many yeasts can grow</div>
+                <div><span style="color: var(--danger);">●</span> <strong>0.85 - 0.90:</strong> Most bacteria begin to grow</div>
+                <div><span style="color: var(--danger);">●</span> <strong>0.90+:</strong> Full microbial risk — pathogenic bacteria possible</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(59, 130, 246, 0.05); border-left: 3px solid var(--info); border-radius: 0 6px 6px 0; font-size: 0.8rem; color: var(--text-secondary);">
+            <strong>⚠️ Note:</strong> This is an <em>estimate</em> based on typical sorption isotherms. For critical applications (export, commercial sale), verify with a calibrated water activity meter.
+        </div>
+    `;
+}
+
+// ==========================================
+// QUALITY MODULE 3: REHYDRATION RATIO
+// ==========================================
+function runRehydrationCalc() {
+    const dryWeight = parseFloat(root.querySelector('#rrDryWeight').value);
+    const wetWeight = parseFloat(root.querySelector('#rrWetWeight').value);
+
+    if (isNaN(dryWeight) || isNaN(wetWeight) || dryWeight <= 0 || wetWeight <= 0) {
+        alert('Please enter valid weights for both dried and rehydrated samples.');
+        return;
+    }
+
+    if (wetWeight < dryWeight) {
+        alert('Rehydrated weight cannot be less than dried weight. Please check your measurements.');
+        return;
+    }
+
+    const rr = wetWeight / dryWeight;
+    const classId = root.querySelector('#matrixClass').value;
+    const matrix = MATRIX_CLASSES[classId];
+    const benchmark = RR_BENCHMARKS[classId];
+
+    let grade, gradeColor, gradeIcon, message;
+    if (rr >= benchmark.excellent) {
+        grade = 'Excellent';
+        gradeColor = 'var(--success)';
+        gradeIcon = '🟢';
+        message = `Outstanding rehydration! Your drying process preserved the cellular structure beautifully. The product will perform well in culinary applications.`;
+    } else if (rr >= benchmark.good) {
+        grade = 'Good';
+        gradeColor = 'var(--success)';
+        gradeIcon = '🟢';
+        message = `Good rehydration quality. Minor improvements possible but product is commercially acceptable.`;
+    } else if (rr >= benchmark.acceptable) {
+        grade = 'Acceptable';
+        gradeColor = 'var(--warning)';
+        gradeIcon = '🟡';
+        message = `Acceptable but below optimal. Some cellular damage occurred during drying. Consider adjusting process for next batch.`;
+    } else {
+        grade = 'Poor';
+        gradeColor = 'var(--danger)';
+        gradeIcon = '🔴';
+        message = `Poor rehydration — indicates severe case hardening, over-drying, or cellular collapse. Product will perform poorly in cooking.`;
+    }
+
+    const resultDiv = root.querySelector('#rrResult');
+    const contentDiv = root.querySelector('#rrResultContent');
+    resultDiv.style.display = 'block';
+
+    contentDiv.innerHTML = `
+        <div style="text-align: center; padding: 1rem; background: ${gradeColor}15; border-radius: 8px; margin-bottom: 1rem;">
+            <div style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Rehydration Ratio (RR)</div>
+            <div style="font-size: 2.5rem; font-weight: 800; color: ${gradeColor}; font-family: var(--font-mono); margin: 0.25rem 0;">
+                ${rr.toFixed(2)}
+            </div>
+            <div style="font-size: 0.9rem; font-weight: 700; color: ${gradeColor};">${gradeIcon} Grade: ${grade}</div>
+        </div>
+
+        <div style="background: ${gradeColor}15; border-left: 4px solid ${gradeColor}; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+            <p style="margin: 0; color: var(--text-primary);">${message}</p>
+        </div>
+
+        <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+            <p style="font-weight: 700; margin: 0 0 0.5rem 0;">📊 Benchmarks for ${matrix.name}:</p>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; font-size: 0.85rem;">
+                <div style="text-align: center; padding: 0.5rem; background: rgba(16, 185, 129, 0.1); border-radius: 4px;">
+                    <div style="font-weight: 700; color: var(--success);">Excellent</div>
+                    <div style="font-family: var(--font-mono);">≥ ${benchmark.excellent}</div>
+                </div>
+                <div style="text-align: center; padding: 0.5rem; background: rgba(16, 185, 129, 0.05); border-radius: 4px;">
+                    <div style="font-weight: 700; color: var(--success);">Good</div>
+                    <div style="font-family: var(--font-mono);">≥ ${benchmark.good}</div>
+                </div>
+                <div style="text-align: center; padding: 0.5rem; background: rgba(245, 158, 11, 0.1); border-radius: 4px;">
+                    <div style="font-weight: 700; color: var(--warning);">Acceptable</div>
+                    <div style="font-family: var(--font-mono);">≥ ${benchmark.acceptable}</div>
+                </div>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0.75rem 0 0 0; font-style: italic;">${benchmark.note}</p>
+        </div>
+
+        ${rr < benchmark.acceptable ? `
+        <div style="background: rgba(239, 68, 68, 0.05); border-left: 4px solid var(--danger); padding: 1rem; border-radius: 6px;">
+            <p style="font-weight: 700; color: var(--danger); margin: 0 0 0.5rem 0;">🔧 How to Improve Rehydration:</p>
+            <ul style="margin: 0; padding-left: 1.2rem; color: var(--text-primary);">
+                <li>Reduce initial drying temperature (start at 45-50°C with 100% exhaust)</li>
+                <li>Slice thinner (3-5mm) for more uniform drying</li>
+                <li>Blanch before drying to soften cell walls (90-100°C water, 3-5 min)</li>
+                <li>Reduce total drying time to avoid over-drying</li>
+                <li>Ensure good air circulation — avoid overcrowding trays</li>
+            </ul>
+        </div>
+        ` : ''}
+    `;
+}
+
+// ==========================================
+// QUALITY MODULE 4: MOUTHFEEL DIAGNOSTIC
+// ==========================================
+function runMouthfeelDiagnosis() {
+    const texture = root.querySelector('#mouthfeelTexture').value;
+    const data = MOUTHFEEL_DIAGNOSIS[texture];
+
+    if (!data) {
+        alert('Please select a mouthfeel texture.');
+        return;
+    }
+
+    const resultDiv = root.querySelector('#mouthfeelResult');
+    const contentDiv = root.querySelector('#mouthfeelResultContent');
+    resultDiv.style.display = 'block';
+
+    const isDefect = texture === 'sticky' || texture === 'tough' || texture === 'gritty';
+    const borderColor = isDefect ? 'var(--warning)' : 'var(--success)';
+    const bgColor = isDefect ? 'rgba(245, 158, 11, 0.05)' : 'rgba(16, 185, 129, 0.05)';
+
+    contentDiv.innerHTML = `
+        <div style="background: ${bgColor}; border-left: 4px solid ${borderColor}; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+            <p style="font-weight: 700; color: ${borderColor}; margin: 0 0 0.5rem 0; font-size: 1.1rem;">
+                ${isDefect ? '⚠️' : '✅'} ${data.label}
+            </p>
+            <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: var(--text-secondary); font-style: italic;">
+                Scientific State: <strong style="color: var(--text-primary);">${data.science}</strong>
+            </p>
+        </div>
+
+        <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; margin-bottom: 0.75rem;">
+            <p style="font-weight: 700; margin: 0 0 0.5rem 0; color: var(--info);">🔬 What's Happening:</p>
+            <p style="margin: 0; color: var(--text-primary); line-height: 1.6;">${data.explanation}</p>
+        </div>
+
+        <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; margin-bottom: 0.75rem;">
+            <p style="font-weight: 700; margin: 0 0 0.5rem 0; color: var(--accent);">🔧 Process Adjustment:</p>
+            <p style="margin: 0; color: var(--text-primary); line-height: 1.6;">${data.fix}</p>
+        </div>
+
+        <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px;">
+            <p style="font-weight: 700; margin: 0 0 0.5rem 0; color: var(--text-primary);">📦 Expected Shelf Life:</p>
+            <p style="margin: 0; color: var(--accent); font-weight: 700; font-size: 1.1rem;">${data.shelfLife}</p>
+        </div>
+    `;
+}
+
 function saveBatchLog() {
     const cropName = root.querySelector('#logCropName').value.trim();
     const initW = parseFloat(root.querySelector('#logInitialWeight').value);
