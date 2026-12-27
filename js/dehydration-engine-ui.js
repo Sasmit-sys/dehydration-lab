@@ -152,7 +152,7 @@ function renderPhaseInputs() {
         }
 
         html += `
-            <div class="phase-card">
+            <div class="phase-input-card">
                 <h5>Phase ${i}</h5>
                 <div class="phase-grid">
                     <div class="form-group" style="margin:0;">
@@ -236,7 +236,7 @@ function runCalculation() {
             actualFinalMC = finalMC;
             scheduleHtml = `<div class="recommendation-box" style="border-color: var(--warning); background: rgba(245, 158, 11, 0.05);"><h4 style="color: var(--warning);">⚠️ Fixed Exhaust Limitation</h4><p>Without adjustable exhaust, you cannot trap heat for enzyme neutralization. Estimated drying time: <strong>${totalTime.toFixed(1)} hours</strong> at 55°C. <strong>Recommendation:</strong> Use chemical pre-treatment to prevent browning.</p></div>`;
         } else {
-            const phaseElements = root.querySelectorAll('.phase-card');
+            const phaseElements = root.querySelectorAll('.phase-input-card');
             phaseElements.forEach(el => {
                 phases.push({
                     tempC: parseFloat(el.querySelector('.phase-temp').value),
