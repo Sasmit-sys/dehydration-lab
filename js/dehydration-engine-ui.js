@@ -4,6 +4,65 @@ import { MATRIX_CLASSES, AW_ESTIMATION_TABLES, RR_BENCHMARKS, DEFECT_DIAGNOSIS, 
 
 const root = document.getElementById('dehydration-engine');
 
+function savePlannerState() {
+    const state = {
+        matrixClass: root.querySelector('#matrixClass')?.value,
+        initialWeight: root.querySelector('#initialWeight')?.value,
+        mcInit: root.querySelector('#mcInit')?.value,
+        mcFinal: root.querySelector('#mcFinal')?.value,
+        mcEq: root.querySelector('#mcEq')?.value,
+        sliceThickness: root.querySelector('#sliceThickness')?.value,
+        enzymeGate: root.querySelector('#enzymeGate')?.value,
+        hasExhaustControl: root.querySelector('#hasExhaustControl')?.checked,
+        numPhases: root.querySelector('#numPhases')?.value
+    };
+    localStorage.setItem('dehydration_planner_state', JSON.stringify(state));
+}
+
+function loadPlannerState() {
+    const saved = localStorage.getItem('dehydration_planner_state');
+    if (!saved) return;
+    try {
+        const state = JSON.parse(saved);
+        if (state.matrixClass) root.querySelector('#matrixClass').value = state.matrixClass;
+        if (state.initialWeight) root.querySelector('#initialWeight').value = state.initialWeight;
+        if (state.mcInit) root.querySelector('#mcInit').value = state.mcInit;
+        if (state.mcFinal) root.querySelector('#mcFinal').value = state.mcFinal;
+        if (state.mcEq) root.querySelector('#mcEq').value = state.mcEq;
+        if (state.sliceThickness) root.querySelector('#sliceThickness').value = state.sliceThickness;
+        if (state.enzymeGate) root.querySelector('#enzymeGate').value = state.enzymeGate;
+        if (state.hasExhaustControl !== undefined) root.querySelector('#hasExhaustControl').checked = state.hasExhaustControl;
+        if (state.numPhases) root.querySelector('#numPhases').value = state.numPhases;
+        
+        // Trigger change events to update UI (like phase builder and hints)
+        root.querySelector('#matrixClass').dispatchEvent(new Event('change'));
+        root.querySelector('#numPhases').dispatchEvent(new Event('change'));
+        root.querySelector('#hasExhaustControl').dispatchEvent(new Event('change'));
+    } catch (e) {
+        console.error("Failed to load planner state", e);
+    }
+}
+
+function loadExampleData() {
+    root.querySelector('#matrixClass').value = "1";
+    root.querySelector('#customCropName').value = "Alphonso Mango";
+    root.querySelector('#initialWeight').value = "10";
+    root.querySelector('#mcInit').value = "85";
+    root.querySelector('#mcFinal').value = "15";
+    root.querySelector('#mcEq').value = "3.5";
+    root.querySelector('#sliceThickness').value = "5";
+    root.querySelector('#enzymeGate').value = "yes";
+    root.querySelector('#hasExhaustControl').checked = true;
+    root.querySelector('#numPhases').value = "2";
+
+    // Trigger updates
+    root.querySelector('#matrixClass').dispatchEvent(new Event('change'));
+    root.querySelector('#numPhases').dispatchEvent(new Event('change'));
+    root.querySelector('#hasExhaustControl').dispatchEvent(new Event('change'));
+    
+    showToast("💡 Example data loaded! Click 'Simulate & Validate' to see the results.");
+}
+
 export function initDehydrationEngine() {
     if (!root) {
         console.error('Dehydration Engine: #dehydration-engine container not found.');
@@ -94,6 +153,27 @@ function bindCalculationButtons() {
             if (directInput) directInput.style.display = method === 'direct' ? 'block' : 'none';
             const awResult = root.querySelector('#awResult');
             if (awResult) awResult.style.display = 'none';
+
+         // Wire up new UX features
+    const loadExampleBtn = root.querySelector('#loadExampleBtn');
+    if (loadExampleBtn) loadExampleBtn.addEventListener('click', loadExampleData);
+
+    // Auto-save on input change (debounced slightly for performance)
+    let saveTimeout;
+    const inputsToWatch = ['#matrixClass', '#initialWeight', '#mcInit', '#mcFinal', '#mcEq', '#sliceThickness', '#enzymeGate', '#hasExhaustControl', '#numPhases'];
+    inputsToWatch.forEach(selector => {
+        const el = root.querySelector(selector);
+        if (el) {
+            el.addEventListener('change', () => {
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(savePlannerState, 500);
+            });
+            el.addEventListener('input', () => {
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(savePlannerState, 500);
+            });
+        }
+    });       
         });
     }
 
@@ -258,8 +338,30 @@ function runCalculation() {
         root.querySelector('#resMinEnergy').textContent = minEnergy.toFixed(1);
         root.querySelector('#phaseSchedule').innerHTML = scheduleHtml;
 
+                
         const alertsDiv = root.querySelector('#kineticsRecommendations');
         let recs = [];
+
+        // NEW: Closed Loop Physics Warning
+        if (hasExhaust) {
+            const phaseElements = root.querySelectorAll('.phase-input-card');
+            let hasRiskyRecirculation = false;
+            phaseElements.forEach(el => {
+                const damper = parseInt(el.querySelector('.phase-damper').value);
+                const duration = parseFloat(el.querySelector('.phase-duration').value);
+                if (damper < 25 && duration > 2) {
+                    hasRiskyRecirculation = true;
+                }
+            });
+            if (hasRiskyRecirculation) {
+                recs.push(`⚠️ <strong>Physics Warning (Closed Loop):</strong> You have scheduled >2 hours with <25% exhaust (high recirculation). In a standard dehydrator, this will cause chamber humidity to rapidly approach 100%, dropping VPD to zero and halting drying. This is only safe for short (1-2 hr) enzyme-inactivation phases, or if your equipment has an active condensing dehumidifier (heat pump).`);
+            }
+        }
+
+        if (finalMC > matrix.smc_max) {
+            recs.push(`🚨 <strong>Safety Warning:</strong> Target moisture (${finalMC}%) exceeds the Safe Moisture Content limit (${matrix.smc_max}%). High risk of microbial spoilage.`);
+        }
+        // ... rest of existing recs logic ...
         if (finalMC > matrix.smc_max) {
             recs.push(`🚨 <strong>Safety Warning:</strong> Target moisture (${finalMC}%) exceeds the Safe Moisture Content limit (${matrix.smc_max}%). High risk of microbial spoilage.`);
         }
@@ -794,4 +896,13 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initDehydrationEngine);
 } else {
     initDehydrationEngine();
+    export function initDehydrationEngine() {
+    if (!root) {
+        console.error('Dehydration Engine: #dehydration-engine container not found.');
+        return;
+    }
+    populateMatrixDropdown();
+    loadPlannerState(); // <-- ADD THIS LINE
+    bindTabSwitching();
+    // ... rest of init
 }
