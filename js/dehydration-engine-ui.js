@@ -735,6 +735,231 @@ function runMouthfeelDiagnosis() {
         </div>
     `;
 }
+// ==========================================
+// FACILITY MODULE 1: DYNAMIC HAZARD MAP
+// ==========================================
+function generateHazardMap() {
+    const classId = root.querySelector('#matrixClass').value;
+    const matrix = MATRIX_CLASSES[classId];
+    const hazards = HAZARD_MAP[classId];
+    
+    if (!matrix || !hazards) {
+        alert('Please select a matrix class in Tab 1.');
+        return;
+    }
+    
+    const resultDiv = root.querySelector('#hazardMapResult');
+    resultDiv.style.display = 'block';
+    
+    const renderHazardCategory = (title, icon, color, items) => {
+        return `
+            <div style="background: ${color}10; border-left: 4px solid ${color}; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+                <h4 style="color: ${color}; margin: 0 0 0.75rem 0;">${icon} ${title} Hazards (${items.length})</h4>
+                <div style="display: grid; gap: 0.75rem;">
+                    ${items.map(h => `
+                        <div style="background: var(--bg-primary); padding: 0.75rem; border-radius: 4px;">
+                            <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.25rem;">${h.hazard}</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.25rem;"><strong>Source:</strong> ${h.source}</div>
+                            <div style="font-size: 0.75rem; color: var(--info); font-style: italic;">Codex CAC/RCP 5-1971, Section ${h.codex}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    };
+    
+    resultDiv.innerHTML = `
+        <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; margin-bottom: 1rem; border-left: 4px solid var(--accent);">
+            <div style="font-size: 0.85rem; color: var(--text-secondary);">Hazard Map for:</div>
+            <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent);">Class ${classId}: ${matrix.name}</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;">Based on Codex CAC/RCP 5-1971 (General Principles of Food Hygiene)</div>
+        </div>
+        ${renderHazardCategory('Biological', '🦠', 'var(--danger)', hazards.biological)}
+        ${renderHazardCategory('Chemical', '⚗️', 'var(--warning)', hazards.chemical)}
+        ${renderHazardCategory('Physical', '🔩', 'var(--info)', hazards.physical)}
+        <div style="background: rgba(59, 130, 246, 0.05); border-left: 3px solid var(--info); padding: 0.75rem; border-radius: 0 6px 6px 0; font-size: 0.8rem; color: var(--text-secondary); margin-top: 1rem;">
+            <strong>📖 Reference:</strong> Codex Alimentarius CAC/RCP 5-1971 (Rev. 2003) — General Principles of Food Hygiene. 
+            Each hazard is linked to the relevant Codex section for control measures.
+        </div>
+    `;
+}
+
+// ==========================================
+// FACILITY MODULE 2: CCP VALIDATOR
+// ==========================================
+function validateCCPs() {
+    const classId = root.querySelector('#matrixClass').value;
+    const matrix = MATRIX_CLASSES[classId];
+    
+    if (!matrix) {
+        alert('Please select a matrix class in Tab 1.');
+        return;
+    }
+    
+    // Get CCP1 inputs
+    const ccp1Temp = parseFloat(root.querySelector('#ccp1Temp').value);
+    const ccp1Time = parseFloat(root.querySelector('#ccp1Time').value);
+    
+    // Get CCP2 inputs
+    const ccp2RH = parseFloat(root.querySelector('#ccp2RH').value);
+    const ccp2Temp = parseFloat(root.querySelector('#ccp2Temp').value);
+    const ccp2Time = parseFloat(root.querySelector('#ccp2Time').value);
+    
+    // Get CCP3 inputs
+    const ccp3ProductTemp = parseFloat(root.querySelector('#ccp3ProductTemp').value);
+    const ccp3Packaging = root.querySelector('#ccp3Packaging').value;
+    
+    // Validate inputs
+    if (isNaN(ccp1Temp) || isNaN(ccp1Time) || isNaN(ccp2RH) || isNaN(ccp2Temp) || 
+        isNaN(ccp2Time) || isNaN(ccp3ProductTemp)) {
+        alert('Please fill in all CCP input fields.');
+        return;
+    }
+    
+    // Get a_w from Quality tab (try Method 1 estimate)
+    let awValue;
+    try {
+        const finalMC = parseFloat(root.querySelector('#mcFinal').value);
+        const awTable = AW_ESTIMATION_TABLES[classId];
+        const keys = Object.keys(awTable).map(Number).sort((a, b) => a - b);
+        if (finalMC <= keys[0]) awValue = awTable[keys[0]];
+        else if (finalMC >= keys[keys.length - 1]) awValue = awTable[keys[keys.length - 1]];
+        else {
+            for (let i = 0; i < keys.length - 1; i++) {
+                if (finalMC >= keys[i] && finalMC <= keys[i + 1]) {
+                    const ratio = (finalMC - keys[i]) / (keys[i + 1] - keys[i]);
+                    awValue = awTable[keys[i]] + ratio * (awTable[keys[i + 1]] - awTable[keys[i]]);
+                    break;
+                }
+            }
+        }
+    } catch (e) {
+        awValue = 0.60; // default safe value
+    }
+    
+    // Run validations
+    const ccp1Result = CCP_VALIDATORS.ccp1_preTreatment.validation(ccp1Temp, ccp1Time);
+    const ccp2Result = CCP_VALIDATORS.ccp2_cooling.validation(ccp2RH, ccp2Temp, ccp2Time);
+    const ccp3Result = CCP_VALIDATORS.ccp3_packaging.validation(awValue, ccp3Packaging, ccp3ProductTemp);
+    
+    const resultDiv = root.querySelector('#ccpResult');
+    resultDiv.style.display = 'block';
+    
+    const renderCCP = (name, codex, result, details) => {
+        const passes = result.passes;
+        const color = passes ? 'var(--success)' : 'var(--danger)';
+        const icon = passes ? '✅' : '🚨';
+        const status = passes ? 'PASSES' : 'FAILS';
+        
+        return `
+            <div style="background: ${color}10; border-left: 4px solid ${color}; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <h4 style="color: ${color}; margin: 0;">${icon} ${name}</h4>
+                    <span style="background: ${color}; color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-weight: 700; font-size: 0.8rem;">${status}</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary); font-style: italic; margin-bottom: 0.75rem;">${codex}</div>
+                <ul style="margin: 0; padding-left: 1.2rem; color: var(--text-primary);">
+                    ${details.map(d => `<li style="margin-bottom: 0.25rem;">${d}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+    };
+    
+    const ccp3Details = [...ccp3Result.passes_items, ...ccp3Result.fails_items];
+    
+    const allPass = ccp1Result.passes && ccp2Result.passes && ccp3Result.passes;
+    
+    resultDiv.innerHTML = `
+        <div style="background: ${allPass ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)'}; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">${allPass ? '✅' : '🚨'}</div>
+            <div style="font-size: 1.2rem; font-weight: 700; color: ${allPass ? 'var(--success)' : 'var(--danger)'};">
+                ${allPass ? 'ALL CCPs PASS Critical Limits' : 'CRITICAL LIMITS EXCEEDED — Corrective Action Required'}
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                Matrix: Class ${classId} — ${matrix.name}
+            </div>
+        </div>
+        ${renderCCP(CCP_VALIDATORS.ccp1_preTreatment.name, CCP_VALIDATORS.ccp1_preTreatment.codex, ccp1Result, ccp1Result.details)}
+        ${renderCCP(CCP_VALIDATORS.ccp2_cooling.name, CCP_VALIDATORS.ccp2_cooling.codex, ccp2Result, ccp2Result.details)}
+        ${renderCCP(CCP_VALIDATORS.ccp3_packaging.name, CCP_VALIDATORS.ccp3_packaging.codex, ccp3Result, ccp3Details)}
+        ${!allPass ? `
+        <div style="background: rgba(239, 68, 68, 0.05); border-left: 4px solid var(--danger); padding: 1rem; border-radius: 6px;">
+            <p style="font-weight: 700; color: var(--danger); margin: 0 0 0.5rem 0;">⚠️ CORRECTIVE ACTION REQUIRED</p>
+            <p style="margin: 0; color: var(--text-primary);">Per Codex CAC/RCP 5-1971 Section 7.5: When a CCP fails its critical limit, the affected product must be HELD and evaluated. Do not release until corrective actions are verified.</p>
+        </div>
+        ` : `
+        <div style="background: rgba(16, 185, 129, 0.05); border-left: 4px solid var(--success); padding: 1rem; border-radius: 6px;">
+            <p style="font-weight: 700; color: var(--success); margin: 0 0 0.5rem 0;">✅ COMPLIANT</p>
+            <p style="margin: 0; color: var(--text-primary);">All CCPs meet Codex critical limits. Continue monitoring and maintain records per Section 7.7 (Records and Documentation).</p>
+        </div>
+        `}
+    `;
+}
+
+// ==========================================
+// FACILITY MODULE 3: HYGIENE SOP GENERATOR
+// ==========================================
+function generateHygieneSOPs() {
+    const classId = root.querySelector('#matrixClass').value;
+    const matrix = MATRIX_CLASSES[classId];
+    
+    if (!matrix) {
+        alert('Please select a matrix class in Tab 1.');
+        return;
+    }
+    
+    const generalSOPs = HYGIENE_SOPS.general;
+    const matrixSOPs = HYGIENE_SOPS.matrixSpecific[classId] || [];
+    
+    const resultDiv = root.querySelector('#sopResult');
+    resultDiv.style.display = 'block';
+    
+    const renderSOP = (sop, idx, isMatrixSpecific = false) => {
+        const color = isMatrixSpecific ? 'var(--accent)' : 'var(--info)';
+        return `
+            <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; margin-bottom: 0.75rem; border-left: 4px solid ${color};">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                    <h4 style="color: ${color}; margin: 0; font-size: 1rem;">SOP ${idx}: ${sop.title}</h4>
+                    <span style="font-size: 0.7rem; color: var(--text-secondary); font-style: italic; white-space: nowrap; margin-left: 0.5rem;">Codex ${sop.codex}</span>
+                </div>
+                <p style="margin: 0 0 0.5rem 0; color: var(--text-primary); line-height: 1.6; font-size: 0.9rem;">${sop.sop}</p>
+                ${sop.verification ? `<div style="font-size: 0.8rem; color: var(--text-secondary); padding-top: 0.5rem; border-top: 1px solid var(--border-color);"><strong>Verification:</strong> ${sop.verification}</div>` : ''}
+            </div>
+        `;
+    };
+    
+    let html = `
+        <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; margin-bottom: 1rem; border-left: 4px solid var(--accent);">
+            <div style="font-size: 0.85rem; color: var(--text-secondary);">Hygiene SOPs for:</div>
+            <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent);">Class ${classId}: ${matrix.name}</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;">Based on Codex CAC/RCP 5-1971 (General Principles of Food Hygiene, Rev. 2003)</div>
+        </div>
+        
+        <h4 style="color: var(--info); margin: 1rem 0 0.75rem 0;">📋 Universal Facility SOPs (All Matrix Classes)</h4>
+    `;
+    
+    generalSOPs.forEach((sop, idx) => {
+        html += renderSOP(sop, idx + 1);
+    });
+    
+    if (matrixSOPs.length > 0) {
+        html += `<h4 style="color: var(--accent); margin: 1.5rem 0 0.75rem 0;">🎯 Matrix-Specific SOPs (Class ${classId}: ${matrix.name})</h4>`;
+        matrixSOPs.forEach((sop, idx) => {
+            html += renderSOP(sop, generalSOPs.length + idx + 1, true);
+        });
+    }
+    
+    html += `
+        <div style="background: rgba(59, 130, 246, 0.05); border-left: 3px solid var(--info); padding: 0.75rem; border-radius: 0 6px 6px 0; font-size: 0.8rem; color: var(--text-secondary); margin-top: 1rem;">
+            <strong>📖 Reference:</strong> These SOPs are derived from Codex Alimentarius CAC/RCP 5-1971 (Rev. 2003) — General Principles of Food Hygiene. 
+            Print and post relevant SOPs in your facility. Review and update annually or when process changes occur.
+        </div>
+    `;
+    
+    resultDiv.innerHTML = html;
+}
+
+
 
 // ==========================================
 // BATCH LOG FUNCTIONS
