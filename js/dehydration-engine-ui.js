@@ -4,9 +4,13 @@ import { MATRIX_CLASSES, AW_ESTIMATION_TABLES, RR_BENCHMARKS, DEFECT_DIAGNOSIS, 
 
 const root = document.getElementById('dehydration-engine');
 
+// ==========================================
+// STATE MANAGEMENT (Auto-Save / Load)
+// ==========================================
 function savePlannerState() {
     const state = {
         matrixClass: root.querySelector('#matrixClass')?.value,
+        customCropName: root.querySelector('#customCropName')?.value,
         initialWeight: root.querySelector('#initialWeight')?.value,
         mcInit: root.querySelector('#mcInit')?.value,
         mcFinal: root.querySelector('#mcFinal')?.value,
@@ -25,6 +29,7 @@ function loadPlannerState() {
     try {
         const state = JSON.parse(saved);
         if (state.matrixClass) root.querySelector('#matrixClass').value = state.matrixClass;
+        if (state.customCropName) root.querySelector('#customCropName').value = state.customCropName;
         if (state.initialWeight) root.querySelector('#initialWeight').value = state.initialWeight;
         if (state.mcInit) root.querySelector('#mcInit').value = state.mcInit;
         if (state.mcFinal) root.querySelector('#mcFinal').value = state.mcFinal;
@@ -34,7 +39,7 @@ function loadPlannerState() {
         if (state.hasExhaustControl !== undefined) root.querySelector('#hasExhaustControl').checked = state.hasExhaustControl;
         if (state.numPhases) root.querySelector('#numPhases').value = state.numPhases;
         
-        // Trigger change events to update UI (like phase builder and hints)
+        // Trigger change events to update UI
         root.querySelector('#matrixClass').dispatchEvent(new Event('change'));
         root.querySelector('#numPhases').dispatchEvent(new Event('change'));
         root.querySelector('#hasExhaustControl').dispatchEvent(new Event('change'));
@@ -55,20 +60,24 @@ function loadExampleData() {
     root.querySelector('#hasExhaustControl').checked = true;
     root.querySelector('#numPhases').value = "2";
 
-    // Trigger updates
     root.querySelector('#matrixClass').dispatchEvent(new Event('change'));
     root.querySelector('#numPhases').dispatchEvent(new Event('change'));
     root.querySelector('#hasExhaustControl').dispatchEvent(new Event('change'));
     
     showToast("💡 Example data loaded! Click 'Simulate & Validate' to see the results.");
+    savePlannerState();
 }
 
+// ==========================================
+// INITIALIZATION
+// ==========================================
 export function initDehydrationEngine() {
     if (!root) {
         console.error('Dehydration Engine: #dehydration-engine container not found.');
         return;
     }
     populateMatrixDropdown();
+    loadPlannerState(); // Load saved state on init
     bindTabSwitching();
     bindExhaustToggle();
     bindPhaseBuilder();
@@ -136,10 +145,15 @@ function bindPhaseBuilder() {
 }
 
 function bindCalculationButtons() {
+    // Tab 1: Process Planner
     const calcBtn = root.querySelector('#calcKineticsBtn');
     if (calcBtn) calcBtn.addEventListener('click', runCalculation);
+
+    // Tab 2: Environment
     const envBtn = root.querySelector('#calcEnvBtn');
     if (envBtn) envBtn.addEventListener('click', runEnvironmentCalculation);
+
+    // Tab 3: Quality & Sensory
     const defectBtn = root.querySelector('#calcDefectBtn');
     if (defectBtn) defectBtn.addEventListener('click', runDefectDiagnosis);
 
@@ -153,14 +167,49 @@ function bindCalculationButtons() {
             if (directInput) directInput.style.display = method === 'direct' ? 'block' : 'none';
             const awResult = root.querySelector('#awResult');
             if (awResult) awResult.style.display = 'none';
+        });
+    }
 
-         // Wire up new UX features
+    const awBtn = root.querySelector('#calcAwBtn');
+    if (awBtn) awBtn.addEventListener('click', runAwEstimation);
+    
+    const rrBtn = root.querySelector('#calcRRBtn');
+    if (rrBtn) rrBtn.addEventListener('click', runRehydrationCalc);
+    
+    const mouthfeelBtn = root.querySelector('#calcMouthfeelBtn');
+    if (mouthfeelBtn) mouthfeelBtn.addEventListener('click', runMouthfeelDiagnosis);
+
+    // Tab 4: Facility & Hygiene
+    const hazardBtn = root.querySelector('#generateHazardBtn');
+    if (hazardBtn) hazardBtn.addEventListener('click', generateHazardMap);
+    
+    const ccpBtn = root.querySelector('#validateCCPBtn');
+    if (ccpBtn) ccpBtn.addEventListener('click', validateCCPs);
+    
+    const sopBtn = root.querySelector('#generateSOPBtn');
+    if (sopBtn) sopBtn.addEventListener('click', generateHygieneSOPs);
+
+    // Tab 5: Batch Log
+    const saveBatchBtn = root.querySelector('#saveBatchBtn');
+    if (saveBatchBtn) saveBatchBtn.addEventListener('click', saveBatchLog);
+    
+    const exportCsvBtn = root.querySelector('#exportBatchLog');
+    if (exportCsvBtn) exportCsvBtn.addEventListener('click', () => exportBatches('csv'));
+    
+    const exportJsonBtn = root.querySelector('#exportBatchJSON');
+    if (exportJsonBtn) exportJsonBtn.addEventListener('click', () => exportBatches('json'));
+    
+    const clearBatchBtn = root.querySelector('#clearBatchLog');
+    if (clearBatchBtn) clearBatchBtn.addEventListener('click', clearBatchLog);
+
+    // ==========================================
+    // NEW UX FEATURES: Load Example & Auto-Save
+    // ==========================================
     const loadExampleBtn = root.querySelector('#loadExampleBtn');
     if (loadExampleBtn) loadExampleBtn.addEventListener('click', loadExampleData);
 
-    // Auto-save on input change (debounced slightly for performance)
     let saveTimeout;
-    const inputsToWatch = ['#matrixClass', '#initialWeight', '#mcInit', '#mcFinal', '#mcEq', '#sliceThickness', '#enzymeGate', '#hasExhaustControl', '#numPhases'];
+    const inputsToWatch = ['#matrixClass', '#customCropName', '#initialWeight', '#mcInit', '#mcFinal', '#mcEq', '#sliceThickness', '#enzymeGate', '#hasExhaustControl', '#numPhases'];
     inputsToWatch.forEach(selector => {
         const el = root.querySelector(selector);
         if (el) {
@@ -173,32 +222,7 @@ function bindCalculationButtons() {
                 saveTimeout = setTimeout(savePlannerState, 500);
             });
         }
-    });       
-        });
-    }
-
-    const awBtn = root.querySelector('#calcAwBtn');
-    if (awBtn) awBtn.addEventListener('click', runAwEstimation);
-    const rrBtn = root.querySelector('#calcRRBtn');
-    if (rrBtn) rrBtn.addEventListener('click', runRehydrationCalc);
-    const mouthfeelBtn = root.querySelector('#calcMouthfeelBtn');
-    if (mouthfeelBtn) mouthfeelBtn.addEventListener('click', runMouthfeelDiagnosis);
-
-    const hazardBtn = root.querySelector('#generateHazardBtn');
-    if (hazardBtn) hazardBtn.addEventListener('click', generateHazardMap);
-    const ccpBtn = root.querySelector('#validateCCPBtn');
-    if (ccpBtn) ccpBtn.addEventListener('click', validateCCPs);
-    const sopBtn = root.querySelector('#generateSOPBtn');
-    if (sopBtn) sopBtn.addEventListener('click', generateHygieneSOPs);
-
-    const saveBatchBtn = root.querySelector('#saveBatchBtn');
-    if (saveBatchBtn) saveBatchBtn.addEventListener('click', saveBatchLog);
-    const exportCsvBtn = root.querySelector('#exportBatchLog');
-    if (exportCsvBtn) exportCsvBtn.addEventListener('click', () => exportBatches('csv'));
-    const exportJsonBtn = root.querySelector('#exportBatchJSON');
-    if (exportJsonBtn) exportJsonBtn.addEventListener('click', () => exportBatches('json'));
-    const clearBatchBtn = root.querySelector('#clearBatchLog');
-    if (clearBatchBtn) clearBatchBtn.addEventListener('click', clearBatchLog);
+    });
 }
 
 function getDamperDescription(value) {
@@ -338,7 +362,6 @@ function runCalculation() {
         root.querySelector('#resMinEnergy').textContent = minEnergy.toFixed(1);
         root.querySelector('#phaseSchedule').innerHTML = scheduleHtml;
 
-                
         const alertsDiv = root.querySelector('#kineticsRecommendations');
         let recs = [];
 
@@ -358,10 +381,6 @@ function runCalculation() {
             }
         }
 
-        if (finalMC > matrix.smc_max) {
-            recs.push(`🚨 <strong>Safety Warning:</strong> Target moisture (${finalMC}%) exceeds the Safe Moisture Content limit (${matrix.smc_max}%). High risk of microbial spoilage.`);
-        }
-        // ... rest of existing recs logic ...
         if (finalMC > matrix.smc_max) {
             recs.push(`🚨 <strong>Safety Warning:</strong> Target moisture (${finalMC}%) exceeds the Safe Moisture Content limit (${matrix.smc_max}%). High risk of microbial spoilage.`);
         }
@@ -896,13 +915,4 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initDehydrationEngine);
 } else {
     initDehydrationEngine();
-    export function initDehydrationEngine() {
-    if (!root) {
-        console.error('Dehydration Engine: #dehydration-engine container not found.');
-        return;
-    }
-    populateMatrixDropdown();
-    loadPlannerState(); // <-- ADD THIS LINE
-    bindTabSwitching();
-    // ... rest of init
 }
