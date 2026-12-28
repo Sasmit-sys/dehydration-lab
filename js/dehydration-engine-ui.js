@@ -123,6 +123,16 @@ function bindCalculationButtons() {
     const mouthfeelBtn = root.querySelector('#calcMouthfeelBtn');
     if (mouthfeelBtn) mouthfeelBtn.addEventListener('click', runMouthfeelDiagnosis);
 
+    // Tab 4: Facility & Hygiene
+const hazardBtn = root.querySelector('#generateHazardBtn');
+if (hazardBtn) hazardBtn.addEventListener('click', generateHazardMap);
+
+const ccpBtn = root.querySelector('#validateCCPBtn');
+if (ccpBtn) ccpBtn.addEventListener('click', validateCCPs);
+
+const sopBtn = root.querySelector('#generateSOPBtn');
+if (sopBtn) sopBtn.addEventListener('click', generateHygieneSOPs);
+
     // Tab 5: Batch Log
     const saveBatchBtn = root.querySelector('#saveBatchBtn');
     if (saveBatchBtn) saveBatchBtn.addEventListener('click', saveBatchLog);
