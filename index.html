@@ -366,39 +366,76 @@
 
 </div>
 
-            <!-- TAB 4: FACILITY & HYGIENE -->
-            <div class="tab-panel" id="panel-hygiene">
-                <div class="card">
-                    <h3>🧼 Facility & Worker Hygiene Practice (Codex CAC/RCP 5-1971)</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Use this checklist to ensure your processing facility meets international standards for dehydrated fruits, vegetables, and edible fungi. Check off items as you verify them in your facility.</p>
-                    
-                    <div class="hygiene-section">
-                        <h4>1. Personal Hygiene & Health</h4>
-                        <div class="checklist-item"><input type="checkbox" id="hyg1"><label for="hyg1">Workers maintain high personal cleanliness and wear clean, light-colored uniforms/smocks.<span class="desc">Light colors make stains and spills immediately visible.</span></label></div>
-                        <div class="checklist-item"><input type="checkbox" id="hyg2"><label for="hyg2">Hairnets and beard nets are worn by all personnel in processing areas.<span class="desc">Prevents hair contamination of the dried product.</span></label></div>
-                        <div class="checklist-item"><input type="checkbox" id="hyg3"><label for="hyg3">Hand-washing stations with warm potable water, soap, and single-use towels are accessible.<span class="desc">Must be in full view of the processing floor. Workers must wash hands before handling food, after using the toilet, and after touching cuts/sores.</span></label></div>
-                        <div class="checklist-item"><input type="checkbox" id="hyg4"><label for="hyg4">Workers with infected wounds, sores, diarrhea, or known infectious diseases are excluded from food handling.<span class="desc">Minor cuts on hands must be covered with a waterproof dressing and a glove.</span></label></div>
-                        <div class="checklist-item"><input type="checkbox" id="hyg5"><label for="hyg5">Spitting, eating, chewing gum, and smoking are strictly prohibited in food handling areas.</label></div>
-                    </div>
+<!-- TAB 5: FACILITY & HYGIENE -->
+<div class="tab-panel" id="panel-facility">
+    
+    <!-- Module 1: Dynamic Hazard Map -->
+    <div class="card">
+        <h3>🗺️ Dynamic Hazard Map (Codex CAC/RCP 5-1971)</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Auto-generated biological, chemical, and physical hazards specific to your selected matrix class. Based on Codex General Principles of Food Hygiene.</p>
+        <button class="btn btn-primary" id="generateHazardBtn" style="width: 100%; justify-content: center;">🗺️ Generate Hazard Map for Selected Matrix</button>
+        <div id="hazardMapResult" style="display:none; margin-top: 1rem;"></div>
+    </div>
 
-                    <div class="hygiene-section">
-                        <h4>2. Facility Sanitation & Pest Control</h4>
-                        <div class="checklist-item"><input type="checkbox" id="hyg6"><label for="hyg6">Building is free of objectionable odors, smoke, dust, and air-borne pollutants.<span class="desc">In high-pollution areas, air filters must be used on dryer intakes.</span></label></div>
-                        <div class="checklist-item"><input type="checkbox" id="hyg7"><label for="hyg7">Raw material receiving areas are physically separated from finished product packaging areas.<span class="desc">Prevents cross-contamination from dirt/pests on raw crops.</span></label></div>
-                        <div class="checklist-item"><input type="checkbox" id="hyg8"><label for="hyg8">Effective measures are in place to exclude insects, rodents, birds, and domestic animals.</label></div>
-                        <div class="checklist-item"><input type="checkbox" id="hyg9"><label for="hyg9">Toilet rooms do not open directly into food handling areas and have self-closing doors.</label></div>
-                        <div class="checklist-item"><input type="checkbox" id="hyg10"><label for="hyg10">Waste materials are removed continuously from the working area during operation.</label></div>
-                    </div>
-
-                    <div class="hygiene-section">
-                        <h4>3. Equipment & Water Quality</h4>
-                        <div class="checklist-item"><input type="checkbox" id="hyg11"><label for="hyg11">All food-contact surfaces are smooth, non-toxic, corrosion-resistant (e.g., SUS304 Stainless Steel), and free from pits/crevices.</label></div>
-                        <div class="checklist-item"><input type="checkbox" id="hyg12"><label for="hyg12">An ample supply of potable (drinkable) hot and cold water is available for washing and sanitizing.</label></div>
-                        <div class="checklist-item"><input type="checkbox" id="hyg13"><label for="hyg13">Detergents and disinfectants are appropriate for food use and stored separately from food products.</label></div>
-                        <div class="checklist-item"><input type="checkbox" id="hyg14"><label for="hyg14">Dryer equipment is constructed so that the product cannot be adversely affected by the drying medium (e.g., no exhaust fumes from gas heaters entering the chamber).</label></div>
-                    </div>
-                </div>
+    <!-- Module 2: CCP Validator -->
+    <div class="card">
+        <h3>🎯 Critical Control Point (CCP) Validator</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Enter your actual facility parameters. The tool will validate whether they meet Codex critical limits for dehydration.</p>
+        
+        <div class="calc-grid">
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">CCP 1: Blanching Temperature (°C)</label>
+                <input type="number" id="ccp1Temp" placeholder="e.g., 90" min="0" max="100" step="0.5">
+                <div class="hint">Critical limit: ≥85°C for ≥2 min OR ≥90°C for ≥1 min</div>
             </div>
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">CCP 1: Blanching Time (minutes)</label>
+                <input type="number" id="ccp1Time" placeholder="e.g., 3" min="0" max="30" step="0.5">
+            </div>
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">CCP 2: Cooling Room RH (%)</label>
+                <input type="number" id="ccp2RH" placeholder="e.g., 35" min="0" max="100" step="1">
+                <div class="hint">Critical limit: ≤40% RH</div>
+            </div>
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">CCP 2: Cooling Room Temp (°C)</label>
+                <input type="number" id="ccp2Temp" placeholder="e.g., 22" min="0" max="40" step="0.5">
+                <div class="hint">Critical limit: ≤25°C</div>
+            </div>
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">CCP 2: Cooling Time (hours)</label>
+                <input type="number" id="ccp2Time" placeholder="e.g., 2" min="0" max="24" step="0.5">
+                <div class="hint">Critical limit: ≤4 hours</div>
+            </div>
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">CCP 3: Product Temp Before Sealing (°C)</label>
+                <input type="number" id="ccp3ProductTemp" placeholder="e.g., 25" min="0" max="60" step="0.5">
+                <div class="hint">Critical limit: ≤30°C</div>
+            </div>
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">CCP 3: Packaging Type</label>
+                <select id="ccp3Packaging">
+                    <option value="permeable">Permeable bag (paper, cloth)</option>
+                    <option value="sealed_plastic">Sealed plastic bag</option>
+                    <option value="barrier">Moisture-barrier (foil-lined, vacuum)</option>
+                    <option value="barrier_o2">Moisture-barrier + oxygen absorber</option>
+                </select>
+                <div class="hint">Must match product a_w (from Quality tab)</div>
+            </div>
+        </div>
+        <button class="btn btn-primary" id="validateCCPBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">🎯 Validate CCPs</button>
+        <div id="ccpResult" style="display:none; margin-top: 1rem;"></div>
+    </div>
+
+    <!-- Module 3: Hygiene SOP Generator -->
+    <div class="card">
+        <h3>📋 Codex-Aligned Hygiene SOP Generator</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Generates targeted Standard Operating Procedures based on Codex CAC/RCP 5-1971 principles, customized for your matrix class. Print and post in your facility.</p>
+        <button class="btn btn-primary" id="generateSOPBtn" style="width: 100%; justify-content: center;">📋 Generate Hygiene SOPs</button>
+        <div id="sopResult" style="display:none; margin-top: 1rem;"></div>
+    </div>
+
+</div>
             <button class="tool-tab" data-tab="facility">🏭 Facility & Hygiene</button>
 
             <!-- TAB 5: BATCH LOG -->
