@@ -354,7 +354,14 @@ function runCalculation() {
                 </div>`;
             }
         }
-        const minEnergy = Physics.theoreticalMinEnergyKwh(yieldData.waterRemoved, 55);
+
+        // ✅ TWEAK 1: Calculate weighted average temperature for accurate energy estimation
+        let weightedTemp = 55; // Default fallback for fixed exhaust
+        if (hasExhaust && phases.length > 0 && totalTime > 0) {
+            weightedTemp = phases.reduce((sum, p) => sum + (p.tempC * p.durationHours), 0) / totalTime;
+        }
+        const minEnergy = Physics.theoreticalMinEnergyKwh(yieldData.waterRemoved, weightedTemp);
+
         root.querySelector('#resFinalWeight').textContent = yieldData.finalWeight.toFixed(2);
         root.querySelector('#resWaterRemoved').textContent = yieldData.waterRemoved.toFixed(2);
         root.querySelector('#resYield').textContent = yieldData.yieldPct.toFixed(1);
@@ -365,7 +372,7 @@ function runCalculation() {
         const alertsDiv = root.querySelector('#kineticsRecommendations');
         let recs = [];
 
-        // NEW: Closed Loop Physics Warning
+        // Closed Loop Physics Warning
         if (hasExhaust) {
             const phaseElements = root.querySelectorAll('.phase-input-card');
             let hasRiskyRecirculation = false;
@@ -600,7 +607,15 @@ function runRehydrationCalc() {
     const wetWeight = parseFloat(root.querySelector('#rrWetWeight').value);
     if (isNaN(dryWeight) || isNaN(wetWeight) || dryWeight <= 0 || wetWeight <= 0) { alert('Please enter valid weights.'); return; }
     if (wetWeight < dryWeight) { alert('Rehydrated weight cannot be less than dried weight.'); return; }
+    
     const rr = wetWeight / dryWeight;
+    
+    // ✅ TWEAK 2: Sanity check for unblotted surface water
+    if (rr > 10) {
+        alert('⚠️ Warning: Rehydration Ratio is unusually high (>10). This usually means surface water was not blotted dry before weighing. Please ensure the sample is surface-dry for an accurate reading.');
+        return; // Stop execution to prevent saving skewed data
+    }
+    
     const classId = root.querySelector('#matrixClass').value;
     const matrix = MATRIX_CLASSES[classId];
     const benchmark = RR_BENCHMARKS[classId];
@@ -609,6 +624,7 @@ function runRehydrationCalc() {
     else if (rr >= benchmark.good) { grade = 'Good'; gradeColor = 'var(--success)'; gradeIcon = '🟢'; message = "Good rehydration quality."; }
     else if (rr >= benchmark.acceptable) { grade = 'Acceptable'; gradeColor = 'var(--warning)'; gradeIcon = '🟡'; message = "Acceptable but below optimal."; }
     else { grade = 'Poor'; gradeColor = 'var(--danger)'; gradeIcon = '🔴'; message = "Poor rehydration — indicates case hardening or over-drying."; }
+    
     const resultDiv = root.querySelector('#rrResult');
     const contentDiv = root.querySelector('#rrResultContent');
     resultDiv.style.display = 'block';
