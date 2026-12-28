@@ -20,28 +20,21 @@
                 <button class="tool-tab active" data-tab="planner">🧭 Process Planner</button>
                 <button class="tool-tab" data-tab="environment">🌡️ Environment & Airflow</button>
                 <button class="tool-tab" data-tab="quality">🔍 Quality & Sensory</button>
-                <button class="tool-tab" data-tab="hygiene">🧼 Facility & Hygiene</button>
+                <button class="tool-tab" data-tab="facility">🧼 Facility & Hygiene</button>
                 <button class="tool-tab" data-tab="batchlog">📋 Batch Log & QA</button>
             </div>
 
-            <!-- TAB 1: PROCESS PLANNER -->
+            <!-- ============================================ -->
+            <!-- TAB 1: PROCESS PLANNER                        -->
+            <!-- ============================================ -->
             <div class="tab-panel active" id="panel-planner">
                 <div class="calc-grid">
                     <div class="card">
                         <h3>📥 Input Parameters</h3>
-                        
+
                         <div class="form-group">
                             <label for="matrixClass">Composite Food Matrix Archetype (Category)</label>
-                            <select id="matrixClass">
-                                <option value="1">Class 1: High-Moisture, High-Sugar, Acidic (Mango, Apple, Citrus)</option>
-                                <option value="2">Class 2: High-Moisture, High-Sugar, Sub-Acid (Banana, Persimmon, Fig)</option>
-                                <option value="3">Class 3: Very-High-Moisture, Low-Sugar, Acidic (Tomato, Strawberry, Lapsi)</option>
-                                <option value="4">Class 4: Very-High-Moisture, Low-Sugar, Low-Acid (Cucumber, Spinach, Cabbage)</option>
-                                <option value="5">Class 5: Moderate-Moisture, Starch-Dominant (Potato, Cassava, Carrot)</option>
-                                <option value="6">Class 6: Low-Moisture, Aromatic/Oleoresin (Ginger, Turmeric, Herbs, Chili)</option>
-                                <option value="7">Class 7: Non-Plant Cellular / Fungi (Mushroom, Yangben)</option>
-                                <option value="8">Class 8: High-Protein, Pre-Fermented (Masaura, Legumes)</option>
-                            </select>
+                            <select id="matrixClass"></select>
                             <div class="hint" id="matrixHint">Selecting a class auto-loads scientific defaults for physics and safety.</div>
                         </div>
 
@@ -79,7 +72,7 @@
                             <label for="mcEq">Equilibrium Moisture Content, M<sub>e</sub> (Wet Basis %)</label>
                             <input type="number" id="mcEq" value="3.5" min="0" max="15" step="0.5">
                             <div class="hint">
-                                <strong>What is this?</strong> The lowest moisture level your product can reach in your current drying environment. 
+                                <strong>What is this?</strong> The lowest moisture level your product can reach in your current drying environment.
                                 Below this point, the food stops drying and may start re-absorbing moisture from the air.<br>
                                 <strong>Default values:</strong> Auto-filled based on your selected food matrix (typically 2.5–4.0% for most foods in warm, dry air).<br>
                                 <strong>When to change:</strong> Only adjust if you know your room humidity is very high (>60% RH) or very low (<30% RH), or if you have lab-measured sorption data for your specific crop.
@@ -101,7 +94,7 @@
                                 <label for="numPhases">Number of Drying Phases</label>
                                 <select id="numPhases">
                                     <option value="1">1 Phase (Constant Temperature)</option>
-                                    <option value="2">2 Phases (Standard Two-Stage)</option>
+                                    <option value="2" selected>2 Phases (Standard Two-Stage)</option>
                                     <option value="3">3 Phases (Advanced Multi-Stage)</option>
                                     <option value="4">4 Phases (Complex Protocol)</option>
                                     <option value="5">5 Phases (Precision Control)</option>
@@ -111,8 +104,8 @@
                                 </select>
                                 <div class="hint">More phases allow finer control over temperature and airflow throughout the drying process.</div>
                             </div>
-                        <div id="phaseInputsContainer"></div>
-                    </div>
+                            <div id="phaseInputsContainer"></div>
+                        </div>
 
                         <button class="btn btn-primary" id="calcKineticsBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">🧮 Calculate Drying Plan</button>
                     </div>
@@ -159,291 +152,299 @@
                 </div>
             </div>
 
-<!-- TAB 2: ENVIRONMENT -->
-<div class="tab-panel" id="panel-environment">
-    <div class="calc-grid">
-        <div class="card">
-            <h3>🌡️ Drying Room Conditions</h3>
-            <div class="form-group">
-                <label for="altitude">Altitude (meters above sea level)</label>
-                <input type="number" id="altitude" value="1350" min="0" max="9000" step="10">
-                <div class="hint">Kathmandu ≈ 1350m, Pokhara ≈ 800m, Terai ≈ 100m</div>
-            </div>
-            <div class="form-group">
-                <label for="roomTemp">Drying Room Temperature (°C)</label>
-                <input type="number" id="roomTemp" value="45" min="20" max="80" step="0.5">
-                <div class="hint">Current temperature inside your drying room (measure with a thermometer).</div>
-            </div>
-            <div class="form-group">
-                <label for="roomRH">Drying Room Relative Humidity (%)</label>
-                <input type="number" id="roomRH" value="40" min="0" max="100" step="1">
-                <div class="hint">Current humidity inside your drying room (measure with a hygrometer).</div>
-            </div>
-            <button class="btn btn-primary" id="calcEnvBtn" style="width: 100%; justify-content: center;">🌡️ Analyze Room Air Thirst</button>
-            <div class="result-grid" style="margin-top: 1.5rem;">
-                <div class="result-card">
-                    <div class="label">Barometric Pressure</div>
-                    <div class="value" id="resPressure">—</div>
-                    <div class="unit">kPa</div>
+            <!-- ============================================ -->
+            <!-- TAB 2: ENVIRONMENT                            -->
+            <!-- ============================================ -->
+            <div class="tab-panel" id="panel-environment">
+                <div class="calc-grid">
+                    <div class="card">
+                        <h3>🌡️ Drying Room Conditions</h3>
+                        <div class="form-group">
+                            <label for="altitude">Altitude (meters above sea level)</label>
+                            <input type="number" id="altitude" value="1350" min="0" max="9000" step="10">
+                            <div class="hint">Kathmandu ≈ 1350m, Pokhara ≈ 800m, Terai ≈ 100m</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="roomTemp">Drying Room Temperature (°C)</label>
+                            <input type="number" id="roomTemp" value="45" min="20" max="80" step="0.5">
+                            <div class="hint">Current temperature inside your drying room (measure with a thermometer).</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="roomRH">Drying Room Relative Humidity (%)</label>
+                            <input type="number" id="roomRH" value="40" min="0" max="100" step="1">
+                            <div class="hint">Current humidity inside your drying room (measure with a hygrometer).</div>
+                        </div>
+                        <button class="btn btn-primary" id="calcEnvBtn" style="width: 100%; justify-content: center;">🌡️ Analyze Room Air Thirst</button>
+                        <div class="result-grid" style="margin-top: 1.5rem;">
+                            <div class="result-card">
+                                <div class="label">Barometric Pressure</div>
+                                <div class="value" id="resPressure">—</div>
+                                <div class="unit">kPa</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="label">Dew Point</div>
+                                <div class="value" id="resDewPoint">—</div>
+                                <div class="unit">°C</div>
+                            </div>
+                            <div class="result-card warning">
+                                <div class="label">VPD (Air Thirst)</div>
+                                <div class="value" id="resVPD">—</div>
+                                <div class="unit">kPa</div>
+                            </div>
+                            <div class="result-card info">
+                                <div class="label">Humidity Ratio (W)</div>
+                                <div class="value" id="resAbsHumidity">—</div>
+                                <div class="unit">g/kg dry air</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="label">Abs. Humidity (ρ<sub>v</sub>)</div>
+                                <div class="value" id="resVolHumidity">—</div>
+                                <div class="unit">g/m³</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="label">Specific Enthalpy</div>
+                                <div class="value" id="resEnthalpy">—</div>
+                                <div class="unit">kJ/kg</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>⚙️ Equipment Recommendations</h3>
+                        <div id="roomAdvice" class="recommendation-box">
+                            <h4>🏠 What You Can Do (Pick ONE)</h4>
+                            <ul id="roomList">
+                                <li>Enter your drying room conditions to see recommendations.</li>
+                            </ul>
+                        </div>
+                        <div class="info-note" style="margin-top: 1rem;">
+                            <strong>Why this matters:</strong> The VPD (Vapor Pressure Deficit) tells you how "thirsty" your drying room air is. Higher VPD = faster drying. If VPD is too low, your food will dry very slowly or may even re-absorb moisture. You don't need all the equipment below — just ONE solution can fix the problem.
+                        </div>
+                    </div>
                 </div>
-                <div class="result-card">
-                    <div class="label">Dew Point</div>
-                    <div class="value" id="resDewPoint">—</div>
-                    <div class="unit">°C</div>
+            </div>
+
+            <!-- ============================================ -->
+            <!-- TAB 3: QUALITY & SENSORY                      -->
+            <!-- ============================================ -->
+            <div class="tab-panel" id="panel-quality">
+
+                <!-- Module 1: Advanced Defect Diagnostic -->
+                <div class="card">
+                    <h3>🔍 Advanced Defect Diagnostic</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Select what you observe in your dried product. The tool will identify the root cause and give you a specific fix for your next batch.</p>
+                    <div class="calc-grid">
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">👁️ Visual Appearance:</label>
+                            <select id="defectVisual">
+                                <option value="uniform">✓ Uniform color, matte surface (Good)</option>
+                                <option value="darkened">⚠ Darkened / Brown spots (Maillard browning)</option>
+                                <option value="enzymatic_brown">⚠ Enzymatic browning (raw, untreated look)</option>
+                                <option value="glossy">⚠ Glossy / Sweating / Wet-looking surface</option>
+                                <option value="mold">🚨 Visible mold / Fuzzy spots</option>
+                                <option value="spotted">⚠ Uneven color / Spotted patches</option>
+                                <option value="shriveled">⚠ Severely shriveled / Collapsed cells</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">✋ Tactile / Bend Test:</label>
+                            <select id="defectTactile">
+                                <option value="perfect">✓ Perfect pliable / leathery texture</option>
+                                <option value="sticky">⚠ Sticky / Tacky / Adheres to fingers</option>
+                                <option value="hard_outside">⚠ Hard outside, soft inside (Case hardened)</option>
+                                <option value="brittle">⚠ Too brittle / Shatters easily</option>
+                                <option value="tough">⚠ Tough / Unpleasantly hard to chew</option>
+                                <option value="powdery">⚠ Powdery / Mealy / Chalky surface</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">👃 Aroma / Smell:</label>
+                            <select id="defectAroma">
+                                <option value="pleasant">✓ Pleasant, concentrated fresh aroma</option>
+                                <option value="cooked">⚠ Cooked / Burnt sugar / Caramel smell</option>
+                                <option value="sour">🚨 Sour / Fermented / Off-odor</option>
+                                <option value="rancid">🚨 Rancid / Oily / Paint-like smell</option>
+                                <option value="none">⚠ No distinct aroma (flavor lost)</option>
+                                <option value="chemical">🚨 Chemical / Fuel / Cleaning agent smell</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">🫙 Jar Test (7-10 days sealed):</label>
+                            <select id="defectJar">
+                                <option value="clear">✓ Glass remains clear, no condensation</option>
+                                <option value="foggy">🚨 Foggy glass / Condensation droplets</option>
+                                <option value="not_done">? Haven't done the jar test yet</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="calcDefectBtn" style="margin-top: 1rem; width: 100%; justify-content: center;">🔍 Analyze Defects</button>
+                    <div id="defectResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
+                        <h4>🧠 Defect Diagnosis</h4>
+                        <div id="defectResultContent"></div>
+                    </div>
                 </div>
-                <div class="result-card warning">
-                    <div class="label">VPD (Air Thirst)</div>
-                    <div class="value" id="resVPD">—</div>
-                    <div class="unit">kPa</div>
+
+                <!-- Module 2: Water Activity & Shelf Life (3 Methods) -->
+                <div class="card">
+                    <h3>🧪 Water Activity (a<sub>w</sub>) & Shelf-Life Risk</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Water activity (a<sub>w</sub>) — not just moisture % — determines microbial safety. Choose the method that matches your equipment.</p>
+
+                    <div class="form-group">
+                        <label for="awMethod">Determine a<sub>w</sub> Using:</label>
+                        <select id="awMethod">
+                            <option value="estimate">📊 Method 1: Quick Estimate (uses Planner data from Tab 1)</option>
+                            <option value="analyzer">⚖️ Method 2: Moisture Analyzer (enter measured MC %)</option>
+                            <option value="direct">🧪 Method 3: Direct a<sub>w</sub> Meter or Jar Test</option>
+                        </select>
+                        <div class="hint">Select the method that matches the equipment you have available.</div>
+                    </div>
+
+                    <!-- Method 2 input (hidden by default) -->
+                    <div id="awAnalyzerInput" class="form-group" style="display:none;">
+                        <label for="awMeasuredMC">Measured Moisture Content (%)</label>
+                        <input type="number" id="awMeasuredMC" placeholder="e.g., 12.5" min="0" max="100" step="0.1">
+                        <div class="hint">Enter the MC % reading from your moisture analyzer. The tool will use your matrix class (from Tab 1) to estimate a<sub>w</sub> from this measured value.</div>
+                    </div>
+
+                    <!-- Method 3 input (hidden by default) -->
+                    <div id="awDirectInput" class="form-group" style="display:none;">
+                        <label for="awDirectValue">Water Activity (a<sub>w</sub>) Reading</label>
+                        <input type="number" id="awDirectValue" placeholder="e.g., 0.62" min="0" max="1" step="0.001">
+                        <div class="hint">
+                            Enter directly from your a<sub>w</sub> meter.<br>
+                            <strong>💡 Don't have an a<sub>w</sub> meter?</strong> Seal a sample in a glass jar with a hygrometer for 7-10 days to allow full moisture equilibration. Enter the jar's RH % ÷ 100 (e.g., 62% RH = 0.62 a<sub>w</sub>). This is called the ERH (Equilibrium Relative Humidity) method.
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="calcAwBtn" style="width: 100%; justify-content: center; margin-top: 0.5rem;">🧪 Analyze Water Activity</button>
+
+                    <div id="awResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
+                        <div id="awResultContent"></div>
+                    </div>
                 </div>
-                <div class="result-card info">
-                    <div class="label">Humidity Ratio (W)</div>
-                    <div class="value" id="resAbsHumidity">—</div>
-                    <div class="unit">g/kg dry air</div>
+
+                <!-- Module 3: Rehydration Ratio Calculator -->
+                <div class="card">
+                    <h3>💧 Rehydration Ratio (RR) Calculator</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">For vegetables, mushrooms, and legumes: the ultimate quality test is how well the product reabsorbs water. Soak a sample in boiling water for 10 minutes, then weigh.</p>
+                    <div class="calc-grid">
+                        <div class="form-group">
+                            <label for="rrDryWeight">Weight of Dried Sample (g)</label>
+                            <input type="number" id="rrDryWeight" placeholder="e.g., 10" min="0.1" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="rrWetWeight">Weight After Rehydration (g)</label>
+                            <input type="number" id="rrWetWeight" placeholder="e.g., 35" min="0.1" step="0.1">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="calcRRBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">💧 Calculate Rehydration Ratio</button>
+                    <div id="rrResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
+                        <div id="rrResultContent"></div>
+                    </div>
                 </div>
-                <div class="result-card">
-                    <div class="label">Abs. Humidity (ρ<sub>v</sub>)</div>
-                    <div class="value" id="resVolHumidity">—</div>
-                    <div class="unit">g/m³</div>
+
+                <!-- Module 4: Practical Mouthfeel Diagnostic -->
+                <div class="card">
+                    <h3>👅 Practical Mouthfeel Diagnostic</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Taste the dried product and select the dominant texture you experience. The tool will explain the underlying food science and how to adjust your process.</p>
+                    <div class="form-group">
+                        <label style="font-size: 0.85rem; font-weight: 600;">Dominant Mouthfeel:</label>
+                        <select id="mouthfeelTexture">
+                            <option value="crispy">Perfectly Crispy / Brittle — Shatters cleanly when bitten</option>
+                            <option value="chewy">Perfectly Chewy / Leathery — Pliable, requires mastication (like fruit leather)</option>
+                            <option value="sticky">Sticky / Tacky — Adheres to teeth or palate unpleasantly</option>
+                            <option value="tough">Tough / Leathery (Negative) — Unpleasantly hard to chew, dense</option>
+                            <option value="gritty">Gritty / Mealy / Chalky — Powdery or sandy sensation</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="calcMouthfeelBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">👅 Analyze Mouthfeel</button>
+                    <div id="mouthfeelResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
+                        <div id="mouthfeelResultContent"></div>
+                    </div>
                 </div>
-                <div class="result-card">
-                    <div class="label">Specific Enthalpy</div>
-                    <div class="value" id="resEnthalpy">—</div>
-                    <div class="unit">kJ/kg</div>
+
+            </div>
+
+            <!-- ============================================ -->
+            <!-- TAB 4: FACILITY & HYGIENE                     -->
+            <!-- ============================================ -->
+            <div class="tab-panel" id="panel-facility">
+
+                <!-- Module 1: Dynamic Hazard Map -->
+                <div class="card">
+                    <h3>🗺️ Dynamic Hazard Map (Codex CAC/RCP 5-1971)</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Auto-generated biological, chemical, and physical hazards specific to your selected matrix class. Based on Codex General Principles of Food Hygiene.</p>
+                    <button class="btn btn-primary" id="generateHazardBtn" style="width: 100%; justify-content: center;">🗺️ Generate Hazard Map for Selected Matrix</button>
+                    <div id="hazardMapResult" style="display:none; margin-top: 1rem;"></div>
                 </div>
-            </div>
-        </div>
-        <div class="card">
-            <h3>⚙️ Equipment Recommendations</h3>
-            <div id="roomAdvice" class="recommendation-box">
-                <h4>🏠 What You Can Do (Pick ONE)</h4>
-                <ul id="roomList">
-                    <li>Enter your drying room conditions to see recommendations.</li>
-                </ul>
-            </div>
-            <div class="info-note" style="margin-top: 1rem;">
-                <strong>Why this matters:</strong> The VPD (Vapor Pressure Deficit) tells you how "thirsty" your drying room air is. Higher VPD = faster drying. If VPD is too low, your food will dry very slowly or may even re-absorb moisture. You don't need all the equipment below — just ONE solution can fix the problem.
-            </div>
-        </div>
-    </div>
-</div>
-<!-- TAB 3: QUALITY & SENSORY -->
-<div class="tab-panel" id="panel-quality">
-    
-    <!-- Module 1: Advanced Defect Diagnostic -->
-    <div class="card">
-        <h3>🔍 Advanced Defect Diagnostic</h3>
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Select what you observe in your dried product. The tool will identify the root cause and give you a specific fix for your next batch.</p>
-        <div class="calc-grid">
-            <div class="form-group">
-                <label style="font-size: 0.85rem; font-weight: 600;">👁️ Visual Appearance:</label>
-                <select id="defectVisual">
-                    <option value="uniform">✓ Uniform color, matte surface (Good)</option>
-                    <option value="darkened">⚠ Darkened / Brown spots (Maillard browning)</option>
-                    <option value="enzymatic_brown">⚠ Enzymatic browning (raw, untreated look)</option>
-                    <option value="glossy">⚠ Glossy / Sweating / Wet-looking surface</option>
-                    <option value="mold">🚨 Visible mold / Fuzzy spots</option>
-                    <option value="spotted">⚠ Uneven color / Spotted patches</option>
-                    <option value="shriveled">⚠ Severely shriveled / Collapsed cells</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label style="font-size: 0.85rem; font-weight: 600;">✋ Tactile / Bend Test:</label>
-                <select id="defectTactile">
-                    <option value="perfect">✓ Perfect pliable / leathery texture</option>
-                    <option value="sticky">⚠ Sticky / Tacky / Adheres to fingers</option>
-                    <option value="hard_outside">⚠ Hard outside, soft inside (Case hardened)</option>
-                    <option value="brittle">⚠ Too brittle / Shatters easily</option>
-                    <option value="tough">⚠ Tough / Unpleasantly hard to chew</option>
-                    <option value="powdery">⚠ Powdery / Mealy / Chalky surface</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label style="font-size: 0.85rem; font-weight: 600;">👃 Aroma / Smell:</label>
-                <select id="defectAroma">
-                    <option value="pleasant">✓ Pleasant, concentrated fresh aroma</option>
-                    <option value="cooked">⚠ Cooked / Burnt sugar / Caramel smell</option>
-                    <option value="sour">🚨 Sour / Fermented / Off-odor</option>
-                    <option value="rancid">🚨 Rancid / Oily / Paint-like smell</option>
-                    <option value="none">⚠ No distinct aroma (flavor lost)</option>
-                    <option value="chemical">🚨 Chemical / Fuel / Cleaning agent smell</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label style="font-size: 0.85rem; font-weight: 600;">🫙 Jar Test (24h sealed):</label>
-                <select id="defectJar">
-                    <option value="clear">✓ Glass remains clear, no condensation</option>
-                    <option value="foggy">🚨 Foggy glass / Condensation droplets</option>
-                    <option value="not_done">? Haven't done the jar test yet</option>
-                </select>
-            </div>
-        </div>
-        <button class="btn btn-primary" id="calcDefectBtn" style="margin-top: 1rem; width: 100%; justify-content: center;">🔍 Analyze Defects</button>
-        <div id="defectResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
-            <h4>🧠 Defect Diagnosis</h4>
-            <div id="defectResultContent"></div>
-        </div>
-    </div>
 
- <!-- Module 2: Water Activity & Shelf Life (3 Methods) -->
-<div class="card">
-    <h3>🧪 Water Activity (a<sub>w</sub>) & Shelf-Life Risk</h3>
-    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Water activity (a<sub>w</sub>) — not just moisture % — determines microbial safety. Choose the method that matches your equipment.</p>
-    
-    <div class="form-group">
-        <label for="awMethod">Determine a<sub>w</sub> Using:</label>
-        <select id="awMethod">
-            <option value="estimate">📊 Method 1: Quick Estimate (uses Planner data from Tab 1)</option>
-            <option value="analyzer">⚖️ Method 2: Moisture Analyzer (enter measured MC %)</option>
-            <option value="direct">🧪 Method 3: Direct a<sub>w</sub> Meter or Jar Test</option>
-        </select>
-        <div class="hint">Select the method that matches the equipment you have available.</div>
-    </div>
-    
-    <!-- Method 2 input (hidden by default) -->
-    <div id="awAnalyzerInput" class="form-group" style="display:none;">
-        <label for="awMeasuredMC">Measured Moisture Content (%)</label>
-        <input type="number" id="awMeasuredMC" placeholder="e.g., 12.5" min="0" max="100" step="0.1">
-        <div class="hint">Enter the MC % reading from your moisture analyzer. The tool will use your matrix class (from Tab 1) to estimate a<sub>w</sub> from this measured value.</div>
-    </div>
-    
-    <!-- Method 3 input (hidden by default) -->
-    <div id="awDirectInput" class="form-group" style="display:none;">
-        <label for="awDirectValue">Water Activity (a<sub>w</sub>) Reading</label>
-        <input type="number" id="awDirectValue" placeholder="e.g., 0.62" min="0" max="1" step="0.001">
-        <div class="hint">
-            Enter directly from your a<sub>w</sub> meter.<br>
-            <strong>💡 Don't have an a<sub>w</sub> meter?</strong> Seal a sample in a glass jar with a hygrometer for 24 hours. Enter the jar's RH % ÷ 100 (e.g., 62% RH = 0.62 a<sub>w</sub>). This is called the ERH (Equilibrium Relative Humidity) method.
-        </div>
-    </div>
-    
-    <button class="btn btn-primary" id="calcAwBtn" style="width: 100%; justify-content: center; margin-top: 0.5rem;">🧪 Analyze Water Activity</button>
-    
-    <div id="awResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
-        <div id="awResultContent"></div>
-    </div>
-</div>
+                <!-- Module 2: CCP Validator -->
+                <div class="card">
+                    <h3>🎯 Critical Control Point (CCP) Validator</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Enter your actual facility parameters. The tool will validate whether they meet Codex critical limits for dehydration.</p>
 
-    <!-- Module 3: Rehydration Ratio Calculator -->
-    <div class="card">
-        <h3>💧 Rehydration Ratio (RR) Calculator</h3>
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">For vegetables, mushrooms, and legumes: the ultimate quality test is how well the product reabsorbs water. Soak a sample in boiling water for 10 minutes, then weigh.</p>
-        <div class="calc-grid">
-            <div class="form-group">
-                <label for="rrDryWeight">Weight of Dried Sample (g)</label>
-                <input type="number" id="rrDryWeight" placeholder="e.g., 10" min="0.1" step="0.1">
-            </div>
-            <div class="form-group">
-                <label for="rrWetWeight">Weight After Rehydration (g)</label>
-                <input type="number" id="rrWetWeight" placeholder="e.g., 35" min="0.1" step="0.1">
-            </div>
-        </div>
-        <button class="btn btn-primary" id="calcRRBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">💧 Calculate Rehydration Ratio</button>
-        <div id="rrResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
-            <div id="rrResultContent"></div>
-        </div>
-    </div>
+                    <div class="calc-grid">
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">CCP 1: Blanching Temperature (°C)</label>
+                            <input type="number" id="ccp1Temp" placeholder="e.g., 90" min="0" max="100" step="0.5">
+                            <div class="hint">Critical limit: ≥85°C for ≥2 min OR ≥90°C for ≥1 min</div>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">CCP 1: Blanching Time (minutes)</label>
+                            <input type="number" id="ccp1Time" placeholder="e.g., 3" min="0" max="30" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">CCP 2: Cooling Room RH (%)</label>
+                            <input type="number" id="ccp2RH" placeholder="e.g., 35" min="0" max="100" step="1">
+                            <div class="hint">Critical limit: ≤40% RH</div>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">CCP 2: Cooling Room Temp (°C)</label>
+                            <input type="number" id="ccp2Temp" placeholder="e.g., 22" min="0" max="40" step="0.5">
+                            <div class="hint">Critical limit: ≤25°C</div>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">CCP 2: Cooling Time (hours)</label>
+                            <input type="number" id="ccp2Time" placeholder="e.g., 2" min="0" max="24" step="0.5">
+                            <div class="hint">Critical limit: ≤4 hours</div>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">CCP 3: Product Temp Before Sealing (°C)</label>
+                            <input type="number" id="ccp3ProductTemp" placeholder="e.g., 25" min="0" max="60" step="0.5">
+                            <div class="hint">Critical limit: ≤30°C</div>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem; font-weight: 600;">CCP 3: Packaging Type</label>
+                            <select id="ccp3Packaging">
+                                <option value="permeable">Permeable bag (paper, cloth)</option>
+                                <option value="sealed_plastic">Sealed plastic bag</option>
+                                <option value="barrier">Moisture-barrier (foil-lined, vacuum)</option>
+                                <option value="barrier_o2">Moisture-barrier + oxygen absorber</option>
+                            </select>
+                            <div class="hint">Must match product a_w (from Quality tab)</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="validateCCPBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">🎯 Validate CCPs</button>
+                    <div id="ccpResult" style="display:none; margin-top: 1rem;"></div>
+                </div>
 
-    <!-- Module 4: Practical Mouthfeel Diagnostic -->
-    <div class="card">
-        <h3>👅 Practical Mouthfeel Diagnostic</h3>
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Taste the dried product and select the dominant texture you experience. The tool will explain the underlying food science and how to adjust your process.</p>
-        <div class="form-group">
-            <label style="font-size: 0.85rem; font-weight: 600;">Dominant Mouthfeel:</label>
-            <select id="mouthfeelTexture">
-                <option value="crispy">Perfectly Crispy / Brittle — Shatters cleanly when bitten</option>
-                <option value="chewy">Perfectly Chewy / Leathery — Pliable, requires mastication (like fruit leather)</option>
-                <option value="sticky">Sticky / Tacky — Adheres to teeth or palate unpleasantly</option>
-                <option value="tough">Tough / Leathery (Negative) — Unpleasantly hard to chew, dense</option>
-                <option value="gritty">Gritty / Mealy / Chalky — Powdery or sandy sensation</option>
-            </select>
-        </div>
-        <button class="btn btn-primary" id="calcMouthfeelBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">👅 Analyze Mouthfeel</button>
-        <div id="mouthfeelResult" class="recommendation-box" style="display:none; margin-top: 1rem;">
-            <div id="mouthfeelResultContent"></div>
-        </div>
-    </div>
+                <!-- Module 3: Hygiene SOP Generator -->
+                <div class="card">
+                    <h3>📋 Codex-Aligned Hygiene SOP Generator</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Generates targeted Standard Operating Procedures based on Codex CAC/RCP 5-1971 principles, customized for your matrix class. Print and post in your facility.</p>
+                    <button class="btn btn-primary" id="generateSOPBtn" style="width: 100%; justify-content: center;">📋 Generate Hygiene SOPs</button>
+                    <div id="sopResult" style="display:none; margin-top: 1rem;"></div>
+                </div>
 
-</div>
+            </div>
 
-<!-- TAB 5: FACILITY & HYGIENE -->
-<div class="tab-panel" id="panel-facility">
-    
-    <!-- Module 1: Dynamic Hazard Map -->
-    <div class="card">
-        <h3>🗺️ Dynamic Hazard Map (Codex CAC/RCP 5-1971)</h3>
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Auto-generated biological, chemical, and physical hazards specific to your selected matrix class. Based on Codex General Principles of Food Hygiene.</p>
-        <button class="btn btn-primary" id="generateHazardBtn" style="width: 100%; justify-content: center;">🗺️ Generate Hazard Map for Selected Matrix</button>
-        <div id="hazardMapResult" style="display:none; margin-top: 1rem;"></div>
-    </div>
-
-    <!-- Module 2: CCP Validator -->
-    <div class="card">
-        <h3>🎯 Critical Control Point (CCP) Validator</h3>
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Enter your actual facility parameters. The tool will validate whether they meet Codex critical limits for dehydration.</p>
-        
-        <div class="calc-grid">
-            <div class="form-group">
-                <label style="font-size: 0.85rem; font-weight: 600;">CCP 1: Blanching Temperature (°C)</label>
-                <input type="number" id="ccp1Temp" placeholder="e.g., 90" min="0" max="100" step="0.5">
-                <div class="hint">Critical limit: ≥85°C for ≥2 min OR ≥90°C for ≥1 min</div>
-            </div>
-            <div class="form-group">
-                <label style="font-size: 0.85rem; font-weight: 600;">CCP 1: Blanching Time (minutes)</label>
-                <input type="number" id="ccp1Time" placeholder="e.g., 3" min="0" max="30" step="0.5">
-            </div>
-            <div class="form-group">
-                <label style="font-size: 0.85rem; font-weight: 600;">CCP 2: Cooling Room RH (%)</label>
-                <input type="number" id="ccp2RH" placeholder="e.g., 35" min="0" max="100" step="1">
-                <div class="hint">Critical limit: ≤40% RH</div>
-            </div>
-            <div class="form-group">
-                <label style="font-size: 0.85rem; font-weight: 600;">CCP 2: Cooling Room Temp (°C)</label>
-                <input type="number" id="ccp2Temp" placeholder="e.g., 22" min="0" max="40" step="0.5">
-                <div class="hint">Critical limit: ≤25°C</div>
-            </div>
-            <div class="form-group">
-                <label style="font-size: 0.85rem; font-weight: 600;">CCP 2: Cooling Time (hours)</label>
-                <input type="number" id="ccp2Time" placeholder="e.g., 2" min="0" max="24" step="0.5">
-                <div class="hint">Critical limit: ≤4 hours</div>
-            </div>
-            <div class="form-group">
-                <label style="font-size: 0.85rem; font-weight: 600;">CCP 3: Product Temp Before Sealing (°C)</label>
-                <input type="number" id="ccp3ProductTemp" placeholder="e.g., 25" min="0" max="60" step="0.5">
-                <div class="hint">Critical limit: ≤30°C</div>
-            </div>
-            <div class="form-group">
-                <label style="font-size: 0.85rem; font-weight: 600;">CCP 3: Packaging Type</label>
-                <select id="ccp3Packaging">
-                    <option value="permeable">Permeable bag (paper, cloth)</option>
-                    <option value="sealed_plastic">Sealed plastic bag</option>
-                    <option value="barrier">Moisture-barrier (foil-lined, vacuum)</option>
-                    <option value="barrier_o2">Moisture-barrier + oxygen absorber</option>
-                </select>
-                <div class="hint">Must match product a_w (from Quality tab)</div>
-            </div>
-        </div>
-        <button class="btn btn-primary" id="validateCCPBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">🎯 Validate CCPs</button>
-        <div id="ccpResult" style="display:none; margin-top: 1rem;"></div>
-    </div>
-
-    <!-- Module 3: Hygiene SOP Generator -->
-    <div class="card">
-        <h3>📋 Codex-Aligned Hygiene SOP Generator</h3>
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Generates targeted Standard Operating Procedures based on Codex CAC/RCP 5-1971 principles, customized for your matrix class. Print and post in your facility.</p>
-        <button class="btn btn-primary" id="generateSOPBtn" style="width: 100%; justify-content: center;">📋 Generate Hygiene SOPs</button>
-        <div id="sopResult" style="display:none; margin-top: 1rem;"></div>
-    </div>
-
-</div>
-            <button class="tool-tab" data-tab="facility">🏭 Facility & Hygiene</button>
-
-            <!-- TAB 5: BATCH LOG -->
+            <!-- ============================================ -->
+            <!-- TAB 5: BATCH LOG                              -->
+            <!-- ============================================ -->
             <div class="tab-panel" id="panel-batchlog">
                 <div class="card">
                     <h3>📋 Batch Processing Log & Post-Mortem</h3>
                     <p style="color: var(--text-secondary); margin-bottom: 1rem;">Record your actual results. The tool will compare them against predictions and provide a diagnosis. <strong>Note:</strong> The diagnosis is for your immediate review and is NOT saved to the permanent log history.</p>
-                    
+
                     <div class="calc-grid">
                         <div class="form-group">
                             <label for="logCropName">Crop Name</label>
@@ -516,7 +517,7 @@
                         </div>
                     </div>
                     <button class="btn btn-primary" id="saveBatchBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">💾 Save Batch & Analyze</button>
-                    
+
                     <div id="troubleshootResult" class="recommendation-box" style="display:none; margin-top: 1.5rem;">
                         <h4>🔍 Post-Mortem Diagnosis (Not Saved to Log)</h4>
                         <p id="troubleshootText"></p>
@@ -535,6 +536,7 @@
                     </div>
                 </div>
             </div>
+
         </div>
 
         <div id="toast" class="toast"></div>
