@@ -1,5 +1,7 @@
 // js/dehydration-engine-data.js
-// Scientific categorization with corrected, safety-first water activity estimates
+// Safety-corrected scientific data for the Dehydration Science Engine
+// Fixes applied: conservative aw tables, corrected Tg advice, 7-10 day jar test,
+// cleaned food lists, cassava detox warning, removed dangerous items
 
 export const MATRIX_CLASSES = {
     "1": {
@@ -35,7 +37,7 @@ export const MATRIX_CLASSES = {
         examples: "Potato, Sweet Potato, Taro, Yam, Pumpkin, Beetroot, Carrot, Turnip, Parsnip, Corn, Peas, Lentils",
         defaultMC: 75, smc_max: 10, eq_mc_wb: 3.0, k_base: 0.45, ea_kj_mol: 30.0,
         sugar: "low", fiber: "high", acid: "low", fat: "low",
-        protocol: "Thin slicing (3-5mm). 55-60°C after blanching. Do not exceed 65°C (starch gelatinization). WARNING: Root crops like Cassava require proper detoxification (peeling, soaking, fermenting) BEFORE drying to remove cyanogenic glycosides. This tool does not cover detox protocols."
+        protocol: "Thin slicing (3-5mm). 55-60°C after blanching. Do not exceed 65°C. WARNING: Cassava requires detoxification (peeling, soaking, fermenting) BEFORE drying to remove cyanogenic glycosides. This tool does not cover detox protocols."
     },
     "6": {
         name: "Low Moisture, High Volatile Oils/Aromatic Compounds (Dried)",
@@ -61,7 +63,6 @@ export const MATRIX_CLASSES = {
 };
 
 // CORRECTED: Conservative, safety-first water activity estimates
-// Format: { mcPercent: estimatedAw }
 export const AW_ESTIMATION_TABLES = {
     "1": { 10: 0.45, 12: 0.50, 15: 0.58, 18: 0.65, 20: 0.72, 25: 0.80 },
     "2": { 8: 0.42, 10: 0.48, 12: 0.55, 15: 0.62, 18: 0.70, 22: 0.78 },
@@ -84,7 +85,7 @@ export const RR_BENCHMARKS = {
     "8": { excellent: 2.8, good: 2.2, acceptable: 1.8, note: "Legumes should soften without disintegrating" }
 };
 
-// STRICTER MICROBIAL THRESHOLDS
+// STRICTER MICROBIAL THRESHOLDS (Safety-corrected)
 export const MICROBIAL_THRESHOLDS = {
     safe: { max: 0.60, label: "Safe", color: "success", description: "Mold growth inhibited. Shelf-stable for 6-12+ months in moisture-barrier packaging." },
     caution: { max: 0.65, label: "Caution", color: "warning", description: "Osmophilic yeast/mold risk. Requires moisture-barrier packaging + oxygen absorber. Shelf life 3-6 months." },
@@ -92,7 +93,7 @@ export const MICROBIAL_THRESHOLDS = {
     danger: { max: 1.0, label: "DANGER", color: "danger", description: "Toxin-producing mold (e.g., Aspergillus) risk. Product is UNSAFE for storage. Return to dryer immediately." }
 };
 
-// CORRECTED: Removed dangerous/incorrect food examples, fixed Tg advice
+// CORRECTED: Fixed Tg advice, 7-10 day jar test, removed dangerous food items
 export const DEFECT_DIAGNOSIS = {
     visual: {
         "uniform": { cause: null, fix: null },
@@ -105,7 +106,7 @@ export const DEFECT_DIAGNOSIS = {
     },
     tactile: {
         "perfect": { cause: null, fix: null },
-        "sticky": { cause: "Final moisture too high for the sugar content, causing amorphous sugars to become rubbery and hygroscopic (above glass transition temperature, Tg).", fix: "Dry to a lower final MC (reduce by 2-3%). Do NOT add acid to fix this, as it lowers Tg and increases stickiness. Instead, use anti-caking agents, package with desiccants, or dry longer at 40°C with high exhaust." },
+        "sticky": { cause: "Final moisture too high for the sugar content, causing amorphous sugars to become rubbery and hygroscopic (above glass transition temperature, Tg).", fix: "Dry to a lower final MC (reduce by 2-3%). Do NOT add acid to fix this — acid lowers Tg and increases stickiness. Instead, use anti-caking agents, package with desiccants, or dry longer at 40°C with high exhaust." },
         "hard_outside": { cause: "Case hardening — surface sealed too quickly, trapping moisture inside.", fix: "Start at lower temperature (45-50°C) with 100% exhaust open for first 2 hours. Slice thinner (3-5mm)." },
         "brittle": { cause: "Over-drying or excessive temperature, causing cellular structure to become glassy and fragile.", fix: "Reduce total drying time by 10-15%. Lower final-phase temperature." },
         "tough": { cause: "Fiber over-drying or prolonged exposure to moderate heat, tightening the cellulose/chitin matrix.", fix: "Reduce total drying time. For high-fiber products, consider blanching before drying to soften cell walls." },
@@ -116,7 +117,7 @@ export const DEFECT_DIAGNOSIS = {
         "cooked": { cause: "Maillard reaction or caramelization from excessive temperature, especially in final phase.", fix: "Reduce final-phase temperature to 40-45°C." },
         "sour": { cause: "Fermentation began before or during drying due to slow initial drying or high ambient humidity.", fix: "Process within 4-6 hours of harvest. Start drying immediately at higher temperature (55-60°C) with 100% exhaust." },
         "rancid": { cause: "Lipid oxidation in high-fat products due to exposure to oxygen, light, or heat.", fix: "Dry at lower temperature (35-42°C). Use oxygen-barrier packaging (foil-lined). Add oxygen absorbers." },
-        "none": { cause: "Volatile aroma compounds lost due to excessive temperature or over-d", fix: "Reduce drying temperature, especially for herbs/spices (35-42°C)." },
+        "none": { cause: "Volatile aroma compounds lost due to excessive temperature or over-drying.", fix: "Reduce drying temperature, especially for herbs/spices (35-42°C)." },
         "chemical": { cause: "Contamination from cleaning agents, fuel exhaust, or improper pre-treatment chemicals.", fix: "Ensure gas heater exhaust does not enter drying chamber. Rinse pre-treatment chemicals thoroughly. DISCARD affected batch." }
     },
     jar: {
@@ -132,7 +133,7 @@ export const MOUTHFEEL_DIAGNOSIS = {
         explanation: "The product's moisture content is below its glass transition temperature (Tg). The amorphous sugars/starches are in a rigid, glassy state, producing a clean shatter when bitten.",
         fix: "PACKAGE IMMEDIATELY in moisture-barrier packaging (foil-lined bags with oxygen absorbers). If exposed to humid air, the product will absorb moisture, cross Tg, and become chewy/sticky within hours.",
         shelfLife: "6-12 months in moisture-barrier packaging"
-        },
+    },
     "chewy": {
         label: "Perfectly Chewy / Leathery (Good)", science: "Rubbery State — Controlled",
         explanation: "The product is in the ideal rubbery state — moisture is high enough to keep sugars plasticized, but low enough to prevent stickiness.",
@@ -160,4 +161,230 @@ export const MOUTHFEEL_DIAGNOSIS = {
 };
 
 // HACCP & HYGIENE DATA (Codex CAC/RCP 5-1971 Aligned)
-// (Keep the HAZARD_MAP, CCP_VALIDATORS, and HYGIENE_SOPS exactly as they were in the previous prompt, they are solid)
+export const HAZARD_MAP = {
+    "1": {
+        biological: [
+            { hazard: "Osmophilic yeasts (Zygosaccharomyces bailii)", source: "Survives in high-sugar, acidic environments; contaminates via equipment or air", codex: "7.2" },
+            { hazard: "Molds (Aspergillus, Penicillium)", source: "Airborne spores; grows if aw > 0.70 or packaging compromised", codex: "7.2" },
+            { hazard: "Salmonella spp.", source: "Contaminated irrigation water, animal feces, or worker hygiene", codex: "7.1" }
+        ],
+        chemical: [
+            { hazard: "Patulin (mold mycotoxin)", source: "Produced by Penicillium expansum in bruised fruit before drying", codex: "7.3" },
+            { hazard: "Pesticide residues", source: "Pre-harvest chemical application exceeding MRLs", codex: "7.3" },
+            { hazard: "Sulfite residues", source: "Excessive pre-treatment with sodium metabisulfite (>2000 ppm)", codex: "7.3" }
+        ],
+        physical: [
+            { hazard: "Fruit pits, seeds, stems", source: "Incomplete sorting/pitting before drying", codex: "7.4" },
+            { hazard: "Insect fragments", source: "Field infestation or storage pest ingress", codex: "7.4" },
+            { hazard: "Soil particles", source: "Inadequate washing of raw material", codex: "7.4" }
+        ]
+    },
+    "2": {
+        biological: [
+            { hazard: "Bacillus cereus", source: "Soil-borne spores survive on fruit surface; germinates if cooling is slow", codex: "7.2" },
+            { hazard: "Clostridium perfringens", source: "Environmental contamination; spores survive mild heat", codex: "7.2" },
+            { hazard: "Aflatoxin-producing molds", source: "Pre-drying storage in warm, humid conditions", codex: "7.3" }
+        ],
+        chemical: [
+            { hazard: "Pesticide residues", source: "Pre-harvest application; concentrates during drying", codex: "7.3" },
+            { hazard: "Ethylene oxide residues", source: "Improper fumigation of raw material", codex: "7.3" }
+        ],
+        physical: [
+            { hazard: "Seeds, stones, stems", source: "Inadequate pre-sorting", codex: "7.4" },
+            { hazard: "Glass fragments", source: "Broken processing equipment", codex: "7.4" }
+        ]
+    },
+    "3": {
+        biological: [
+            { hazard: "E. coli O157:H7", source: "Contaminated irrigation water or animal feces", codex: "7.1" },
+            { hazard: "Salmonella spp.", source: "Contaminated water, birds, or worker hygiene", codex: "7.1" },
+            { hazard: "Listeria monocytogenes", source: "Environmental harborage in wet processing areas", codex: "7.1" }
+        ],
+        chemical: [
+            { hazard: "Pesticide residues", source: "Pre-harvest application", codex: "7.3" },
+            { hazard: "Heavy metals (Cd, Pb)", source: "Contaminated soil or irrigation water", codex: "7.3" }
+        ],
+        physical: [
+            { hazard: "Soil, stones, sand", source: "Inadequate washing", codex: "7.4" },
+            { hazard: "Insect fragments", source: "Field or storage infestation", codex: "7.4" }
+        ]
+    },
+    "4": {
+        biological: [
+            { hazard: "Listeria monocytogenes", source: "CRITICAL: Survives refrigeration; harbors in wet drains and equipment", codex: "7.1" },
+            { hazard: "E. coli O157:H7", source: "CRITICAL: Low infectious dose; from contaminated irrigation water", codex: "7.1" },
+            { hazard: "Clostridium botulinum spores", source: "CRITICAL for low-acid vegetables; survives blanching if inadequate", codex: "7.2" },
+            { hazard: "Salmonella spp.", source: "Animal feces, irrigation water, worker hygiene", codex: "7.1" }
+        ],
+        chemical: [
+            { hazard: "Pesticide residues", source: "Pre-harvest application; concentrates during drying", codex: "7.3" },
+            { hazard: "Nitrate accumulation", source: "Excessive fertilizer use (especially leafy greens)", codex: "7.3" },
+            { hazard: "Heavy metals", source: "Contaminated soil or water", codex: "7.3" }
+        ],
+        physical: [
+            { hazard: "Soil, stones, gravel", source: "Inadequate washing and sorting", codex: "7.4" },
+            { hazard: "Glass, metal fragments", source: "Processing equipment failure", codex: "7.4" },
+            { hazard: "Insect fragments, rodent hair", source: "Pest ingress in facility", codex: "7.4" }
+        ]
+    },
+    "5": {
+        biological: [
+            { hazard: "Bacillus cereus", source: "CRITICAL: Spores survive blanching; germinate if product held 5-60°C >4 hours", codex: "7.2" },
+            { hazard: "Clostridium perfringens", source: "Soil-borne; spores survive cooking; multiplies during slow cooling", codex: "7.2" }
+        ],
+        chemical: [
+            { hazard: "Acrylamide", source: "Formed when starch-rich products exceed 120°C (Maillard reaction)", codex: "7.3" },
+            { hazard: "Glycoalkaloids (solanine)", source: "Natural toxin in green potatoes; concentrates if sprouts not removed", codex: "7.3" },
+            { hazard: "Cyanogenic glycosides (cassava)", source: "CRITICAL: Raw cassava contains linamarin; requires detoxification (peeling, soaking, fermenting) BEFORE drying", codex: "7.3" }
+        ],
+        physical: [
+            { hazard: "Stones, soil clods", source: "Inadequate washing of root vegetables", codex: "7.4" },
+            { hazard: "Metal fragments", source: "Slicer blade wear or breakage", codex: "7.4" }
+        ]
+    },
+    "6": {
+        biological: [
+            { hazard: "Salmonella spp.", source: "CRITICAL: Survives for months in low-moisture spices/herbs", codex: "7.1" },
+            { hazard: "Bacillus cereus", source: "Soil-borne spores on rhizomes (ginger, turmeric)", codex: "7.1" },
+            { hazard: "Aflatoxins", source: "Mold growth during improper storage of raw material", codex: "7.3" }
+        ],
+        chemical: [
+            { hazard: "Essential oil degradation", source: "Excessive drying temperature (>60°C for delicate herbs)", codex: "7.3" },
+            { hazard: "Pesticide residues", source: "Concentrates during drying", codex: "7.3" },
+            { hazard: "Aflatoxins, ochratoxins", source: "Mold growth in improperly stored raw spices", codex: "7.3" }
+        ],
+        physical: [
+            { hazard: "Stones, stems, foreign seeds", source: "Inadequate cleaning/sorting", codex: "7.4" },
+            { hazard: "Insect fragments, webbing", source: "Storage pest infestation", codex: "7.4" },
+            { hazard: "Dust, soil particles", source: "Inadequate washing of rhizomes", codex: "7.4" }
+        ]
+    },
+    "7": {
+        biological: [
+            { hazard: "Wild mushroom toxins (amatoxins, gyromitrin)", source: "CRITICAL: Misidentification of wild species; lethal even in small amounts", codex: "7.3" },
+            { hazard: "Listeria monocytogenes", source: "Post-drying contamination in wet processing areas", codex: "7.1" },
+            { hazard: "Salmonella spp.", source: "Contaminated substrate or handling", codex: "7.1" }
+        ],
+        chemical: [
+            { hazard: "Heavy metals (Cd, Pb, Hg)", source: "Mushrooms bioaccumulate metals from substrate/soil", codex: "7.3" },
+            { hazard: "Pesticide residues", source: "Contaminated growing substrate", codex: "7.3" }
+        ],
+        physical: [
+            { hazard: "Substrate particles (straw, wood chips)", source: "Incomplete separation after harvest", codex: "7.4" },
+            { hazard: "Soil particles", source: "Inadequate brushing/cleaning (do NOT wash heavily)", codex: "7.4" },
+            { hazard: "Insect fragments", source: "Growing environment contamination", codex: "7.4" }
+        ]
+    },
+    "8": {
+        biological: [
+            { hazard: "Salmonella spp.", source: "CRITICAL: Survives in low-moisture legumes for months", codex: "7.1" },
+            { hazard: "Bacillus cereus", source: "Spore-former; survives cooking; multiplies if cooling is slow", codex: "7.2" },
+            { hazard: "Clostridium botulinum", source: "CRITICAL for fermented products; anaerobic pockets in dense masses", codex: "7.2" },
+            { hazard: "Aflatoxins", source: "Pre-harvest or storage mold growth on legumes", codex: "7.3" }
+        ],
+        chemical: [
+            { hazard: "Biogenic amines (histamine, tyramine)", source: "Formed during uncontrolled fermentation", codex: "7.3" },
+            { hazard: "Mycotoxins (aflatoxin, ochratoxin)", source: "Mold growth on raw legumes before processing", codex: "7.3" },
+            { hazard: "Lectins, trypsin inhibitors", source: "Natural toxins in raw legumes; inactivated only by proper cooking", codex: "7.3" }
+        ],
+        physical: [
+            { hazard: "Stones, foreign seeds", source: "Inadequate cleaning of raw legumes", codex: "7.4" },
+            { hazard: "Metal fragments", source: "Grinding/milling equipment wear", codex: "7.4" }
+        ]
+    }
+};
+
+export const CCP_VALIDATORS = {
+    ccp1_preTreatment: {
+        name: "CCP 1: Pre-Treatment (Blanching / Enzyme Inactivation)",
+        codex: "Codex CAC/RCP 5-1971, Section 7.2 (Control of Operation)",
+        validation: (tempC, timeMin) => {
+            const passes = (tempC >= 85 && timeMin >= 2) || (tempC >= 90 && timeMin >= 1);
+            const details = [];
+            if (tempC < 85) details.push(`Temperature ${tempC}°C is BELOW critical limit of 85°C`);
+            if (timeMin < 2 && tempC < 90) details.push(`Time ${timeMin} min is BELOW critical limit of 2 min`);
+            if (tempC >= 85 && timeMin >= 2) details.push(`✓ Achieves 5-log pathogen reduction target`);
+            if (tempC >= 85 && tempC < 90) details.push(`✓ Adequate for enzyme inactivation (PPO, POD)`);
+            return { passes, details };
+        }
+    },
+    ccp2_cooling: {
+        name: "CCP 2: Cooling Environment",
+        codex: "Codex CAC/RCP 5-1971, Section 7.2.1 (Temperature Control)",
+        validation: (rhPct, tempC, timeHr) => {
+            const passes = rhPct <= 40 && tempC <= 25 && timeHr <= 4;
+            const details = [];
+            if (rhPct > 40) details.push(`RH ${rhPct}% EXCEEDS critical limit of 40% — product will re-absorb moisture`);
+            if (tempC > 25) details.push(`Temperature ${tempC}°C EXCEEDS critical limit of 25°C — condensation risk`);
+            if (timeHr > 4) details.push(`Cooling time ${timeHr}h EXCEEDS 4-hour limit — bacterial growth risk`);
+            if (passes) details.push(`✓ Cooling parameters meet all critical limits`);
+            return { passes, details };
+        }
+    },
+    ccp3_packaging: {
+        name: "CCP 3: Packaging (matched to a_w)",
+        codex: "Codex CAC/RCP 5-1971, Section 7.2.3 (Packaging)",
+        validation: (awValue, packagingType, productTempC) => {
+            const passes = [];
+            const fails = [];
+            if (productTempC > 30) {
+                fails.push(`Product temperature ${productTempC}°C exceeds 30°C limit — condensation will occur inside sealed package`);
+            } else {
+                passes.push(`✓ Product cooled to ≤30°C before sealing`);
+            }
+            if (awValue > 0.70 && packagingType !== 'barrier_o2') {
+                fails.push(`a_w ${awValue.toFixed(2)} > 0.70 requires moisture-barrier + oxygen absorber packaging. Current choice is insufficient.`);
+            } else if (awValue > 0.60 && (packagingType === 'permeable' || packagingType === 'sealed_plastic')) {
+                fails.push(`a_w ${awValue.toFixed(2)} > 0.60 requires at least sealed plastic with moisture barrier`);
+            } else {
+                passes.push(`✓ Packaging type is appropriate for a_w ${awValue.toFixed(2)}`);
+            }
+            if (awValue > 0.65 && packagingType !== 'barrier_o2') {
+                fails.push(`For a_w > 0.65, oxygen absorbers are required to prevent mold growth`);
+            }
+            return { passes: fails.length === 0, passes_items: passes, fails_items: fails };
+        }
+    }
+};
+
+export const HYGIENE_SOPS = {
+    general: [
+        { codex: "Section 3.1 (Premises)", title: "Facility Design & Location", sop: "Drying facility must be located away from pollution sources (open drains, livestock, dust-generating industries). Floors must be impervious, non-slip, and sloped to drains. Walls must be light-colored, washable, and free of cracks. Ceilings must prevent dust accumulation and condensation drip.", verification: "Monthly visual inspection; annual structural audit" },
+        { codex: "Section 4.1 (Equipment)", title: "Equipment Materials & Design", sop: "All food-contact surfaces (drying trays, slicers, sorting tables) must be food-grade 304 or 316 stainless steel, food-grade plastic, or glass. WOOD IS PROHIBITED for food-contact surfaces due to microbial harborage. Equipment must be designed for easy disassembly and cleaning.", verification: "Verify material certificates; quarterly equipment inspection" },
+        { codex: "Section 5.1 (Water Supply)", title: "Water Quality", sop: "All water used for washing raw material, blanching, or ice-making must meet WHO drinking water standards. Water must be tested quarterly for E. coli, coliforms, and chemical contaminants. Records must be maintained for 2 years.", verification: "Quarterly water testing; maintain lab reports" },
+        { codex: "Section 6.1 (Control of Operation)", title: "Temperature & Time Control", sop: "Critical time-temperature combinations must be monitored and recorded every 30 minutes during blanching and drying. Any deviation from critical limits must trigger immediate corrective action and product hold.", verification: "Continuous temperature logging; daily record review" },
+        { codex: "Section 7.1 (Hygiene Personnel)", title: "Personnel Hygiene", sop: "All workers must wash hands with soap and potable water before starting work, after toilet use, after handling raw material, and after any contamination event. Workers with diarrhea, vomiting, jaundice, or infected wounds must be excluded from food handling. Clean outer garments, hairnets, and dedicated footwear are mandatory.", verification: "Daily pre-shift hygiene checks; annual medical screening" }
+    ],
+    matrixSpecific: {
+        "1": [
+            { codex: "7.2", title: "High-Sugar Matrix Cooling", sop: "Cooling must occur in a dedicated low-humidity (<40% RH) room. High-sugar products are hygroscopic and will re-absorb moisture rapidly if cooled in humid air, causing surface stickiness and mold risk." }
+        ],
+        "2": [
+            { codex: "7.2", title: "Mandatory Pre-Treatment", sop: "Sub-acid fruits MUST receive validated pre-treatment (citric acid dip ≥1% for 10 min OR blanching ≥85°C for 2 min) before drying to prevent enzymatic browning and reduce pathogen load." }
+        ],
+        "3": [
+            { codex: "7.4", title: "Raw Material Washing", sop: "High-moisture acidic products must be washed in potable water with agitation to remove soil and reduce microbial load. Wash water must be changed every 30 min or when visibly dirty." }
+        ],
+        "4": [
+            { codex: "7.2", title: "Low-Acid Vegetable Safety", sop: "CRITICAL: Low-acid vegetables (pH >4.6) require validated blanching (≥85°C, ≥2 min) to achieve 5-log reduction of E. coli and inactivate C. botulinum spores. Final MC must be ≤10% to achieve a_w ≤0.60." },
+            { codex: "7.2.1", title: "Post-Drying Cooling", sop: "Cool product to <25°C in <4 hours in a room with RH <40%. Any deviation risks Listeria growth and moisture re-absorption." }
+        ],
+        "5": [
+            { codex: "7.2", title: "Starch Gelatinization Control", sop: "Starch-dominant products must be blanched to fully gelatinize starch (90-100°C water, 3-5 min) before drying. Drying temperature must NOT exceed 65°C to prevent case hardening and trapped moisture." },
+            { codex: "7.3", title: "Cassava Detoxification Warning", sop: "CRITICAL: Cassava contains cyanogenic glycosides (linamarin). It MUST be peeled, soaked, and fermented BEFORE drying to remove toxins. This tool does not cover detox protocols — consult FAO/WHO cassava processing guidelines." },
+            { codex: "7.3", title: "Acrylamide Prevention", sop: "Do not exceed 120°C at any point. Store raw potatoes above 8°C to prevent reducing sugar accumulation (which forms acrylamide when heated)." }
+        ],
+        "6": [
+            { codex: "7.2", title: "Volatile Oil Preservation", sop: "Delicate herbs and petals must be dried at 35-42°C maximum. Thick rhizomes (dried ginger, dried turmeric) may be dried at 55-60°C. Verify final MC ≤10% to prevent mold." },
+            { codex: "7.3", title: "Mycotoxin Control", sop: "Inspect raw spices for mold before drying. Reject any batch with visible mold or musty odor. Test high-risk spices (chili, black pepper) for aflatoxins annually." }
+        ],
+        "7": [
+            { codex: "7.3", title: "Wild Mushroom Identification", sop: "CRITICAL: Only trained mycologists may approve wild mushroom species for processing. Amatoxin-containing species (Amanita phalloides and relatives) are LETHAL and cannot be destroyed by drying or cooking. Maintain photo reference guide and expert verification log." },
+            { codex: "7.4", title: "Cleaning Method", sop: "Do NOT wash mushrooms heavily — brush clean to avoid saturating porous tissue. Washing increases drying time and microbial risk." }
+        ],
+        "8": [
+            { codex: "7.2", title: "Fermentation Control", sop: "For pre-fermented products (natto, tempeh, miso): maintain fermentation at controlled temperature (37-42°C) with defined starter culture. Monitor pH drop to <5.0 within 24 hours to inhibit pathogens. Reject any batch with off-odors or pH >5.5 after 24h." },
+            { codex: "7.3", title: "Biogenic Amine Prevention", sop: "Use only fresh, mold-free raw legumes. Control fermentation temperature strictly — uncontrolled fermentation produces histamine and tyramine (biogenic amines) which cause allergic reactions." }
+        ]
+    }
+};
